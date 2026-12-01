@@ -197,8 +197,10 @@ Policies, metrics, and result files: [`docs/routing-benchmark.md`](docs/routing-
 
 **Routing**
 
-- [`router.py`](src/router.py): the routing policies (`rr`, `least`, `ect`, and the draft `slo`) and their cost model, built from the node profiles.
-- [`main.py`](src/main.py): estimates cluster capacity (`capacity`), replays a trace over the cluster with one policy (`run`), and simulates every policy on a trace (`sim`).
+- [`router/router.py`](src/router/router.py): the routing policies (`rr`, `least`, `ect`, the draft `slo`, and `adaptive`, the stage- and interference-aware queue router) and their cost model, built from the node profiles.
+- [`router/stage.py`](src/router/stage.py): the `stage` policy. It tracks where each running request is (prompt work or decode) and predicts a new request's TTFT, finish, and the delay it adds to its neighbours: prompt work runs one request at a time and freezes the neighbours' decode, as measured in experiment 4. It may also hold a request for a busy node that will serve it better.
+- [`stagesim.py`](src/stagesim.py): offline stage-level simulator. `validate` compares its node model with experiment 4's measured slowdowns; `run` compares `rr`, `least`, `ect`, `adaptive`, and `stage` on a trace (results in `results/stagesim/`).
+- [`main.py`](src/main.py): estimates cluster capacity (`capacity`), replays a trace over the cluster with one policy (`run`, including `--policy adaptive` and `--policy stage`), and simulates the commit-on-arrival policies on a trace (`sim`).
 - [`nodes.example.json`](nodes.example.json): template for the cluster's node list (`nodes.json`).
 - [`traces/`](traces/): the two traffic traces replayed by every policy, [`cluster-load60.csv`](traces/cluster-load60.csv) and [`cluster-load90.csv`](traces/cluster-load90.csv).
 
