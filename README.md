@@ -172,7 +172,7 @@ These steps match the runs in `results/routing/`; [`docs/routing-cluster-runbook
 
 10. **Collect the results.** Start only the c7a and copy `results/routing/`, the `results/phase1/*-p2__*` profiles, `traces/`, and the console log back with `scp`. Then stop it again, and terminate the nodes once nothing more needs to run.
 
-Policies, metrics, and result files: [`docs/routing-benchmark.md`](docs/routing-benchmark.md) (sections 4–6).
+Policies, metrics, and result files: [`docs/routing-benchmark.md`](docs/routing-benchmark.md) (sections 4–6); stage-aware routing results: [`docs/routing-stage.md`](docs/routing-stage.md).
 
 ## Repository Layout
 
