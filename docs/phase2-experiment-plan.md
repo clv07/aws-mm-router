@@ -65,7 +65,7 @@ The routing policies only read these results; they never re-measure.
 | Solo time per workload and node | `results/phase1/<node>-p2__<model>/` | `router.load_costs` | (as in Phase 1) |
 | Stage times | `encoding_ms` in every request row; `alone.csv` of experiment 3 | – | Encode vs prefill per node, for choosing where a prompt runs |
 | Network | `results/movement/<path>/payload.csv` | `analyze.py --link` | Dispatch delay α + β·MB added to each node's predicted time |
-| Split | `results/split/<label>/costs.json` | `split.SplitCosts` | `ect` + split: the finish time of every option (each node alone, each split A → B), pick the earliest; carry it out with `split.split_request()` |
+| Split | `results/split/<label>/costs.json` | `split_costs.SplitCosts` | `ect` + split: the finish time of every option (each node alone, each split A → B), pick the earliest; carry it out with `split.split_request()` |
 | Interference | `results/interference/<node>__<model>/matrix.csv` | `corun.load_matrix()` | `ect` + interference: slowdown(new \| running) in place of the fixed `k / slot_gain` in `cost_model` and in the simulator's `rate()`; prefer the node whose current work pairs best |
 | Concurrency | `results/concurrency/<node>__<model>/` | – | Measured gain per node (replaces the m8g's borrowed 1.01) |
 | Where requests wait | 6c analysis | – | Whether policies commit on arrival or queue at the router, and in what order; above which load the router queue is worth it |
@@ -134,7 +134,7 @@ python src/split.py run --nodes nodes.aws.json --label aws-check --runs 00 04 --
   --pairs c7a.2xlarge:m8g.xlarge --transport direct
 python src/split.py run --nodes nodes.aws.json --label aws-p2 --runs 00 02 03 04 06 07 08 --transport direct \
   --pairs c7a.2xlarge:m8g.xlarge c7a.2xlarge:c7i.2xlarge c7i.2xlarge:m8g.xlarge
-python src/split.py summarize results/split/aws-p2
+python src/split_costs.py split results/split/aws-p2
 
 # 2. network: `python src/movement.py sink` on the node, a tunnel router:18090 -> node:8090, then
 python src/movement.py payload --url http://127.0.0.1:18090 --label router-c7a

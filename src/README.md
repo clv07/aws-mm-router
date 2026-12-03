@@ -26,8 +26,11 @@ src/
   movement.py       network: time vs size through the request path (`payload`, with `sink` on the
                     other end) and network byte counters per node (`netdev`)
   split.py          prompt on one node, answer on another: every workload alone on every node and
-                    split over every pair, KV saved/copied/restored; `summarize` writes costs.json
-                    for the routers (docs/phase2-split.md)
+                    split over every pair, KV saved/copied/restored (docs/phase2-split.md)
+  split_repeat.py   follow-up questions on one node, by where the context's KV cache is
+                    (slot, file here, file on another node, nowhere)
+  split_costs.py    split/reuse CSVs -> costs.json / reuse_costs.json and the SplitCosts /
+                    ReuseCosts readers for the routers
   run.sh            builds llama.cpp with patches/llama-stage-profiling.patch (llama-server reports
                     each request's encoding time), downloads the model, starts llama-server with
                     slot saving to ~/slots (runs on each instance)
