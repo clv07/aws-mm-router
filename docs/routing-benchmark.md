@@ -6,6 +6,8 @@ Step-by-step cluster setup: `docs/routing-cluster-runbook.md`.
 
 The baseline benchmarks it builds on: `docs/baseline-benchmark.md`.
 
+Phase 2 follow-up: the stage-aware policy and its results are in [`docs/routing-stage.md`](routing-stage.md).
+
 ## 1. Motivation and question
 
 The baseline benchmarks (`docs/baseline-benchmark.md`) ran each modality on one node at a time. Their key takeaway is that **no CPU architecture is fastest for every modality**. One request alone on 8-vCPU nodes:
