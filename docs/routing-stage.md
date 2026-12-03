@@ -2,18 +2,19 @@
 
 **Code:** [`src/router/stage.py`](../src/router/stage.py) (the `stage` policy), [`src/stagesim.py`](../src/stagesim.py) (stage-level simulator), [`src/main.py`](../src/main.py) (`run --policy stage`). Tests: [`tests/test_stage_router.py`](../tests/test_stage_router.py).
 
-**Results:** live runs in [`results/routing-stage/`](../results/routing-stage/) (comparison table in [`compare.txt`](../results/routing-stage/compare.txt)); simulator in [`results/stagesim/`](../results/stagesim/).
+**Results:** live runs in [`results/routing-stage/`](../results/routing-stage/) and, for `adaptive`, [`results/routing-adaptive/`](../results/routing-adaptive/) (comparison table in [`compare.txt`](../results/routing-stage/compare.txt)); simulator in [`results/stagesim/`](../results/stagesim/).
 
 Builds on: the Phase 1 routing benchmark ([routing-benchmark.md](routing-benchmark.md)) and experiment 4, interference ([phase2-interference.md](phase2-interference.md)).
 
 ## 1. Summary
 
 - **`stage` meets the most SLOs in every live run.** At full load (100% of predicted capacity), 47.8% of requests met all three SLOs, compared with 41.0% for `ect`, 24.2% for `rr` and 12.4% for `least`. At 60% load the figures were 83.0% vs 77.7%. On the bursty trace, `stage` tied `ect` (32.5%).
+- **`stage` beats `adaptive` live, on the same cluster and trace.** At 100% load, 47.8% of requests met all SLOs under `stage` vs 34.8% under `adaptive`; median latency was 21.6 s vs 27.5 s and p95 80.9 s vs 104.9 s. `adaptive` was also behind `ect` (41.0%). It met TPOT slightly more often (71.9% vs 70.2%). See section 5.1.
 - **Most of the gain is in TTFT and in meeting deadlines.** At 100% load, 69.1% of requests met their TTFT SLO under `stage` (61.8% for `ect`) and 82.0% met their deadline (69.7%). Median end-to-end latency fell from 31.0 s to 21.6 s.
 - **The node model matches experiment 4.** The simulator predicts experiment 4's 56 measured pair slowdowns with a median error of 2.3%.
 - **The policy is cheap to run.** Its median decision time was 0.3–1.0 ms per request.
 - **Above capacity, `stage` makes TPOT worse.** In simulation at 120–140% load, `stage` still has the best TTFT, but its TPOT attainment drops to 23–45%, well below every other policy (59–68%). The trade-off is discussed in section 6.
-- **Limits:** each live setting ran with one seed, and `rr` is missing on the bursty trace. See section 7.
+- **Limits:** each live setting ran with one seed, `rr` is missing on the bursty trace, and `adaptive` ran live only at 100% load. See section 7.
 
 ## 2. Why route by stage
 
@@ -104,8 +105,11 @@ Columns are the share of requests meeting each SLO, then latency in seconds. *Me
 | ------- | --------- | --------- | --------- | ------------ | ------------ | ---------- | -------- | -------- | ------------- |
 | rr      | 24.2%     | 32.6%     | 65.2%     | 38.8%        | 22.6%        | 67.7       | 847.0    | 819.1    | 796.5         |
 | least   | 12.4%     | 19.1%     | 66.3%     | 29.2%        | 7.5%         | 66.2       | 216.3    | 193.5    | 163.1         |
-| ect     | 41.0%     | 61.8%     | 66.9%     | 69.7%        | **54.8%**    | 31.0       | 89.9     | 66.1     | 48.6          |
-| stage   | **47.8%** | **69.1%** | **70.2%** | **82.0%**    | 52.7%        | **21.6**   | **80.9** | **51.0** | **17.4**      |
+| ect      | 41.0%     | 61.8%     | 66.9%     | 69.7%        | **54.8%**    | 31.0       | 89.9     | 66.1     | 48.6          |
+| adaptive | 34.8%     | 48.9%     | **71.9%** | 67.4%        | 24.7%        | 27.5       | 104.9    | 64.8     | 23.3          |
+| stage    | **47.8%** | **69.1%** | 70.2%     | **82.0%**    | 52.7%        | **21.6**   | **80.9** | **51.0** | **17.4**      |
+
+`adaptive` ran on 2026-12-03 with the same nodes, server settings and trace (run `20261203T084043Z`, all 178 requests completed, after calibrating itself on the cluster).
 
 **On/off bursts, 70% load (no `rr` run)**
 
@@ -118,6 +122,7 @@ Columns are the share of requests meeting each SLO, then latency in seconds. *Me
 **What the numbers show.**
 - **The gain over `ect` grows with load.** It is +5.3 points at 60% and +6.8 at 100%. Meeting deadlines improves most: +12.3 points at 100% load.
 - **Bursts flatten the difference in SLOs met.** On the bursty trace both policies meet 32.5%, but `stage` has a 36% lower median latency (33.1 s vs 51.7 s) and halves chat's p95 TTFT (95.6 s vs 175.4 s). During a burst, many requests miss their SLO under either policy. `stage` gets the ones that do miss done sooner.
+- **`stage` vs `adaptive` (100% load).** `stage` meets 13 points more SLOs (85 vs 62 requests). The difference is mostly chat: `adaptive` sent only 17 of 93 chats to the m8g (`stage`: 75), and 76 to the c7a and c7i, where they waited behind long prompts. Chat met its SLOs 24.7% of the time under `adaptive` vs 52.7% under `stage`. `adaptive` did better on the heavier requests: text 48.6% vs 40.0%, image 40.9% vs 27.3%, though worse on audio (46.4% vs 57.1%). It also kept 112 of 178 requests in its router queue (median 3.2 s). In the simulator, `adaptive` was predicted at 25.3% at this load; it did better live (34.8%) but still ranked below `ect` and `stage`, as predicted.
 - **Chat gains least.** Under `ect`, chat already met its SLOs 93.2% of the time at 60% load. Chat is where `stage` sometimes loses a few points (e.g. 89.8% vs 93.2%), because it occasionally holds a chat or sends it to a slower node to avoid freezing a neighbour.
 
 ### 5.2 Where `stage` sent requests
@@ -172,6 +177,7 @@ So when the cluster is overloaded, `stage` starts each prompt as early as it can
 ## 7. Limits and next steps
 
 - **One seed per live setting.** At 60% load the gap to `ect` (5 points on 112 requests) is about 6 requests. The simulator's seed 2 gives the same ranking with a larger gap (38.5% vs 31.3% at 100% load), but a live seed 2 at 100% load is the most useful extra run.
+- **`adaptive` live only at 100% load.** Its 60% and bursty runs are still missing.
 - **No `rr` on the bursty trace.** Add it so all three traces have a full comparison.
 - **No 80% live point.** The simulator places the crossover where `stage` stops beating `ect` near 80% load. A live 80% run would check it.
 - **No chunked prefill.** All runs used default `-b`/`-ub`. With `-b 256 -ub 256`, text prefill gives way to decode between chunks, which weakens rule 2 in section 2 for text. Rule 2 still holds for images and audio, since llama-server encodes and prefills media in one call. Next, rerun experiment 4's chat × text pairs with chunking, then rerun `stage` with the best chunk size and its matching node profiles (`results/phase1/*-b256__*`).
@@ -193,4 +199,4 @@ for t in poisson-load0.6-s1 poisson-load1.0-s1 onoff-load0.7-s1; do
 done
 ```
 
-Live runs append to `results/routing/` (as do the `rr`/`least`/`ect` baselines). The `stage` rows were then moved to `results/routing-stage/`. Each live run takes about 17 minutes. The cluster costs about $0.95/hour.
+Live runs append to `results/routing/` (as do the `rr`/`least`/`ect` baselines). The `stage` rows were then moved to `results/routing-stage/`, and the `adaptive` rows to `results/routing-adaptive/`. `--policy adaptive` calibrates on the nodes the first time (about 12 minutes) and caches it in `config/adaptive.json` (the one used is saved in `results/routing-adaptive/adaptive.json`); it also needs a `results/routing/requests.csv` in its own column format, so move an older one aside first. Each live run takes about 17 minutes. The cluster costs about $0.95/hour.
