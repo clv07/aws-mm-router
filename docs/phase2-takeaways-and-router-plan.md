@@ -71,6 +71,20 @@ ECT wins everywhere, but bursts back up the c7i. The adaptive router has only a 
 | 5 | Fixed-node baseline (all to c7a) | Required by the proposal | 20 min |
 | 6 | Re-analyse `requests.csv` token times (no cluster) | Confirms the blocking rule per request | 0 |
 
+**Done Dec 3–4** (`src/phase2_experiments.sh`, logs in `results/logs/2026-12-03/` and `2026-12-04/`). The c7i was
+rebuilt with AMX on (probe: 203 AMX instructions, 8.85 ms/token prefill), so every c7i number before Dec 3 is AMX off.
+
+| # | Results | Labels |
+| --- | --- | --- |
+| 1 | `results/phase1/c7i.2xlarge-p2__*`, `results/interference/c7i.2xlarge-p2__*` | AMX on |
+| 2 | `results/split/aws-p3` (`costs.json`); c7a alone rows from an interrupted first try share the folder | `aws-check2` = quick check |
+| 3 | `results/split/aws-rep` (idle), `aws-rep-load` (chat neighbour) | `aws-rep-check` = quick check |
+| 4 | `results/routing/requests.csv`, `summary.csv` | cluster `aws-p2`, policy `adaptive` (AMX on, unlike the Nov 27 `aws-p2` rows) |
+| 5 | same files | cluster `c7a-only`, policy `rr` |
+| rerun | `ect`, `least`, `rr` on the same 3 traces | cluster `aws-p2-amx`; 11 `rr` requests timed out (900 s) on the m8g |
+
+`requests.csv` and `summary.csv` were rewritten with the adaptive branch's new columns (empty for older rows).
+
 ## 3. Follow-up experiment
 
 **Question.** When the next question about the same article, image or audio arrives, which machine should take it?

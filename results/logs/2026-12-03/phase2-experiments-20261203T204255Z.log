@@ -1,0 +1,43 @@
+[20:42:55] steps: 2 3 4 5  nodes: nodes.aws.json  log: results/logs/2026-12-03/phase2-experiments-20261203T204255Z.log
+2 b11960-8642541b2
+2 b11960-8642541b2
+2 b11960-8642541b2
+[20:42:57] KV copies: --transport direct
+[20:42:57] === experiment 2 ===
+./src/phase2_experiments.sh: line 32: python: command not found
+./src/phase2_experiments.sh: line 101: python: command not found
+./src/phase2_experiments.sh: line 103: python: command not found
+[20:42:57] 2 done
+[20:42:57] === experiment 3 ===
+./src/phase2_experiments.sh: line 32: python: command not found
+./src/phase2_experiments.sh: line 112: python: command not found
+./src/phase2_experiments.sh: line 114: python: command not found
+./src/phase2_experiments.sh: line 117: python: command not found
+./src/phase2_experiments.sh: line 119: python: command not found
+./src/phase2_experiments.sh: line 120: python: command not found
+[20:42:57] 3 done
+[20:42:57] === experiment 4 ===
+./src/phase2_experiments.sh: line 126: python: command not found
+[20:42:57] 4 poisson-load0.6-s1 failed
+./src/phase2_experiments.sh: line 126: python: command not found
+[20:42:57] 4 onoff-load0.7-s1 failed
+./src/phase2_experiments.sh: line 126: python: command not found
+[20:42:57] 4 poisson-load1.0-s1 failed
+[20:42:57] 4 done
+[20:42:57] === experiment 5 ===
+./src/phase2_experiments.sh: line 135: python: command not found
+[20:42:57] 5 poisson-load0.6-s1 failed
+./src/phase2_experiments.sh: line 135: python: command not found
+[20:42:57] 5 onoff-load0.7-s1 failed
+[20:42:57] 5 done
+[20:42:57] === summary ===
+  2 done
+  3 done
+  4 poisson-load0.6-s1 failed
+  4 onoff-load0.7-s1 failed
+  4 poisson-load1.0-s1 failed
+  4 done
+  5 poisson-load0.6-s1 failed
+  5 onoff-load0.7-s1 failed
+  5 done
+[20:42:57] log: results/logs/2026-12-03/phase2-experiments-20261203T204255Z.log

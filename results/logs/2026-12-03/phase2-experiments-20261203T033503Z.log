@@ -1,0 +1,445 @@
+[03:35:03] steps: 1 2 3 4 5  nodes: nodes.aws.json  log: results/logs/2026-12-03/phase2-experiments-20261203T033503Z.log
+2 b11960-8642541b2
+2 b11960-8642541b2
+2 b11960-8642541b2
+[03:35:04] KV copies: --transport direct
+[03:35:04] === experiment 1 ===
+[03:36:30] 1 AMX probe: 203 AMX instructions in libggml-cpu, prefill 8.85 ms/token -> AMX on
+run_id=20261203T033630Z node=c7i.2xlarge-p2 model=Qwen2.5-Omni-3B-Q8_0 build=b11960-8642541b2 slots=2 ctx_per_slot=4096 concurrency=[1] output=['fixed'] -> results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+[c7i.2xlarge-p2] 00 chat=short x5, 1 at a time, output=fixed
+  warmup: ok 9.57s
+  1: ok 9.69s
+  2: ok 9.68s
+  3: ok 9.96s
+  4: ok 9.67s
+  5: ok 9.73s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:37:30+00:00', 'output_mode': 'fixed', 'run': '00', 'modality': 'chat', 'size': 'short', 'size_unit': 'question', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 9.691174851999676, 'p95_s': 9.913180461799765, 'ttft_s': 0.21419786800015572, 'prefill_tok_s': 136.09968545850472, 'decode_tok_s': 13.40884094506778, 'tpot_ms': 74.57766141732283, 'queue_s': 0.0034248690003035875, 'prompt_tokens': 27, 'output_tokens': 128, 'req_s': 0.10258481538526547, 'out_tok_s': 13.13085636931398, 'peak_ram_gb': 8.68734359741211, 'cpu_pct': 99.8065210665979}
+[c7i.2xlarge-p2] 01 text=512 x5, 1 at a time, output=fixed
+  warmup: ok 13.66s
+  1: ok 13.70s
+  2: ok 13.94s
+  3: ok 13.79s
+  4: ok 13.83s
+  5: ok 13.97s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:38:53+00:00', 'output_mode': 'fixed', 'run': '01', 'modality': 'text', 'size': 512, 'size_unit': 'tokens', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 13.832735979000063, 'p95_s': 13.963070715199683, 'ttft_s': 3.9156752830003825, 'prefill_tok_s': 135.77545041779717, 'decode_tok_s': 12.80639295136132, 'tpot_ms': 78.086, 'queue_s': 0.005736181999843382, 'prompt_tokens': 531, 'output_tokens': 128, 'req_s': 0.07221572193833226, 'out_tok_s': 9.243612408106529, 'peak_ram_gb': 8.68734359741211, 'cpu_pct': 99.79857205108118}
+[c7i.2xlarge-p2] 02 text=1024 x5, 1 at a time, output=fixed
+  warmup: ok 18.40s
+  1: ok 18.33s
+  2: ok 18.47s
+  3: ok 25.87s
+  4: ok 25.19s
+  5: ok 18.42s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:40:59+00:00', 'output_mode': 'fixed', 'run': '02', 'modality': 'text', 'size': 1024, 'size_unit': 'tokens', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 18.4660768130002, 'p95_s': 25.732296629399663, 'ttft_s': 8.25259301799997, 'prefill_tok_s': 126.52443444002382, 'decode_tok_s': 12.34288935377199, 'tpot_ms': 81.01830708661419, 'queue_s': 0.007013318999611329, 'prompt_tokens': 1043, 'output_tokens': 128, 'req_s': 0.047043468668753724, 'out_tok_s': 6.021563989600477, 'peak_ram_gb': 8.687347412109375, 'cpu_pct': 99.79581875299192}
+[c7i.2xlarge-p2] 03 text=3072 x5, 1 at a time, output=fixed
+  warmup: ok 45.63s
+  1: ok 135.82s
+  2: ok 36.20s
+  3: ok 35.45s
+  4: ok 35.16s
+  5: ok 35.20s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:46:23+00:00', 'output_mode': 'fixed', 'run': '03', 'modality': 'text', 'size': 3072, 'size_unit': 'tokens', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 35.447562307000226, 'p95_s': 115.89299229120023, 'ttft_s': 24.449305091000042, 'prefill_tok_s': 126.48313340664254, 'decode_tok_s': 11.547472203779606, 'tpot_ms': 86.59903937007874, 'queue_s': 0.011443307000227776, 'prompt_tokens': 3091, 'output_tokens': 128, 'req_s': 0.017997141822636883, 'out_tok_s': 2.303634153297521, 'peak_ram_gb': 8.687896728515625, 'cpu_pct': 95.46472189185535}
+[c7i.2xlarge-p2] 04 image=1 x5, 1 at a time, output=fixed
+  warmup: ok 17.39s
+  1: ok 21.12s
+  2: ok 18.63s
+  3: ok 14.43s
+  4: ok 16.43s
+  5: ok 16.59s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:48:07+00:00', 'output_mode': 'fixed', 'run': '04', 'modality': 'image', 'size': 1, 'size_unit': 'images', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 16.59463210900003, 'p95_s': 20.623607870399972, 'ttft_s': 7.1518124680001165, 'prefill_tok_s': 53.96303854236442, 'decode_tok_s': 13.431384555769117, 'tpot_ms': 74.45248818897639, 'queue_s': 0.017688011999840825, 'prompt_tokens': 385, 'output_tokens': 128, 'req_s': 0.05733437668045395, 'out_tok_s': 7.3388002150981055, 'peak_ram_gb': 8.99945068359375, 'cpu_pct': 99.81142926117667}
+[c7i.2xlarge-p2] 05 image=2 x5, 1 at a time, output=fixed
+  warmup: ok 27.25s
+  1: ok 28.24s
+  2: ok 22.68s
+  3: ok 21.68s
+  4: ok 23.81s
+  5: ok 23.84s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:50:35+00:00', 'output_mode': 'fixed', 'run': '05', 'modality': 'image', 'size': 2, 'size_unit': 'images', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 23.812672641000063, 'p95_s': 27.3623392556, 'ttft_s': 14.151162445999944, 'prefill_tok_s': 52.24156898900724, 'decode_tok_s': 13.162479512652459, 'tpot_ms': 75.97352755905513, 'queue_s': 0.026456793000093626, 'prompt_tokens': 742, 'output_tokens': 128, 'req_s': 0.04157739600704899, 'out_tok_s': 5.321906688902271, 'peak_ram_gb': 9.067131042480469, 'cpu_pct': 99.81858894774085}
+[c7i.2xlarge-p2] 06 image=4 x5, 1 at a time, output=fixed
+  warmup: ok 41.08s
+  1: ok 40.99s
+  2: ok 37.51s
+  3: ok 36.45s
+  4: ok 42.60s
+  5: ok 42.38s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:54:36+00:00', 'output_mode': 'fixed', 'run': '06', 'modality': 'image', 'size': 4, 'size_unit': 'images', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 40.98699233099978, 'p95_s': 42.559562304799876, 'ttft_s': 30.968509995000204, 'prefill_tok_s': 49.9356333700475, 'decode_tok_s': 12.76809737051591, 'tpot_ms': 78.32020472440945, 'queue_s': 0.05549861600001549, 'prompt_tokens': 1529, 'output_tokens': 128, 'req_s': 0.02500728367120659, 'out_tok_s': 3.2009323099144433, 'peak_ram_gb': 9.190685272216797, 'cpu_pct': 99.82847720613586}
+[c7i.2xlarge-p2] 07 audio=10 x5, 1 at a time, output=fixed
+  warmup: ok 21.15s
+  1: ok 21.25s
+  2: ok 21.51s
+  3: ok 21.26s
+  4: ok 21.18s
+  5: ok 21.30s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T03:56:47+00:00', 'output_mode': 'fixed', 'run': '07', 'modality': 'audio', 'size': 10, 'size_unit': 'seconds', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 21.263954634999664, 'p95_s': 21.471655945399743, 'ttft_s': 11.577358402999835, 'prefill_tok_s': 67.35648841932179, 'decode_tok_s': 13.141648761601385, 'tpot_ms': 76.09395275590552, 'queue_s': 0.04129447999984137, 'prompt_tokens': 777, 'output_tokens': 128, 'req_s': 0.04694363353216969, 'out_tok_s': 6.00878509211772, 'peak_ram_gb': 9.20407485961914, 'cpu_pct': 99.82045594033512}
+[c7i.2xlarge-p2] 08 audio=40 x5, 1 at a time, output=fixed
+  warmup: ok 33.46s
+  1: ok 33.52s
+  2: ok 33.42s
+  3: ok 33.59s
+  4: ok 33.53s
+  5: ok 33.44s
+  result: {'run_id': '20261203T033630Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7i.2xlarge-p2', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-03T04:00:08+00:00', 'output_mode': 'fixed', 'run': '08', 'modality': 'audio', 'size': 40, 'size_unit': 'seconds', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 33.51997887199968, 'p95_s': 33.57376579119982, 'ttft_s': 23.445202039999913, 'prefill_tok_s': 65.38943864216068, 'decode_tok_s': 12.639607953199612, 'tpot_ms': 79.11637795275591, 'queue_s': 0.09060144799956049, 'prompt_tokens': 1527, 'output_tokens': 128, 'req_s': 0.029850486508832062, 'out_tok_s': 3.820862273130504, 'peak_ram_gb': 9.195682525634766, 'cpu_pct': 99.82875051714086}
+Appended results to results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv and requests_v2.csv (run_id=20261203T033630Z)
+run_id=20261203T040008Z node=c7i.2xlarge-p2 router=c7i.large cpu/ram=node-c7i model=Qwen2.5-Omni-3B-Q8_0 build=b11960-8642541b2 slots=2 ctx_per_slot=4096 output=fixed groups: 00 02 04 07 00+00 00+02 00+04 00+07 02+02 02+04 02+07 04+04 04+07 07+07 -> results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0
+  building 60 inputs for 00 chat=short
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  building 60 inputs for 02 text=1024
+  building 60 inputs for 04 image=1
+  building 60 inputs for 07 audio=10
+  warmup 00: ok 9.45s
+  warmup 02: ok 16.05s
+  warmup 04: ok 16.66s
+  warmup 07: ok 21.35s
+[c7i.2xlarge-p2] 00 (k=1)
+  00 [A] 00 #1: ok 9.55s
+  00 [A] 00 #2: ok 9.51s
+  00 [A] 00 #3: ok 9.52s
+  00 [A] 00 #4: ok 9.50s
+  00 [A] 00 #5: ok 9.46s
+[c7i.2xlarge-p2] 02 (k=1)
+  02 [A] 02 #1: ok 16.21s
+  02 [A] 02 #2: ok 16.25s
+  02 [A] 02 #3: ok 16.25s
+  02 [A] 02 #4: ok 16.20s
+  02 [A] 02 #5: ok 16.12s
+[c7i.2xlarge-p2] 04 (k=1)
+  04 [A] 04 #1: ok 20.06s
+  04 [A] 04 #2: ok 17.78s
+  04 [A] 04 #3: ok 14.46s
+  04 [A] 04 #4: ok 16.57s
+  04 [A] 04 #5: ok 16.47s
+[c7i.2xlarge-p2] 07 (k=1)
+  07 [A] 07 #1: ok 21.31s
+  07 [A] 07 #2: ok 21.37s
+  07 [A] 07 #3: ok 21.24s
+  07 [A] 07 #4: ok 21.23s
+  07 [A] 07 #5: ok 21.23s
+[c7i.2xlarge-p2] 00+00 (k=2)
+  00+00 [A] 00 #1: ok 11.50s
+  00+00 [B] 00 #1: ok 11.57s (with 00)
+  00+00 [B] 00 #2: ok 11.64s
+  00+00 [A] 00 #2: ok 11.60s (with 00)
+  00+00 [A] 00 #3: ok 11.79s
+  00+00 [B] 00 #3: ok 11.76s (with 00)
+  00+00 [B] 00 #4: ok 11.87s
+  00+00 [A] 00 #4: ok 11.70s (with 00)
+  00+00 [B] 00 #5: ok 11.78s
+  00+00 [A] 00 #5: ok 11.98s (with 00)
+  00+00 [B] 00 #6: ok 9.60s (with 00)
+[c7i.2xlarge-p2] 00+02 (k=2)
+  00+02 [A] 00 #1: ok 19.47s
+  00+02 [B] 02 #1: ok 19.67s (with 00)
+  00+02 [A] 00 #2: ok 19.69s (with 02)
+  00+02 [B] 02 #2: ok 19.63s (with 00)
+  00+02 [A] 00 #3: ok 19.55s (with 02)
+  00+02 [B] 02 #3: ok 19.60s (with 00)
+  00+02 [A] 00 #4: ok 19.38s (with 02)
+  00+02 [B] 02 #4: ok 19.47s (with 00)
+  00+02 [A] 00 #5: ok 19.51s (with 02)
+  00+02 [B] 02 #5: ok 19.56s (with 00)
+  00+02 [A] 00 #6: ok 9.84s (with 02)
+[c7i.2xlarge-p2] 00+04 (k=2)
+  00+04 [A] 00 #1: ok 23.38s (with 04)
+  00+04 [B] 04 #1: ok 23.73s
+  00+04 [A] 00 #2: ok 21.09s (with 04)
+  00+04 [B] 04 #2: ok 21.21s (with 00)
+  00+04 [A] 00 #3: ok 17.34s (with 04)
+  00+04 [B] 04 #3: ok 17.52s (with 00)
+  00+04 [A] 00 #4: ok 19.80s (with 04)
+  00+04 [B] 04 #4: ok 19.91s (with 00)
+  00+04 [A] 00 #5: ok 19.78s (with 04)
+  00+04 [B] 04 #5: ok 19.80s (with 00)
+  00+04 [A] 00 #6: ok 9.66s (with 04)
+[c7i.2xlarge-p2] 00+07 (k=2)
+  00+07 [B] 07 #1: ok 24.98s
+  00+07 [A] 00 #1: ok 24.82s (with 07)
+  00+07 [A] 00 #2: ok 24.95s (with 07)
+  00+07 [B] 07 #2: ok 25.12s
+  00+07 [A] 00 #3: ok 25.04s (with 07)
+  00+07 [B] 07 #3: ok 25.29s (with 00)
+  00+07 [A] 00 #4: ok 25.07s (with 07)
+  00+07 [B] 07 #4: ok 25.21s (with 00)
+  00+07 [A] 00 #5: ok 25.26s (with 07)
+  00+07 [B] 07 #5: ok 25.39s (with 00)
+  00+07 [A] 00 #6: ok 9.89s (with 07)
+[c7i.2xlarge-p2] 02+02 (k=2)
+  02+02 [B] 02 #1: ok 29.02s
+  02+02 [A] 02 #1: ok 28.99s (with 02)
+  02+02 [A] 02 #2: ok 29.21s (with 02)
+  02+02 [B] 02 #2: ok 29.29s
+  02+02 [B] 02 #3: ok 29.92s
+  02+02 [A] 02 #3: ok 29.83s (with 02)
+  02+02 [A] 02 #4: ok 29.97s
+  02+02 [B] 02 #4: ok 29.94s (with 02)
+  02+02 [A] 02 #5: ok 29.67s
+  02+02 [B] 02 #5: ok 29.75s (with 02)
+  02+02 [A] 02 #6: ok 18.66s (with 02)
+[c7i.2xlarge-p2] 02+04 (k=2)
+  02+04 [A] 02 #1: ok 33.79s
+  02+04 [B] 04 #1: ok 33.90s (with 02)
+  02+04 [A] 02 #2: ok 31.75s
+  02+04 [B] 04 #2: ok 31.88s (with 02)
+  02+04 [A] 02 #3: ok 27.48s
+  02+04 [B] 04 #3: ok 35.94s (with 02)
+  02+04 [A] 02 #4: ok 30.52s (with 04)
+  02+04 [B] 04 #4: ok 22.06s (with 02)
+  02+04 [A] 02 #5: ok 29.99s (with 04)
+  02+04 [B] 04 #5: ok 30.21s
+  02+04 [A] 02 #6: ok 18.53s
+[c7i.2xlarge-p2] 02+07 (k=2)
+  02+07 [A] 02 #1: ok 37.59s
+  02+07 [B] 07 #1: ok 46.62s (with 02)
+  02+07 [A] 02 #2: ok 46.01s (with 07)
+  02+07 [B] 07 #2: ok 37.02s (with 02)
+  02+07 [A] 02 #3: ok 35.93s
+  02+07 [B] 07 #3: ok 36.08s (with 02)
+  02+07 [A] 02 #4: ok 35.82s (with 07)
+  02+07 [B] 07 #4: ok 35.61s (with 02)
+  02+07 [A] 02 #5: ok 34.81s (with 07)
+  02+07 [B] 07 #5: ok 35.03s
+  02+07 [A] 02 #6: ok 17.11s
+[c7i.2xlarge-p2] 04+04 (k=2)
+  04+04 [B] 04 #1: ok 35.23s
+  04+04 [A] 04 #1: ok 35.30s (with 04)
+  04+04 [B] 04 #2: ok 25.88s (with 04)
+  04+04 [A] 04 #2: ok 25.83s (with 04)
+  04+04 [B] 04 #3: ok 25.94s
+  04+04 [A] 04 #3: ok 25.88s (with 04)
+  04+04 [B] 04 #4: ok 29.73s
+  04+04 [A] 04 #4: ok 29.79s (with 04)
+  04+04 [A] 04 #5: ok 27.27s
+  04+04 [B] 04 #5: ok 27.15s (with 04)
+  04+04 [A] 04 #6: ok 16.58s
+[c7i.2xlarge-p2] 04+07 (k=2)
+  04+07 [B] 07 #1: ok 33.72s
+  04+07 [A] 04 #1: ok 33.46s (with 07)
+  04+07 [A] 04 #2: ok 31.49s
+  04+07 [B] 07 #2: ok 31.44s (with 04)
+  04+07 [A] 04 #3: ok 28.21s
+  04+07 [B] 07 #3: ok 28.22s (with 04)
+  04+07 [A] 04 #4: ok 30.38s
+  04+07 [B] 07 #4: ok 30.34s (with 04)
+  04+07 [A] 04 #5: ok 30.53s
+  04+07 [B] 07 #5: ok 30.54s (with 04)
+  04+07 [A] 04 #6: ok 16.52s
+[c7i.2xlarge-p2] 07+07 (k=2)
+  07+07 [A] 07 #1: ok 35.13s
+  07+07 [B] 07 #1: ok 35.13s (with 07)
+  07+07 [A] 07 #2: ok 35.01s
+  07+07 [B] 07 #2: ok 34.86s (with 07)
+  07+07 [B] 07 #3: ok 35.10s
+  07+07 [A] 07 #3: ok 35.20s (with 07)
+  07+07 [A] 07 #4: ok 35.29s
+  07+07 [B] 07 #4: ok 35.38s (with 07)
+  07+07 [A] 07 #5: ok 35.19s (with 07)
+  07+07 [B] 07 #5: ok 35.21s (with 07)
+  07+07 [A] 07 #6: ok 21.27s (with 07)
+Appended results to results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests.csv and pairs.csv (run_id=20261203T040008Z)
+run_id=20261203T043147Z node=c7i.2xlarge-p2 router=c7i.large cpu/ram=node-c7i model=Qwen2.5-Omni-3B-Q8_0 build=b11960-8642541b2 slots=2 ctx_per_slot=4096 output=fixed groups: 00 03 06 08 00+03 00+06 00+08 03+06 03+08 06+08 -> results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0
+  building 40 inputs for 00 chat=short
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  building 40 inputs for 03 text=3072
+  building 40 inputs for 06 image=4
+  building 40 inputs for 08 audio=40
+  warmup 00: ok 9.39s
+  warmup 03: ok 31.98s
+  warmup 06: ok 41.17s
+  warmup 08: ok 33.54s
+[c7i.2xlarge-p2] 00 (k=1)
+  00 [A] 00 #1: ok 9.43s
+  00 [A] 00 #2: ok 9.50s
+  00 [A] 00 #3: ok 9.47s
+[c7i.2xlarge-p2] 03 (k=1)
+  03 [A] 03 #1: ok 32.05s
+  03 [A] 03 #2: ok 32.26s
+  03 [A] 03 #3: ok 32.12s
+[c7i.2xlarge-p2] 06 (k=1)
+  06 [A] 06 #1: ok 41.05s
+  06 [A] 06 #2: ok 37.77s
+  06 [A] 06 #3: ok 36.51s
+[c7i.2xlarge-p2] 08 (k=1)
+  08 [A] 08 #1: ok 33.39s
+  08 [A] 08 #2: ok 33.44s
+  08 [A] 08 #3: ok 33.51s
+[c7i.2xlarge-p2] 00+03 (k=2)
+  00+03 [B] 03 #1: ok 35.27s
+  00+03 [A] 00 #1: ok 35.21s (with 03)
+  00+03 [B] 03 #2: ok 35.59s
+  00+03 [A] 00 #2: ok 35.55s (with 03)
+  00+03 [A] 00 #3: ok 35.30s
+  00+03 [B] 03 #3: ok 35.43s (with 00)
+  00+03 [A] 00 #4: ok 9.45s
+[c7i.2xlarge-p2] 00+06 (k=2)
+  00+06 [A] 00 #1: ok 42.96s (with 06)
+  00+06 [B] 06 #1: ok 43.42s
+  00+06 [A] 00 #2: ok 39.88s
+  00+06 [B] 06 #2: ok 40.40s (with 00)
+  00+06 [A] 00 #3: ok 38.60s (with 06)
+  00+06 [B] 06 #3: ok 39.02s (with 00)
+  00+06 [A] 00 #4: ok 9.70s (with 06)
+[c7i.2xlarge-p2] 00+08 (k=2)
+  00+08 [A] 00 #1: ok 35.49s
+  00+08 [B] 08 #1: ok 35.87s (with 00)
+  00+08 [A] 00 #2: ok 35.70s (with 08)
+  00+08 [B] 08 #2: ok 35.71s (with 00)
+  00+08 [A] 00 #3: ok 35.77s (with 08)
+  00+08 [B] 08 #3: ok 35.77s (with 00)
+  00+08 [A] 00 #4: ok 9.47s (with 08)
+[c7i.2xlarge-p2] 03+06 (k=2)
+  03+06 [A] 03 #1: ok 67.51s
+  03+06 [B] 06 #1: ok 67.59s (with 03)
+  03+06 [A] 03 #2: ok 63.99s
+  03+06 [B] 06 #2: ok 77.49s (with 03)
+  03+06 [A] 03 #3: ok 62.66s (with 06)
+  03+06 [B] 06 #3: ok 49.52s (with 03)
+  03+06 [A] 03 #4: ok 32.31s
+[c7i.2xlarge-p2] 03+08 (k=2)
+  03+08 [B] 08 #1: ok 59.91s
+  03+08 [A] 03 #1: ok 59.86s (with 08)
+  03+08 [B] 08 #2: ok 60.10s
+  03+08 [A] 03 #2: ok 59.98s (with 08)
+  03+08 [B] 08 #3: ok 59.86s (with 03)
+  03+08 [A] 03 #3: ok 59.64s (with 08)
+  03+08 [B] 08 #4: ok 33.51s (with 03)
+[c7i.2xlarge-p2] 06+08 (k=2)
+  06+08 [B] 08 #1: ok 67.77s
+  06+08 [A] 06 #1: ok 91.72s (with 08)
+  06+08 [B] 08 #2: ok 64.59s (with 06)
+  06+08 [A] 06 #2: ok 64.70s (with 08)
+  06+08 [B] 08 #3: ok 63.44s (with 06)
+  06+08 [A] 06 #3: ok 63.86s (with 08)
+  06+08 [B] 08 #4: ok 34.00s (with 06)
+Appended results to results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests.csv and pairs.csv (run_id=20261203T043147Z)
+
+Slowdown: latency alongside / latency alone (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat             1.23        2.05        3.72        2.08        4.20        2.64        3.76
+  02 text1024         1.21        1.83           -        1.88           -        2.22           -
+  03 text3072         1.10           -           -           -        1.99           -        1.86
+  04 image1           1.20        1.92           -        1.64           -        1.84           -
+  06 image4           1.07           -        1.79           -           -           -        1.71
+  07 audio10          1.19        1.70           -        1.44           -        1.66           -
+  08 audio40          1.07           -        1.79           -        1.93           -           -
+
+Server-side slowdown (prompt + decode time, no network) (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat             1.23        2.05        2.36        2.08        4.06        2.63        3.76
+  02 text1024         1.21        1.80           -        1.88           -        2.22           -
+  03 text3072         1.10           -           -           -        1.99           -        1.14
+  04 image1           1.20        1.55           -        1.61           -        1.83           -
+  06 image4           1.07           -        1.45           -           -           -        1.71
+  07 audio10          1.18        1.65           -        1.11           -        1.65           -
+  08 audio40          1.07           -        1.79           -        1.93           -           -
+
+Encode slowdown (image/audio encoder) (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat                -           -           -           -           -           -           -
+  02 text1024            -           -           -           -           -           -           -
+  03 text3072            -           -           -           -           -           -           -
+  04 image1           1.11        1.23           -        1.09           -        1.01           -
+  06 image4           1.00           -        1.00           -           -           -        1.00
+  07 audio10          1.11        1.23           -        1.00           -        1.00           -
+  08 audio40          1.00           -        1.01           -        1.00           -           -
+
+Mean stall time per request, s (gaps > 5x the median gap) (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat             0.03        7.31        7.17        8.33       22.14        7.73       23.27
+  02 text1024         0.00        3.35           -        7.62           -       11.76           -
+  03 text3072         0.00           -           -           -       28.21           -        0.00
+  04 image1           0.00        1.69           -        4.24           -        9.13           -
+  06 image4           0.00           -        4.39           -           -           -       23.27
+  07 audio10          0.00        1.81           -        2.03           -        5.72           -
+  08 audio40          0.00           -       17.28           -       28.26           -           -
+
+Pair gain: 1/slowdown(A|B) + 1/slowdown(B|A); 1 = no gain from sharing (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat             1.62        1.31        1.18        1.31        1.17        1.22        1.20
+  02 text1024         1.31        1.09           -        1.05           -        1.04           -
+  03 text3072         1.18           -           -           -        1.06           -        1.09
+  04 image1           1.31        1.05           -        1.22           -        1.24           -
+  06 image4           1.17           -        1.06           -           -           -        1.10
+  07 audio10          1.22        1.04           -        1.24           -        1.21           -
+  08 audio40          1.20           -        1.09           -        1.10           -           -
+
+Requests used (overlap >= 0.8) (output=fixed); rows: the request measured, columns: what ran alongside
+                   00 chat 02 text1024 03 text3072   04 image1   06 image4  07 audio10  08 audio40
+  00 chat               10           5           3           5           3           5           3
+  02 text1024            5          10           -           5           -           5           -
+  03 text3072            3           -           -           -           3           -           3
+  04 image1              5           5           -          10           -           5           -
+  06 image4              3           -           3           -           -           -           3
+  07 audio10             5           5           -           5           -          10           -
+  08 audio40             3           -           3           -           3           -           -
+
+wrote results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/matrix.csv
+[04:56:49] 1 done (AMX on)
+[04:56:49] === experiment 2 ===
+  warmed up c7a.2xlarge
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T045724Z model=Qwen2.5-Omni-3B-Q8_0 nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] pairs=[('c7a.2xlarge', 'm8g.xlarge')] transport=direct -> results/split/aws-check2
+[alone]
+  c7a.2xlarge 00 chat #1: 11.2s (prompt 0.2 + decode 10.9)
+  c7a.2xlarge 04 image1 #1: 18.4s (prompt 7.1 + decode 11.2)
+  c7i.2xlarge 00 chat #1: 9.6s (prompt 0.4 + decode 9.2)
+  c7i.2xlarge 04 image1 #1: 19.9s (prompt 10.4 + decode 9.5)
+  m8g.xlarge 00 chat #1: 6.0s (prompt 0.3 + decode 5.7)
+  m8g.xlarge 04 image1 #1: 35.3s (prompt 29.4 + decode 5.9)
+[split]
+  c7a.2xlarge->m8g.xlarge 00 chat #1: 6.4s = prompt 0.2 + save 0.00 + copy 0.48 + restore 0.00 + answer 5.7  KV 0.9 MB
+  c7a.2xlarge->m8g.xlarge 04 image1 #1: 13.7s = prompt 7.1 + save 0.01 + copy 0.55 + restore 0.00 + answer 6.0  KV 19.3 MB
+appended results to results/split/aws-check2; next: python src/split_costs.py split results/split/aws-check2
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up c7a.2xlarge
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T050149Z model=Qwen2.5-Omni-3B-Q8_0 nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] pairs=[('c7a.2xlarge', 'm8g.xlarge'), ('c7a.2xlarge', 'c7i.2xlarge')] transport=direct -> results/split/aws-p3
+[alone]
+  c7a.2xlarge 00 chat #1: 11.1s (prompt 0.2 + decode 10.9)
+  c7a.2xlarge 00 chat #2: 11.2s (prompt 0.2 + decode 11.0)
+  c7a.2xlarge 00 chat #3: 11.2s (prompt 0.2 + decode 10.9)
+  c7a.2xlarge 02 text1024 #1: 18.8s (prompt 7.1 + decode 11.7)
+  c7a.2xlarge 02 text1024 #2: 18.5s (prompt 7.1 + decode 11.4)
+  c7a.2xlarge 02 text1024 #3: 18.5s (prompt 7.1 + decode 11.4)
+  c7a.2xlarge 03 text3072 #1: 36.2s (prompt 24.0 + decode 12.1)
+  c7a.2xlarge 03 text3072 #2: 36.1s (prompt 23.8 + decode 12.2)
+  c7a.2xlarge 03 text3072 #3: 36.2s (prompt 24.0 + decode 12.1)
+  c7a.2xlarge 04 image1 #1: 18.4s (prompt 7.2 + decode 11.2)
+  c7a.2xlarge 04 image1 #2: 17.0s (prompt 5.8 + decode 11.2)
+  c7a.2xlarge 04 image1 #3: 14.6s (prompt 3.5 + decode 11.1)
+  c7a.2xlarge 06 image4 #1: 33.6s (prompt 21.9 + decode 11.6)
+  c7a.2xlarge 06 image4 #2: 31.1s (prompt 19.5 + decode 11.5)
+  c7a.2xlarge 06 image4 #3: 30.4s (prompt 18.8 + decode 11.5)
+  c7a.2xlarge 07 audio10 #1: 20.3s (prompt 8.9 + decode 11.3)
+  c7a.2xlarge 07 audio10 #2: 20.2s (prompt 8.9 + decode 11.3)
+  c7a.2xlarge 07 audio10 #3: 20.3s (prompt 8.9 + decode 11.3)
+  c7a.2xlarge 08 audio40 #1: 29.8s (prompt 18.1 + decode 11.5)
+  c7a.2xlarge 08 audio40 #2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))

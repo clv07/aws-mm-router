@@ -35,6 +35,8 @@ src/
                     each request's encoding time), downloads the model, starts llama-server with
                     slot saving to ~/slots (runs on each instance)
   experiment.sh     the full single-node concurrency sweep in one command
+  phase2_experiments.sh  the remaining Phase 2 cluster experiments in one command, run on the router
+                    (docs/phase2-takeaways-and-router-plan.md, section 2)
   perplexity.sh     perplexity of each quantization
   loaders/          dataset loaders, one per modality; each downloads its data with --download
     dolly.py          chat questions (Dolly-15k)

@@ -1,0 +1,1456 @@
+[20:45:28] steps: 2 3 4 5  nodes: nodes.aws.json  log: results/logs/2026-12-03/phase2-experiments-20261203T204528Z.log
+2 b11960-8642541b2
+2 b11960-8642541b2
+2 b11960-8642541b2
+[20:45:30] KV copies: --transport direct
+[20:45:30] === experiment 2 ===
+  warmed up c7a.2xlarge
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T204607Z model=Qwen2.5-Omni-3B-Q8_0 nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] pairs=[('c7a.2xlarge', 'm8g.xlarge')] transport=direct -> results/split/aws-check2
+[alone]
+  c7a.2xlarge 00 chat #1: 10.6s (prompt 0.2 + decode 10.4)
+  c7a.2xlarge 04 image1 #1: 17.7s (prompt 7.0 + decode 10.6)
+  c7i.2xlarge 00 chat #1: 9.2s (prompt 0.2 + decode 9.0)
+  c7i.2xlarge 04 image1 #1: 22.4s (prompt 13.0 + decode 9.3)
+  m8g.xlarge 00 chat #1: 5.8s (prompt 0.3 + decode 5.6)
+  m8g.xlarge 04 image1 #1: 35.2s (prompt 29.2 + decode 6.0)
+[split]
+  c7a.2xlarge->m8g.xlarge 00 chat #1: 6.7s = prompt 0.2 + save 0.00 + copy 0.88 + restore 0.00 + answer 5.6  KV 0.9 MB
+  c7a.2xlarge->m8g.xlarge 04 image1 #1: 13.6s = prompt 7.0 + save 0.01 + copy 0.54 + restore 0.00 + answer 6.1  KV 19.3 MB
+appended results to results/split/aws-check2; next: python src/split_costs.py split results/split/aws-check2
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up c7a.2xlarge
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T205033Z model=Qwen2.5-Omni-3B-Q8_0 nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] pairs=[('c7a.2xlarge', 'm8g.xlarge'), ('c7a.2xlarge', 'c7i.2xlarge')] transport=direct -> results/split/aws-p3
+[alone]
+  c7a.2xlarge 00 chat #1: 10.6s (prompt 0.2 + decode 10.4)
+  c7a.2xlarge 00 chat #2: 10.6s (prompt 0.2 + decode 10.4)
+  c7a.2xlarge 00 chat #3: 10.6s (prompt 0.2 + decode 10.4)
+  c7a.2xlarge 02 text1024 #1: 17.7s (prompt 6.9 + decode 10.8)
+  c7a.2xlarge 02 text1024 #2: 17.7s (prompt 6.9 + decode 10.8)
+  c7a.2xlarge 02 text1024 #3: 17.7s (prompt 6.9 + decode 10.8)
+  c7a.2xlarge 03 text3072 #1: 34.2s (prompt 22.6 + decode 11.6)
+  c7a.2xlarge 03 text3072 #2: 34.1s (prompt 22.5 + decode 11.6)
+  c7a.2xlarge 03 text3072 #3: 34.1s (prompt 22.5 + decode 11.6)
+  c7a.2xlarge 04 image1 #1: 17.7s (prompt 7.0 + decode 10.7)
+  c7a.2xlarge 04 image1 #2: 16.2s (prompt 5.6 + decode 10.6)
+  c7a.2xlarge 04 image1 #3: 13.9s (prompt 3.4 + decode 10.5)
+  c7a.2xlarge 06 image4 #1: 32.2s (prompt 21.1 + decode 11.0)
+  c7a.2xlarge 06 image4 #2: 29.9s (prompt 19.0 + decode 10.9)
+  c7a.2xlarge 06 image4 #3: 29.2s (prompt 18.2 + decode 10.9)
+  c7a.2xlarge 07 audio10 #1: 19.4s (prompt 8.7 + decode 10.7)
+  c7a.2xlarge 07 audio10 #2: 19.4s (prompt 8.7 + decode 10.7)
+  c7a.2xlarge 07 audio10 #3: 19.4s (prompt 8.7 + decode 10.7)
+  c7a.2xlarge 08 audio40 #1: 28.6s (prompt 17.5 + decode 11.0)
+  c7a.2xlarge 08 audio40 #2: 28.6s (prompt 17.5 + decode 11.0)
+  c7a.2xlarge 08 audio40 #3: 28.6s (prompt 17.5 + decode 11.0)
+  c7i.2xlarge 00 chat #1: 9.2s (prompt 0.2 + decode 9.0)
+  c7i.2xlarge 00 chat #2: 9.2s (prompt 0.2 + decode 9.0)
+  c7i.2xlarge 00 chat #3: 9.3s (prompt 0.2 + decode 9.0)
+  c7i.2xlarge 02 text1024 #1: 17.8s (prompt 8.3 + decode 9.6)
+  c7i.2xlarge 02 text1024 #2: 17.9s (prompt 8.3 + decode 9.6)
+  c7i.2xlarge 02 text1024 #3: 17.9s (prompt 8.3 + decode 9.6)
+  c7i.2xlarge 03 text3072 #1: 38.8s (prompt 28.3 + decode 10.5)
+  c7i.2xlarge 03 text3072 #2: 38.8s (prompt 28.3 + decode 10.5)
+  c7i.2xlarge 03 text3072 #3: 38.8s (prompt 28.2 + decode 10.6)
+  c7i.2xlarge 04 image1 #1: 22.5s (prompt 13.0 + decode 9.4)
+  c7i.2xlarge 04 image1 #2: 19.6s (prompt 10.2 + decode 9.3)
+  c7i.2xlarge 04 image1 #3: 15.5s (prompt 6.2 + decode 9.3)
+  c7i.2xlarge 06 image4 #1: 48.7s (prompt 38.8 + decode 9.8)
+  c7i.2xlarge 06 image4 #2: 44.1s (prompt 34.3 + decode 9.8)
+  c7i.2xlarge 06 image4 #3: 42.6s (prompt 32.8 + decode 9.7)
+  c7i.2xlarge 07 audio10 #1: 24.1s (prompt 14.6 + decode 9.5)
+  c7i.2xlarge 07 audio10 #2: 24.0s (prompt 14.6 + decode 9.4)
+  c7i.2xlarge 07 audio10 #3: 24.1s (prompt 14.6 + decode 9.5)
+  c7i.2xlarge 08 audio40 #1: 39.4s (prompt 29.5 + decode 9.8)
+  c7i.2xlarge 08 audio40 #2: 39.4s (prompt 29.5 + decode 9.9)
+  c7i.2xlarge 08 audio40 #3: 39.4s (prompt 29.5 + decode 9.8)
+  m8g.xlarge 00 chat #1: 5.8s (prompt 0.3 + decode 5.6)
+  m8g.xlarge 00 chat #2: 5.8s (prompt 0.3 + decode 5.5)
+  m8g.xlarge 00 chat #3: 5.9s (prompt 0.4 + decode 5.5)
+  m8g.xlarge 02 text1024 #1: 26.7s (prompt 20.3 + decode 6.4)
+  m8g.xlarge 02 text1024 #2: 26.7s (prompt 20.4 + decode 6.3)
+  m8g.xlarge 02 text1024 #3: 26.7s (prompt 20.4 + decode 6.3)
+  m8g.xlarge 03 text3072 #1: 128.7s (prompt 121.1 + decode 7.6)
+  m8g.xlarge 03 text3072 #2: 128.6s (prompt 121.0 + decode 7.6)
+  m8g.xlarge 03 text3072 #3: 128.4s (prompt 120.8 + decode 7.6)
+  m8g.xlarge 04 image1 #1: 35.2s (prompt 29.2 + decode 6.0)
+  m8g.xlarge 04 image1 #2: 29.0s (prompt 23.0 + decode 5.9)
+  m8g.xlarge 04 image1 #3: 18.3s (prompt 12.5 + decode 5.8)
+  m8g.xlarge 06 image4 #1: 107.5s (prompt 100.8 + decode 6.6)
+  m8g.xlarge 06 image4 #2: 94.7s (prompt 88.2 + decode 6.5)
+  m8g.xlarge 06 image4 #3: 90.2s (prompt 83.7 + decode 6.4)
+  m8g.xlarge 07 audio10 #1: 53.2s (prompt 47.0 + decode 6.1)
+  m8g.xlarge 07 audio10 #2: 53.2s (prompt 47.0 + decode 6.1)
+  m8g.xlarge 07 audio10 #3: 53.2s (prompt 47.1 + decode 6.1)
+  m8g.xlarge 08 audio40 #1: 111.1s (prompt 104.3 + decode 6.6)
+  m8g.xlarge 08 audio40 #2: 110.9s (prompt 104.2 + decode 6.6)
+  m8g.xlarge 08 audio40 #3: 110.9s (prompt 104.2 + decode 6.6)
+[split]
+  c7a.2xlarge->m8g.xlarge 00 chat #1: 6.5s = prompt 0.2 + save 0.00 + copy 0.66 + restore 0.00 + answer 5.6  KV 0.9 MB
+  c7a.2xlarge->m8g.xlarge 00 chat #2: 6.2s = prompt 0.2 + save 0.00 + copy 0.45 + restore 0.00 + answer 5.6  KV 1.0 MB
+  c7a.2xlarge->m8g.xlarge 00 chat #3: 6.5s = prompt 0.2 + save 0.00 + copy 0.66 + restore 0.00 + answer 5.6  KV 1.1 MB
+  c7a.2xlarge->m8g.xlarge 02 text1024 #1: 13.8s = prompt 6.9 + save 0.01 + copy 0.58 + restore 0.01 + answer 6.4  KV 38.5 MB
+  c7a.2xlarge->m8g.xlarge 02 text1024 #2: 13.8s = prompt 6.9 + save 0.01 + copy 0.58 + restore 0.01 + answer 6.3  KV 38.5 MB
+  c7a.2xlarge->m8g.xlarge 02 text1024 #3: 13.8s = prompt 6.9 + save 0.01 + copy 0.58 + restore 0.01 + answer 6.3  KV 38.5 MB
+  c7a.2xlarge->m8g.xlarge 03 text3072 #1: 31.4s = prompt 22.6 + save 0.03 + copy 1.15 + restore 0.01 + answer 7.7  KV 114.0 MB
+  c7a.2xlarge->m8g.xlarge 03 text3072 #2: 30.9s = prompt 22.5 + save 0.03 + copy 0.70 + restore 0.01 + answer 7.7  KV 114.0 MB
+  c7a.2xlarge->m8g.xlarge 03 text3072 #3: 31.5s = prompt 22.6 + save 0.03 + copy 1.15 + restore 0.01 + answer 7.7  KV 114.0 MB
+  c7a.2xlarge->m8g.xlarge 04 image1 #1: 13.6s = prompt 7.0 + save 0.01 + copy 0.54 + restore 0.00 + answer 6.1  KV 19.3 MB
+  c7a.2xlarge->m8g.xlarge 04 image1 #2: 12.1s = prompt 5.6 + save 0.01 + copy 0.54 + restore 0.00 + answer 6.0  KV 15.9 MB
+  c7a.2xlarge->m8g.xlarge 04 image1 #3: 9.8s = prompt 3.4 + save 0.00 + copy 0.52 + restore 0.00 + answer 5.9  KV 10.1 MB
+  c7a.2xlarge->m8g.xlarge 06 image4 #1: 29.0s = prompt 21.2 + save 0.01 + copy 1.04 + restore 0.01 + answer 6.7  KV 56.4 MB
+  c7a.2xlarge->m8g.xlarge 06 image4 #2: 26.3s = prompt 19.0 + save 0.01 + copy 0.61 + restore 0.01 + answer 6.6  KV 51.3 MB
+  c7a.2xlarge->m8g.xlarge 06 image4 #3: 25.5s = prompt 18.3 + save 0.01 + copy 0.60 + restore 0.01 + answer 6.6  KV 49.6 MB
+  c7a.2xlarge->m8g.xlarge 07 audio10 #1: 16.0s = prompt 8.7 + save 0.01 + copy 0.99 + restore 0.01 + answer 6.3  KV 28.7 MB
+  c7a.2xlarge->m8g.xlarge 07 audio10 #2: 15.5s = prompt 8.7 + save 0.01 + copy 0.56 + restore 0.01 + answer 6.3  KV 28.7 MB
+  c7a.2xlarge->m8g.xlarge 07 audio10 #3: 15.5s = prompt 8.7 + save 0.01 + copy 0.56 + restore 0.01 + answer 6.2  KV 28.7 MB
+  c7a.2xlarge->m8g.xlarge 08 audio40 #1: 25.0s = prompt 17.6 + save 0.01 + copy 0.61 + restore 0.01 + answer 6.8  KV 56.3 MB
+  c7a.2xlarge->m8g.xlarge 08 audio40 #2: 25.5s = prompt 17.6 + save 0.02 + copy 1.07 + restore 0.01 + answer 6.8  KV 56.3 MB
+  c7a.2xlarge->m8g.xlarge 08 audio40 #3: 25.0s = prompt 17.6 + save 0.01 + copy 0.62 + restore 0.01 + answer 6.8  KV 56.3 MB
+  c7a.2xlarge->c7i.2xlarge 00 chat #1: 9.9s = prompt 0.2 + save 0.00 + copy 0.67 + restore 0.00 + answer 9.1  KV 0.9 MB
+  c7a.2xlarge->c7i.2xlarge 00 chat #2: 9.7s = prompt 0.2 + save 0.00 + copy 0.47 + restore 0.00 + answer 9.1  KV 1.0 MB
+  c7a.2xlarge->c7i.2xlarge 00 chat #3: 9.8s = prompt 0.2 + save 0.00 + copy 0.47 + restore 0.00 + answer 9.1  KV 1.1 MB
+  c7a.2xlarge->c7i.2xlarge 02 text1024 #1: 17.4s = prompt 6.9 + save 0.01 + copy 0.80 + restore 0.01 + answer 9.7  KV 38.5 MB
+  c7a.2xlarge->c7i.2xlarge 02 text1024 #2: 17.1s = prompt 6.9 + save 0.01 + copy 0.62 + restore 0.01 + answer 9.6  KV 38.5 MB
+  c7a.2xlarge->c7i.2xlarge 02 text1024 #3: 17.4s = prompt 6.9 + save 0.01 + copy 0.83 + restore 0.01 + answer 9.6  KV 38.5 MB
+  c7a.2xlarge->c7i.2xlarge 03 text3072 #1: 34.2s = prompt 22.6 + save 0.03 + copy 0.93 + restore 0.03 + answer 10.6  KV 114.0 MB
+  c7a.2xlarge->c7i.2xlarge 03 text3072 #2: 34.2s = prompt 22.6 + save 0.03 + copy 0.98 + restore 0.03 + answer 10.6  KV 114.0 MB
+  c7a.2xlarge->c7i.2xlarge 03 text3072 #3: 34.3s = prompt 22.6 + save 0.03 + copy 0.96 + restore 0.03 + answer 10.7  KV 114.0 MB
+  c7a.2xlarge->c7i.2xlarge 04 image1 #1: 17.1s = prompt 7.0 + save 0.01 + copy 0.59 + restore 0.01 + answer 9.5  KV 19.3 MB
+  c7a.2xlarge->c7i.2xlarge 04 image1 #2: 15.8s = prompt 5.6 + save 0.01 + copy 0.79 + restore 0.01 + answer 9.4  KV 15.9 MB
+  c7a.2xlarge->c7i.2xlarge 04 image1 #3: 13.3s = prompt 3.4 + save 0.00 + copy 0.57 + restore 0.00 + answer 9.3  KV 10.1 MB
+  c7a.2xlarge->c7i.2xlarge 06 image4 #1: 32.0s = prompt 21.2 + save 0.02 + copy 0.86 + restore 0.01 + answer 9.9  KV 56.4 MB
+  c7a.2xlarge->c7i.2xlarge 06 image4 #2: 29.6s = prompt 19.0 + save 0.01 + copy 0.86 + restore 0.01 + answer 9.7  KV 51.3 MB
+  c7a.2xlarge->c7i.2xlarge 06 image4 #3: 28.7s = prompt 18.3 + save 0.01 + copy 0.66 + restore 0.01 + answer 9.8  KV 49.6 MB
+  c7a.2xlarge->c7i.2xlarge 07 audio10 #1: 18.9s = prompt 8.7 + save 0.01 + copy 0.60 + restore 0.01 + answer 9.6  KV 28.7 MB
+  c7a.2xlarge->c7i.2xlarge 07 audio10 #2: 19.1s = prompt 8.7 + save 0.01 + copy 0.82 + restore 0.01 + answer 9.5  KV 28.7 MB
+  c7a.2xlarge->c7i.2xlarge 07 audio10 #3: 18.9s = prompt 8.7 + save 0.01 + copy 0.60 + restore 0.01 + answer 9.6  KV 28.7 MB
+  c7a.2xlarge->c7i.2xlarge 08 audio40 #1: 28.3s = prompt 17.6 + save 0.02 + copy 0.83 + restore 0.02 + answer 9.9  KV 56.3 MB
+  c7a.2xlarge->c7i.2xlarge 08 audio40 #2: 28.5s = prompt 17.6 + save 0.02 + copy 0.88 + restore 0.02 + answer 10.0  KV 56.3 MB
+  c7a.2xlarge->c7i.2xlarge 08 audio40 #3: 28.3s = prompt 17.6 + save 0.02 + copy 0.65 + restore 0.02 + answer 10.0  KV 56.3 MB
+appended results to results/split/aws-p3; next: python src/split_costs.py split results/split/aws-p3
+
+Seconds per request, one at a time: each node alone, then each split src->dst
+                           c7a.2xlarge             c7i.2xlarge              m8g.xlarge  c7a.2xlarge->c7i.2xlar  c7a.2xlarge->m8g.xlarg                      best
+  00 chat                         10.9                     9.2                     5.8                     9.8                     6.5                m8g.xlarge
+  02 text1024                     18.1                    17.9                    26.7                    17.4                    13.8    c7a.2xlarge->m8g.xlarg
+  03 text3072                     35.1                    38.8                   128.6                    34.2                    31.4    c7a.2xlarge->m8g.xlarg
+  04 image1                       16.6                    19.6                    29.0                    15.8                    12.1    c7a.2xlarge->m8g.xlarg
+  06 image4                       30.8                    44.1                    94.7                    29.6                    26.3    c7a.2xlarge->m8g.xlarg
+  07 audio10                      19.8                    24.1                    53.2                    18.9                    15.5    c7a.2xlarge->m8g.xlarg
+  08 audio40                      28.6                    39.4                   110.9                    28.3                    25.0    c7a.2xlarge->m8g.xlarg
+  c7a.2xlarge->c7i.2xlarge: save + restore 0.02 s, copy 0.58 s + MB / 283 MB/s
+  c7a.2xlarge->m8g.xlarge: save + restore 0.02 s, copy 0.53 s + MB / 247 MB/s
+  KV cache: 36.9 KB per prompt token
+
+If the copy ran at 125 MB/s (1000 Mbit/s), best option per workload:
+  00 chat      m8g.xlarge                            5.8 s   (next: c7a.2xlarge->m8g.xlarge 6.3 s)
+  02 text1024  c7a.2xlarge->m8g.xlarge              14.1 s   (next: c7a.2xlarge->c7i.2xlarge 17.4 s)
+  03 text3072  c7a.2xlarge->m8g.xlarge              31.7 s   (next: c7a.2xlarge->c7i.2xlarge 34.7 s)
+  04 image1    c7a.2xlarge->m8g.xlarge              12.2 s   (next: c7a.2xlarge->c7i.2xlarge 15.9 s)
+  06 image4    c7a.2xlarge->m8g.xlarge              26.6 s   (next: c7a.2xlarge->c7i.2xlarge 29.8 s)
+  07 audio10   c7a.2xlarge->m8g.xlarge              15.7 s   (next: c7a.2xlarge->c7i.2xlarge 19.1 s)
+  08 audio40   c7a.2xlarge->m8g.xlarge              25.3 s   (next: c7a.2xlarge->c7i.2xlarge 28.5 s)
+
+If the copy ran at 12.5 MB/s (100 Mbit/s), best option per workload:
+  00 chat      m8g.xlarge                            5.8 s   (next: c7a.2xlarge->m8g.xlarge 6.4 s)
+  02 text1024  c7a.2xlarge->m8g.xlarge              16.8 s   (next: c7i.2xlarge 17.9 s)
+  03 text3072  c7a.2xlarge                          35.1 s   (next: c7i.2xlarge 38.8 s)
+  04 image1    c7a.2xlarge->m8g.xlarge              13.4 s   (next: c7a.2xlarge 16.6 s)
+  06 image4    c7a.2xlarge->m8g.xlarge              30.3 s   (next: c7a.2xlarge 30.8 s)
+  07 audio10   c7a.2xlarge->m8g.xlarge              17.8 s   (next: c7a.2xlarge 19.8 s)
+  08 audio40   c7a.2xlarge                          28.6 s   (next: c7a.2xlarge->m8g.xlarge 29.4 s)
+
+If the copy ran at 2.5 MB/s (20 Mbit/s), best option per workload:
+  00 chat      m8g.xlarge                            5.8 s   (next: c7a.2xlarge->m8g.xlarge 6.7 s)
+  02 text1024  c7i.2xlarge                          17.9 s   (next: c7a.2xlarge 18.1 s)
+  03 text3072  c7a.2xlarge                          35.1 s   (next: c7i.2xlarge 38.8 s)
+  04 image1    c7a.2xlarge                          16.6 s   (next: c7a.2xlarge->m8g.xlarge 18.5 s)
+  06 image4    c7a.2xlarge                          30.8 s   (next: c7i.2xlarge 44.1 s)
+  07 audio10   c7a.2xlarge                          19.8 s   (next: c7i.2xlarge 24.1 s)
+  08 audio40   c7a.2xlarge                          28.6 s   (next: c7i.2xlarge 39.4 s)
+
+wrote results/split/aws-p3/costs.json
+[21:45:11] 2 done
+[21:45:11] === experiment 3 ===
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up m8g.xlarge
+  warmed up c7i.2xlarge
+run_id=20261203T214527Z model=Qwen2.5-Omni-3B-Q8_0 answer=m8g.xlarge other=c7i.2xlarge neighbour=None transport=direct -> results/split/aws-rep-check
+  m8g.xlarge 01 text512 q0 none         13.8s (fetch KV 0.00, prompt 7.9, decode 5.9, prompt_n 543/543)
+  m8g.xlarge 01 text512 q1 slot          6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 14/543)
+  m8g.xlarge 01 text512 q2 slot          6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 12/541)
+  m8g.xlarge 01 text512 q3 file_here     6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q4 file_here     6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q5 file_other    6.8s (fetch KV 0.58, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q6 file_other    6.7s (fetch KV 0.58, prompt 0.2, decode 6.0, prompt_n 13/542)
+  m8g.xlarge 01 text512 q7 none         14.3s (fetch KV 0.00, prompt 8.3, decode 6.0, prompt_n 528/542)
+appended to results/split/aws-rep-check/reuse.csv; next: python src/split_costs.py reuse results/split/aws-rep-check
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up m8g.xlarge
+  warmed up c7i.2xlarge
+run_id=20261203T215129Z model=Qwen2.5-Omni-3B-Q8_0 answer=m8g.xlarge other=c7i.2xlarge neighbour=None transport=direct -> results/split/aws-rep
+  m8g.xlarge 01 text512 q0 none         13.9s (fetch KV 0.00, prompt 7.9, decode 6.0, prompt_n 543/543)
+  m8g.xlarge 01 text512 q1 slot          6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 14/543)
+  m8g.xlarge 01 text512 q2 slot          6.1s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 12/541)
+  m8g.xlarge 01 text512 q3 file_here     6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q4 file_here     6.2s (fetch KV 0.00, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q5 file_other    6.7s (fetch KV 0.57, prompt 0.2, decode 6.0, prompt_n 11/540)
+  m8g.xlarge 01 text512 q6 file_other    6.8s (fetch KV 0.57, prompt 0.2, decode 6.0, prompt_n 13/542)
+  m8g.xlarge 01 text512 q7 none         14.3s (fetch KV 0.00, prompt 8.3, decode 6.0, prompt_n 528/542)
+  m8g.xlarge 02 text1024 q0 none         26.8s (fetch KV 0.00, prompt 20.5, decode 6.3, prompt_n 1055/1055)
+  m8g.xlarge 02 text1024 q1 slot          6.5s (fetch KV 0.00, prompt 0.3, decode 6.3, prompt_n 14/1055)
+  m8g.xlarge 02 text1024 q2 slot          6.5s (fetch KV 0.00, prompt 0.2, decode 6.3, prompt_n 12/1053)
+  m8g.xlarge 02 text1024 q3 file_here     6.5s (fetch KV 0.01, prompt 0.2, decode 6.3, prompt_n 11/1052)
+  m8g.xlarge 02 text1024 q4 file_here     6.5s (fetch KV 0.01, prompt 0.2, decode 6.3, prompt_n 11/1052)
+  m8g.xlarge 02 text1024 q5 file_other    7.1s (fetch KV 0.60, prompt 0.2, decode 6.3, prompt_n 11/1052)
+  m8g.xlarge 02 text1024 q6 file_other    7.1s (fetch KV 0.61, prompt 0.2, decode 6.3, prompt_n 13/1054)
+  m8g.xlarge 02 text1024 q7 none         27.8s (fetch KV 0.00, prompt 21.5, decode 6.3, prompt_n 1040/1054)
+  m8g.xlarge 03 text3072 q0 none        128.7s (fetch KV 0.00, prompt 121.0, decode 7.6, prompt_n 3102/3102)
+  m8g.xlarge 03 text3072 q1 slot          8.0s (fetch KV 0.00, prompt 0.4, decode 7.6, prompt_n 14/3102)
+  m8g.xlarge 03 text3072 q2 slot          8.0s (fetch KV 0.00, prompt 0.3, decode 7.6, prompt_n 12/3100)
+  m8g.xlarge 03 text3072 q3 file_here     8.0s (fetch KV 0.01, prompt 0.3, decode 7.6, prompt_n 11/3099)
+  m8g.xlarge 03 text3072 q4 file_here     8.0s (fetch KV 0.01, prompt 0.3, decode 7.6, prompt_n 11/3099)
+  m8g.xlarge 03 text3072 q5 file_other    8.8s (fetch KV 0.78, prompt 0.3, decode 7.7, prompt_n 11/3099)
+  m8g.xlarge 03 text3072 q6 file_other    8.8s (fetch KV 0.78, prompt 0.4, decode 7.6, prompt_n 13/3101)
+  m8g.xlarge 03 text3072 q7 none        132.1s (fetch KV 0.00, prompt 124.6, decode 7.5, prompt_n 3087/3101)
+  m8g.xlarge 06 image4 q0 none        107.5s (fetch KV 0.00, prompt 100.8, decode 6.6, prompt_n 1529/1529)
+  m8g.xlarge 06 image4 q1 slot          7.0s (fetch KV 0.00, prompt 0.2, decode 6.6, prompt_n 11/1526)
+  m8g.xlarge 06 image4 q2 slot          6.9s (fetch KV 0.00, prompt 0.2, decode 6.6, prompt_n 11/1526)
+  m8g.xlarge 06 image4 q3 file_here     6.8s (fetch KV 0.01, prompt 0.2, decode 6.6, prompt_n 7/1524)
+  m8g.xlarge 06 image4 q4 file_here     6.9s (fetch KV 0.01, prompt 0.2, decode 6.6, prompt_n 12/1527)
+  m8g.xlarge 06 image4 q5 file_other    7.6s (fetch KV 0.64, prompt 0.3, decode 6.6, prompt_n 15/1530)
+  m8g.xlarge 06 image4 q6 file_other    7.6s (fetch KV 0.65, prompt 0.3, decode 6.7, prompt_n 13/1528)
+  m8g.xlarge 06 image4 q7 none        107.3s (fetch KV 0.00, prompt 100.7, decode 6.6, prompt_n 1512/1526)
+  m8g.xlarge 08 audio40 q0 none        110.9s (fetch KV 0.00, prompt 104.2, decode 6.6, prompt_n 1527/1527)
+  m8g.xlarge 08 audio40 q1 slot          7.0s (fetch KV 0.00, prompt 0.3, decode 6.6, prompt_n 16/1532)
+  m8g.xlarge 08 audio40 q2 slot          6.9s (fetch KV 0.00, prompt 0.2, decode 6.6, prompt_n 12/1528)
+  m8g.xlarge 08 audio40 q3 file_here     7.0s (fetch KV 0.01, prompt 0.3, decode 6.6, prompt_n 13/1529)
+  m8g.xlarge 08 audio40 q4 file_here     7.0s (fetch KV 0.01, prompt 0.3, decode 6.6, prompt_n 14/1530)
+  m8g.xlarge 08 audio40 q5 file_other    7.6s (fetch KV 0.65, prompt 0.2, decode 6.6, prompt_n 12/1528)
+  m8g.xlarge 08 audio40 q6 file_other    7.6s (fetch KV 0.65, prompt 0.2, decode 6.6, prompt_n 12/1528)
+  m8g.xlarge 08 audio40 q7 none        110.8s (fetch KV 0.00, prompt 104.1, decode 6.6, prompt_n 1514/1528)
+appended to results/split/aws-rep/reuse.csv; next: python src/split_costs.py reuse results/split/aws-rep
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T221321Z model=Qwen2.5-Omni-3B-Q8_0 answer=c7i.2xlarge other=m8g.xlarge neighbour=None transport=direct -> results/split/aws-rep
+  c7i.2xlarge 01 text512 q0 none         13.6s (fetch KV 0.00, prompt 4.1, decode 9.4, prompt_n 543/543)
+  c7i.2xlarge 01 text512 q1 slot          9.6s (fetch KV 0.00, prompt 0.1, decode 9.5, prompt_n 14/543)
+  c7i.2xlarge 01 text512 q2 slot          9.6s (fetch KV 0.00, prompt 0.1, decode 9.5, prompt_n 12/541)
+  c7i.2xlarge 01 text512 q3 file_here     9.6s (fetch KV 0.01, prompt 0.1, decode 9.5, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q4 file_here     9.6s (fetch KV 0.01, prompt 0.1, decode 9.5, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q5 file_other   10.2s (fetch KV 0.57, prompt 0.1, decode 9.5, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q6 file_other   10.0s (fetch KV 0.55, prompt 0.2, decode 9.3, prompt_n 13/542)
+  c7i.2xlarge 01 text512 q7 none         13.4s (fetch KV 0.00, prompt 4.1, decode 9.3, prompt_n 528/542)
+  c7i.2xlarge 02 text1024 q0 none         17.9s (fetch KV 0.00, prompt 8.3, decode 9.6, prompt_n 1055/1055)
+  c7i.2xlarge 02 text1024 q1 slot          9.8s (fetch KV 0.00, prompt 0.2, decode 9.6, prompt_n 14/1055)
+  c7i.2xlarge 02 text1024 q2 slot          9.7s (fetch KV 0.00, prompt 0.2, decode 9.5, prompt_n 12/1053)
+  c7i.2xlarge 02 text1024 q3 file_here     9.8s (fetch KV 0.01, prompt 0.2, decode 9.6, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q4 file_here     9.8s (fetch KV 0.01, prompt 0.1, decode 9.6, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q5 file_other   10.5s (fetch KV 0.82, prompt 0.2, decode 9.5, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q6 file_other   10.4s (fetch KV 0.60, prompt 0.2, decode 9.7, prompt_n 13/1054)
+  c7i.2xlarge 02 text1024 q7 none         17.8s (fetch KV 0.00, prompt 8.2, decode 9.6, prompt_n 1040/1054)
+  c7i.2xlarge 03 text3072 q0 none         38.9s (fetch KV 0.00, prompt 28.2, decode 10.6, prompt_n 3102/3102)
+  c7i.2xlarge 03 text3072 q1 slot         10.9s (fetch KV 0.00, prompt 0.3, decode 10.6, prompt_n 14/3102)
+  c7i.2xlarge 03 text3072 q2 slot         10.8s (fetch KV 0.00, prompt 0.2, decode 10.6, prompt_n 12/3100)
+  c7i.2xlarge 03 text3072 q3 file_here    10.8s (fetch KV 0.03, prompt 0.2, decode 10.6, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q4 file_here    10.9s (fetch KV 0.03, prompt 0.2, decode 10.6, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q5 file_other   11.5s (fetch KV 0.75, prompt 0.2, decode 10.5, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q6 file_other   11.8s (fetch KV 0.95, prompt 0.3, decode 10.5, prompt_n 13/3101)
+  c7i.2xlarge 03 text3072 q7 none         39.0s (fetch KV 0.00, prompt 28.4, decode 10.6, prompt_n 3087/3101)
+  c7i.2xlarge 06 image4 q0 none         48.5s (fetch KV 0.00, prompt 38.6, decode 9.9, prompt_n 1529/1529)
+  c7i.2xlarge 06 image4 q1 slot         10.1s (fetch KV 0.00, prompt 0.2, decode 9.8, prompt_n 11/1526)
+  c7i.2xlarge 06 image4 q2 slot         10.1s (fetch KV 0.00, prompt 0.2, decode 9.8, prompt_n 11/1526)
+  c7i.2xlarge 06 image4 q3 file_here    10.1s (fetch KV 0.02, prompt 0.1, decode 9.9, prompt_n 7/1524)
+  c7i.2xlarge 06 image4 q4 file_here    10.1s (fetch KV 0.02, prompt 0.2, decode 9.8, prompt_n 12/1527)
+  c7i.2xlarge 06 image4 q5 file_other   11.0s (fetch KV 0.84, prompt 0.2, decode 9.9, prompt_n 15/1530)
+  c7i.2xlarge 06 image4 q6 file_other   10.7s (fetch KV 0.63, prompt 0.2, decode 9.8, prompt_n 13/1528)
+  c7i.2xlarge 06 image4 q7 none         48.3s (fetch KV 0.00, prompt 38.4, decode 9.9, prompt_n 1512/1526)
+  c7i.2xlarge 08 audio40 q0 none         39.4s (fetch KV 0.00, prompt 29.5, decode 9.9, prompt_n 1527/1527)
+  c7i.2xlarge 08 audio40 q1 slot         10.2s (fetch KV 0.00, prompt 0.2, decode 9.9, prompt_n 16/1532)
+  c7i.2xlarge 08 audio40 q2 slot         10.1s (fetch KV 0.00, prompt 0.2, decode 9.8, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q3 file_here    10.1s (fetch KV 0.02, prompt 0.2, decode 9.8, prompt_n 13/1529)
+  c7i.2xlarge 08 audio40 q4 file_here    10.1s (fetch KV 0.02, prompt 0.2, decode 9.8, prompt_n 14/1530)
+  c7i.2xlarge 08 audio40 q5 file_other   11.0s (fetch KV 0.89, prompt 0.2, decode 9.9, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q6 file_other   10.7s (fetch KV 0.62, prompt 0.2, decode 9.9, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q7 none         39.3s (fetch KV 0.00, prompt 29.4, decode 9.8, prompt_n 1514/1528)
+appended to results/split/aws-rep/reuse.csv; next: python src/split_costs.py reuse results/split/aws-rep
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+  warmed up c7i.2xlarge
+  warmed up m8g.xlarge
+run_id=20261203T222909Z model=Qwen2.5-Omni-3B-Q8_0 answer=c7i.2xlarge other=m8g.xlarge neighbour=00 transport=direct -> results/split/aws-rep-load
+  neighbour alone: largest token gap 0.07 s
+  c7i.2xlarge 01 text512 q0 none         15.8s (fetch KV 0.00, prompt 4.2, decode 11.5, prompt_n 543/543)
+  c7i.2xlarge 01 text512 q1 slot         11.7s (fetch KV 0.00, prompt 0.2, decode 11.5, prompt_n 14/543)
+  c7i.2xlarge 01 text512 q2 slot         11.9s (fetch KV 0.00, prompt 0.2, decode 11.6, prompt_n 12/541)
+  c7i.2xlarge 01 text512 q3 file_here    11.9s (fetch KV 0.11, prompt 0.2, decode 11.5, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q4 file_here    12.1s (fetch KV 0.11, prompt 0.2, decode 11.8, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q5 file_other   12.7s (fetch KV 0.94, prompt 0.2, decode 11.5, prompt_n 11/540)
+  c7i.2xlarge 01 text512 q6 file_other   12.8s (fetch KV 0.97, prompt 0.2, decode 11.5, prompt_n 13/542)
+  c7i.2xlarge 01 text512 q7 none         15.8s (fetch KV 0.00, prompt 4.1, decode 11.6, prompt_n 528/542)
+  c7i.2xlarge 02 text1024 q0 none         20.3s (fetch KV 0.00, prompt 8.4, decode 11.9, prompt_n 1055/1055)
+  c7i.2xlarge 02 text1024 q1 slot         12.2s (fetch KV 0.00, prompt 0.2, decode 11.9, prompt_n 14/1055)
+  c7i.2xlarge 02 text1024 q2 slot         12.2s (fetch KV 0.00, prompt 0.2, decode 12.0, prompt_n 12/1053)
+  c7i.2xlarge 02 text1024 q3 file_here    12.3s (fetch KV 0.11, prompt 0.2, decode 11.9, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q4 file_here    12.4s (fetch KV 0.11, prompt 0.2, decode 12.0, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q5 file_other   13.2s (fetch KV 1.00, prompt 0.2, decode 11.9, prompt_n 11/1052)
+  c7i.2xlarge 02 text1024 q6 file_other   13.0s (fetch KV 0.81, prompt 0.2, decode 11.9, prompt_n 13/1054)
+  c7i.2xlarge 02 text1024 q7 none         20.3s (fetch KV 0.00, prompt 8.3, decode 11.9, prompt_n 1040/1054)
+  c7i.2xlarge 03 text3072 q0 none         42.4s (fetch KV 0.00, prompt 28.5, decode 13.8, prompt_n 3102/3102)
+  c7i.2xlarge 03 text3072 q1 slot         14.4s (fetch KV 0.00, prompt 0.4, decode 14.0, prompt_n 14/3102)
+  c7i.2xlarge 03 text3072 q2 slot         14.2s (fetch KV 0.00, prompt 0.3, decode 13.8, prompt_n 12/3100)
+  c7i.2xlarge 03 text3072 q3 file_here    14.5s (fetch KV 0.09, prompt 0.3, decode 14.0, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q4 file_here    14.3s (fetch KV 0.09, prompt 0.3, decode 13.8, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q5 file_other   15.3s (fetch KV 1.14, prompt 0.3, decode 13.7, prompt_n 11/3099)
+  c7i.2xlarge 03 text3072 q6 file_other   15.2s (fetch KV 0.94, prompt 0.3, decode 13.8, prompt_n 13/3101)
+  c7i.2xlarge 03 text3072 q7 none         42.6s (fetch KV 0.00, prompt 28.4, decode 14.1, prompt_n 3087/3101)
+  c7i.2xlarge 06 image4 q0 none         51.6s (fetch KV 0.00, prompt 39.0, decode 12.3, prompt_n 1529/1529)
+  c7i.2xlarge 06 image4 q1 slot         12.7s (fetch KV 0.00, prompt 0.2, decode 12.4, prompt_n 11/1526)
+  c7i.2xlarge 06 image4 q2 slot         12.8s (fetch KV 0.00, prompt 0.2, decode 12.4, prompt_n 11/1526)
+  c7i.2xlarge 06 image4 q3 file_here    12.8s (fetch KV 0.11, prompt 0.2, decode 12.1, prompt_n 7/1524)
+  c7i.2xlarge 06 image4 q4 file_here    13.2s (fetch KV 0.11, prompt 0.2, decode 12.7, prompt_n 12/1527)
+  c7i.2xlarge 06 image4 q5 file_other   14.0s (fetch KV 1.09, prompt 0.3, decode 12.4, prompt_n 15/1530)
+  c7i.2xlarge 06 image4 q6 file_other   13.5s (fetch KV 0.79, prompt 0.3, decode 12.4, prompt_n 13/1528)
+  c7i.2xlarge 06 image4 q7 none         51.2s (fetch KV 0.00, prompt 38.8, decode 12.3, prompt_n 1512/1526)
+  c7i.2xlarge 08 audio40 q0 none         42.5s (fetch KV 0.00, prompt 29.6, decode 12.6, prompt_n 1527/1527)
+  c7i.2xlarge 08 audio40 q1 slot         12.9s (fetch KV 0.00, prompt 0.3, decode 12.3, prompt_n 16/1532)
+  c7i.2xlarge 08 audio40 q2 slot         13.0s (fetch KV 0.00, prompt 0.2, decode 12.6, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q3 file_here    12.9s (fetch KV 0.11, prompt 0.3, decode 12.3, prompt_n 13/1529)
+  c7i.2xlarge 08 audio40 q4 file_here    13.1s (fetch KV 0.11, prompt 0.3, decode 12.4, prompt_n 14/1530)
+  c7i.2xlarge 08 audio40 q5 file_other   13.9s (fetch KV 1.08, prompt 0.2, decode 12.3, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q6 file_other   13.8s (fetch KV 0.88, prompt 0.2, decode 12.4, prompt_n 12/1528)
+  c7i.2xlarge 08 audio40 q7 none         42.2s (fetch KV 0.00, prompt 29.6, decode 12.3, prompt_n 1514/1528)
+appended to results/split/aws-rep-load/reuse.csv; next: python src/split_costs.py reuse results/split/aws-rep-load
+
+c7i.2xlarge: seconds per follow-up, by where the context's KV cache is
+                   KV MB        slot   file_here  file_other        none
+  01 text512        24.7         9.6         9.6        10.1        13.5
+  02 text1024       43.6         9.7         9.8        10.5        17.8
+  03 text3072      119.1        10.9        10.9        11.7        38.9
+  06 image4         61.1        10.1        10.1        10.8        48.4
+  08 audio40        61.0        10.1        10.1        10.9        39.4
+  fetch KV, file_here: 0.00 s + 0.27 ms per MB
+  fetch KV, file_other: 0.56 s + 2.69 ms per MB
+
+m8g.xlarge: seconds per follow-up, by where the context's KV cache is
+                   KV MB        slot   file_here  file_other        none
+  01 text512        24.7         6.2         6.2         6.7        14.1
+  02 text1024       43.6         6.5         6.5         7.1        27.3
+  03 text3072      119.1         8.0         8.0         8.8       130.4
+  06 image4         61.1         6.9         6.9         7.6       107.4
+  08 audio40        61.0         7.0         7.0         7.6       110.8
+  fetch KV, file_here: 0.00 s + 0.08 ms per MB
+  fetch KV, file_other: 0.51 s + 2.23 ms per MB
+
+wrote results/split/aws-rep/reuse_costs.json
+
+c7i.2xlarge: seconds per follow-up, by where the context's KV cache is
+                   KV MB        slot   file_here  file_other        none
+  01 text512        24.7        11.8        12.0        12.7        15.8
+  02 text1024       43.6        12.2        12.3        13.1        20.3
+  03 text3072      119.1        14.3        14.4        15.2        42.5
+  06 image4         61.1        12.8        13.0        13.8        51.4
+  08 audio40        61.0        13.0        13.0        13.9        42.3
+  fetch KV, file_here: 0.11 s + 0.00 ms per MB
+  fetch KV, file_other: 0.89 s + 1.14 ms per MB
+
+wrote results/split/aws-rep-load/reuse_costs.json
+[22:42:32] 3 done
+[22:42:32] === experiment 4 ===
+2026-12-03 22:42:33,055 INFO    [__main__] RUN_LOG path=logs/adaptive_20261203T224233Z.log policy=adaptive run_id=20261203T224233Z
+2026-12-03 22:42:33,066 INFO    [__main__] CALIBRATION_CACHE_MISS
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-03 22:42:34,089 DEBUG   [fsspec.local] open file: /home/ubuntu/livia/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-03 22:42:34,115 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-03 22:42:34,122 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x770d371b5a30>
+2026-12-03 22:42:34,122 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x770d37183c50> server_hostname='huggingface.co' timeout=None
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x770d3c47c8c0>
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:42:34,131 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,370 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:42:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f05a-255039bf7f65de0a6ac070db;473fadd9-b56b-420a-9c94-077b53f83dbd'), (b'RateLimit', b'"api";r=499;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 f0d7632c883c9599147ea9f71dcc8ed2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'cQ2fMzVBa-3r5LOtBJyMdomdt2x4eTpdPLphrZWfpAYoB5_k3EaR7Q=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:42:34,370 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 22:42:34,370 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,371 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:42:34,371 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:42:34,371 DEBUG   [httpcore2.http11] response_closed.complete
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+2026-12-03 22:42:34,412 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,412 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:42:34,412 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,412 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:42:34,412 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,498 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:42:34 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f05a-31f0f4260fb1e3a553774974;7ab48c73-4b4e-4a02-906d-dfba6e06bcc0'), (b'RateLimit', b'"api";r=498;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 f0d7632c883c9599147ea9f71dcc8ed2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'_Gv_6Se38FSUMOQzpqliG-CARKR6CO-K23dd2Q3oUVKNMf7JDSgDsw=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:42:34,498 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-03 22:42:34,499 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,499 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:42:34,499 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:42:34,499 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:42:34,500 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,500 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:42:34,500 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,500 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:42:34,500 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,598 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:42:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f05a-7c50a11e627de3df7f3aaa05;e5885b1b-2b8a-4ec1-ae4a-a5af211f4e3e'), (b'RateLimit', b'"api";r=497;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 f0d7632c883c9599147ea9f71dcc8ed2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'do7ay0p8GYyfBHFmDbrJpelAb4wAY_yHIRRT1ErjaBiApx1z08_KHw=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:42:34,599 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-03 22:42:34,599 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,599 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:42:34,599 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:42:34,599 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:42:34,886 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,887 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:42:34,887 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,887 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:42:34,887 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:42:34,981 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:42:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f05a-3e5128ef569d06463f22efd0;1523c1db-a73e-415d-aa0a-515f9b407689'), (b'RateLimit', b'"api";r=496;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 f0d7632c883c9599147ea9f71dcc8ed2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'Y6-DAFvVdxO6hRLgmvdzsF1_QAi5ANtT9ymADhGbBNMV0t6h7wroNg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:42:34,981 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 22:42:34,982 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:42:34,982 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:42:34,982 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:42:34,982 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:42:35,026 INFO    [__main__] CALIBRATION_START node=c7a.2xlarge
+2026-12-03 22:42:36,384 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=00 encoding=0.0ms prefill=208.5ms decode=1146.2ms
+2026-12-03 22:42:50,461 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=01 encoding=0.0ms prefill=3417.9ms decode=10650.9ms
+2026-12-03 22:43:08,196 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=02 encoding=0.0ms prefill=6874.1ms decode=10847.1ms
+2026-12-03 22:43:40,107 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=03 encoding=0.0ms prefill=22558.1ms decode=9316.9ms
+2026-12-03 22:43:55,638 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=04 encoding=2451.8ms prefill=2491.2ms decode=10570.8ms
+2026-12-03 22:44:14,420 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=05 encoding=6033.4ms prefill=5851.9ms decode=6860.1ms
+2026-12-03 22:44:43,753 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=06 encoding=10497.6ms prefill=10615.0ms decode=8160.3ms
+2026-12-03 22:44:55,866 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=07 encoding=3559.3ms prefill=5099.2ms decode=3294.8ms
+2026-12-03 22:45:23,563 INFO    [__main__] CALIBRATION_SAMPLE node=c7a.2xlarge run=08 encoding=7122.6ms prefill=10376.9ms decode=9986.1ms
+2026-12-03 22:45:23,564 INFO    [__main__] CALIBRATION_DONE node=c7a.2xlarge samples=9
+2026-12-03 22:45:23,564 INFO    [__main__] CALIBRATION_START node=c7i.2xlarge
+2026-12-03 22:45:24,764 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=00 encoding=0.0ms prefill=214.8ms decode=981.8ms
+2026-12-03 22:45:38,118 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=01 encoding=0.0ms prefill=4077.7ms decode=9267.7ms
+2026-12-03 22:45:55,874 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=02 encoding=0.0ms prefill=8248.3ms decode=9493.8ms
+2026-12-03 22:46:32,353 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=03 encoding=0.0ms prefill=28050.8ms decode=8391.6ms
+2026-12-03 22:46:48,920 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=04 encoding=5960.6ms prefill=2838.8ms decode=7749.5ms
+2026-12-03 22:47:18,476 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=05 encoding=14645.7ms prefill=7116.9ms decode=7752.4ms
+2026-12-03 22:48:05,828 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=06 encoding=25411.9ms prefill=13223.3ms decode=8652.0ms
+2026-12-03 22:48:23,384 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=07 encoding=8340.9ms prefill=6262.9ms decode=2904.6ms
+2026-12-03 22:49:01,794 INFO    [__main__] CALIBRATION_SAMPLE node=c7i.2xlarge run=08 encoding=16604.4ms prefill=12827.0ms decode=8872.5ms
+2026-12-03 22:49:01,794 INFO    [__main__] CALIBRATION_DONE node=c7i.2xlarge samples=9
+2026-12-03 22:49:01,794 INFO    [__main__] CALIBRATION_START node=m8g.xlarge
+2026-12-03 22:49:02,721 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=00 encoding=0.0ms prefill=316.3ms decode=607.5ms
+2026-12-03 22:49:16,517 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=01 encoding=0.0ms prefill=7784.1ms decode=6004.2ms
+2026-12-03 22:49:43,156 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=02 encoding=0.0ms prefill=20360.9ms decode=6264.7ms
+2026-12-03 22:51:50,150 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=03 encoding=0.0ms prefill=120879.1ms decode=6079.7ms
+2026-12-03 22:52:15,618 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=04 encoding=13974.3ms prefill=5650.4ms decode=5825.5ms
+2026-12-03 22:53:12,727 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=05 encoding=34890.2ms prefill=16864.7ms decode=5312.1ms
+2026-12-03 22:54:58,474 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=06 encoding=60008.7ms prefill=39933.1ms decode=5738.4ms
+2026-12-03 22:55:47,474 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=07 encoding=32803.9ms prefill=14248.9ms decode=1896.7ms
+2026-12-03 22:57:37,773 INFO    [__main__] CALIBRATION_SAMPLE node=m8g.xlarge run=08 encoding=65590.9ms prefill=38561.6ms decode=6033.7ms
+2026-12-03 22:57:37,773 INFO    [__main__] CALIBRATION_DONE node=m8g.xlarge samples=9
+2026-12-03 22:57:37,774 INFO    [__main__] CALIBRATION_CACHE_SAVED path=config/adaptive-3node.json
+2026-12-03 22:57:37,812 DEBUG   [fsspec.local] open file: /home/ubuntu/livia/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-03 22:57:37,822 DEBUG   [httpcore2.connection] close.started
+2026-12-03 22:57:37,822 DEBUG   [httpcore2.connection] close.complete
+2026-12-03 22:57:37,822 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-03 22:57:37,829 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x770cd65bef60>
+2026-12-03 22:57:37,829 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x770d37183c50> server_hostname='huggingface.co' timeout=None
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x770d3c96f170>
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:57:37,838 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:37,925 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:57:37 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f3e1-42ec990e53269f3e6c757141;a759c37e-b201-4802-ad97-a2f3ff01858b'), (b'RateLimit', b'"api";r=499;t=267'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 55b0e3c2a13348bfa0a68f73d4a25970.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'rNNQnpujXnNREiDiCFk9ZYChw3AFnNKnFghLLSAa3Thuf5WipV5sKQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:57:37,925 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 22:57:37,925 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:57:37,925 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:57:37,925 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:57:37,925 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:57:37,949 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:37,949 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:57:37,949 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:57:37,949 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:57:37,949 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:38,035 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:57:37 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f3e1-6df6c9117436d59744ee3555;01433eae-8bb9-4acb-94d1-f4c16a5966ce'), (b'RateLimit', b'"api";r=498;t=267'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 55b0e3c2a13348bfa0a68f73d4a25970.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'P9K4TqqBu9XDEMwG6E3-ue5jcMRlSRHEPszvu648tcm4u64i8xIt8g=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:57:38,036 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-03 22:57:38,036 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:57:38,036 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:57:38,036 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:57:38,036 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:57:38,037 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:38,037 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:57:38,037 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:57:38,037 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:57:38,037 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:38,125 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:57:38 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f3e2-0218ea793466d64037de76d3;0873fa30-4ecd-42db-8db5-b9c1a6234034'), (b'RateLimit', b'"api";r=497;t=266'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 55b0e3c2a13348bfa0a68f73d4a25970.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'Uh1Zz6G2Ir-nKbKXe_Q1HRAljVNIL5tWCuIeBiESz82dSJUFauJx9Q=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:57:38,126 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-03 22:57:38,126 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:57:38,126 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:57:38,126 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:57:38,126 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 22:57:38,399 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:38,400 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 22:57:38,400 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 22:57:38,400 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 22:57:38,400 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 22:57:38,494 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 22:57:38 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f3e2-36375b0213ba7feb3cf990f3;a7e213b4-1d2a-48e9-8b37-0dbf5017d0fe'), (b'RateLimit', b'"api";r=496;t=266'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 55b0e3c2a13348bfa0a68f73d4a25970.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'dB3qIL6aH2Wp7tFL49bxQ5F0c9nEujOn0oifBD6wD5Ss_wfjBsIUjw=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 22:57:38,494 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 22:57:38,494 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 22:57:38,494 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 22:57:38,494 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 22:57:38,494 DEBUG   [httpcore2.http11] response_closed.complete
+building requests
+  warmup m8g.xlarge chat: ok 0.9s
+  warmup c7i.2xlarge chat: ok 1.2s
+  warmup c7a.2xlarge chat: ok 1.4s
+  warmup c7i.2xlarge text: ok 13.5s
+  warmup m8g.xlarge text: ok 13.8s
+  warmup c7a.2xlarge text: ok 14.1s
+  warmup c7a.2xlarge image: ok 15.6s
+  warmup c7i.2xlarge image: ok 16.6s
+  warmup m8g.xlarge image: ok 25.4s
+  warmup c7a.2xlarge audio: ok 12.0s
+  warmup c7i.2xlarge audio: ok 17.6s
+  warmup m8g.xlarge audio: ok 49.0s
+2026-12-03 22:59:08,272 INFO    [router.router] Router initialized: policy=adaptive nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+2026-12-03 22:59:08,272 INFO    [__main__] ADAPTIVE_START nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] requests=112
+2026-12-03 22:59:21,351 INFO    [router.router] ARRIVAL req=1 modality=image run=04 queue_size=1 deadline=70.797
+2026-12-03 22:59:21,351 DEBUG   [router.router] CANDIDATE req=1 node=c7a.2xlarge running=0 ttft=5.012s tpot=0.084s finish=27.518 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:21,351 DEBUG   [router.router] CANDIDATE req=1 node=c7i.2xlarge running=0 ttft=9.064s tpot=0.073s finish=30.222 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:21,351 DEBUG   [router.router] CANDIDATE req=1 node=m8g.xlarge running=0 ttft=21.353s tpot=0.048s finish=39.331 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:21,351 INFO    [router.router] SELECT req=1 node=c7a.2xlarge slack=43.279s violations=0 reverse_delay=0.000s
+2026-12-03 22:59:21,351 INFO    [router.router] DISPATCH req=1 node=c7a.2xlarge queue_wait=0.000s running=1/2 predicted_finish=27.518 queue_size=0
+2026-12-03 22:59:21,351 INFO    [__main__] DISPATCH req=1 node=c7a.2xlarge t=11.797
+2026-12-03 22:59:21,352 INFO    [__main__] HTTP_START req=1 node=c7a.2xlarge t=11.798
+2026-12-03 22:59:26,311 INFO    [router.router] ARRIVAL req=2 modality=image run=05 queue_size=1 deadline=95.557
+2026-12-03 22:59:26,311 DEBUG   [router.router] CANDIDATE req=2 node=c7a.2xlarge running=1 ttft=13.732s tpot=0.105s finish=41.574 violations=0 reverse_delay=3.930s
+2026-12-03 22:59:26,311 DEBUG   [router.router] CANDIDATE req=2 node=c7i.2xlarge running=0 ttft=19.538s tpot=0.073s finish=44.047 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:26,311 DEBUG   [router.router] CANDIDATE req=2 node=m8g.xlarge running=0 ttft=46.184s tpot=0.048s finish=68.060 violations=1 reverse_delay=0.000s
+2026-12-03 22:59:26,311 INFO    [router.router] SELECT req=2 node=c7i.2xlarge slack=51.510s violations=0 reverse_delay=0.000s
+2026-12-03 22:59:26,311 INFO    [router.router] DISPATCH req=2 node=c7i.2xlarge queue_wait=0.000s running=1/2 predicted_finish=44.047 queue_size=0
+2026-12-03 22:59:26,311 INFO    [__main__] DISPATCH req=2 node=c7i.2xlarge t=16.757
+2026-12-03 22:59:26,312 INFO    [__main__] HTTP_START req=2 node=c7i.2xlarge t=16.758
+2026-12-03 22:59:30,531 INFO    [router.router] ARRIVAL req=3 modality=chat run=00 queue_size=1 deadline=38.777
+2026-12-03 22:59:30,531 DEBUG   [router.router] CANDIDATE req=3 node=c7a.2xlarge running=1 ttft=0.224s tpot=0.105s finish=22.770 violations=0 reverse_delay=3.930s
+2026-12-03 22:59:30,531 DEBUG   [router.router] CANDIDATE req=3 node=c7i.2xlarge running=1 ttft=0.272s tpot=0.091s finish=22.620 violations=0 reverse_delay=6.822s
+2026-12-03 22:59:30,531 DEBUG   [router.router] CANDIDATE req=3 node=m8g.xlarge running=0 ttft=0.517s tpot=0.048s finish=22.219 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:30,531 INFO    [router.router] SELECT req=3 node=m8g.xlarge slack=16.558s violations=0 reverse_delay=0.000s
+2026-12-03 22:59:30,531 INFO    [router.router] DISPATCH req=3 node=m8g.xlarge queue_wait=0.000s running=1/2 predicted_finish=22.219 queue_size=0
+2026-12-03 22:59:30,531 INFO    [__main__] DISPATCH req=3 node=m8g.xlarge t=20.977
+2026-12-03 22:59:30,532 INFO    [__main__] HTTP_START req=3 node=m8g.xlarge t=20.978
+2026-12-03 22:59:36,397 INFO    [__main__] HTTP_DONE req=3 node=m8g.xlarge success=True actual=5.866s
+2026-12-03 22:59:36,397 INFO    [router.router] COMPLETE req=3 node=m8g.xlarge success=True predicted=1.242s actual=5.866s error=+4.624s
+2026-12-03 22:59:36,397 DEBUG   [router.router] OUTPUT_UPDATE run=00 old=15.0 actual=128.0 new=26.30
+2026-12-03 22:59:36,397 INFO    [__main__] ONLINE_FEEDBACK req=3 node=m8g.xlarge base=True interference=False output=True peers=0
+2026-12-03 22:59:36,399 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 22:59:37,339 INFO    [router.router] ARRIVAL req=4 modality=text run=03 queue_size=1 deadline=155.185
+2026-12-03 22:59:37,339 DEBUG   [router.router] CANDIDATE req=4 node=c7a.2xlarge running=1 ttft=25.693s tpot=0.105s finish=64.250 violations=0 reverse_delay=3.930s
+2026-12-03 22:59:37,339 DEBUG   [router.router] CANDIDATE req=4 node=c7i.2xlarge running=1 ttft=31.143s tpot=0.091s finish=68.345 violations=0 reverse_delay=6.822s
+2026-12-03 22:59:37,339 DEBUG   [router.router] CANDIDATE req=4 node=m8g.xlarge running=0 ttft=56.679s tpot=0.048s finish=89.391 violations=0 reverse_delay=0.000s
+2026-12-03 22:59:37,339 INFO    [router.router] SELECT req=4 node=c7a.2xlarge slack=90.935s violations=0 reverse_delay=3.930s
+2026-12-03 22:59:37,339 INFO    [router.router] DISPATCH req=4 node=c7a.2xlarge queue_wait=0.000s running=2/2 predicted_finish=64.250 queue_size=0
+2026-12-03 22:59:37,339 INFO    [__main__] DISPATCH req=4 node=c7a.2xlarge t=27.785
+2026-12-03 22:59:37,340 INFO    [__main__] HTTP_START req=4 node=c7a.2xlarge t=27.786
+2026-12-03 22:59:50,214 INFO    [__main__] HTTP_DONE req=2 node=c7i.2xlarge success=True actual=23.903s
+2026-12-03 22:59:50,214 INFO    [router.router] COMPLETE req=2 node=c7i.2xlarge success=True predicted=27.290s actual=23.903s error=-3.387s
+2026-12-03 22:59:50,215 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=106.0 actual=106.0 new=106.00
+2026-12-03 22:59:50,215 INFO    [__main__] ONLINE_FEEDBACK req=2 node=c7i.2xlarge base=True interference=False output=True peers=0
+2026-12-03 22:59:50,215 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:00:02,005 INFO    [__main__] HTTP_DONE req=1 node=c7a.2xlarge success=True actual=40.654s
+2026-12-03 23:00:02,005 INFO    [router.router] COMPLETE req=1 node=c7a.2xlarge success=True predicted=15.721s actual=40.654s error=+24.934s
+2026-12-03 23:00:02,005 DEBUG   [router.router] OUTPUT_UPDATE run=04 old=128.0 actual=128.0 new=128.00
+2026-12-03 23:00:02,005 INFO    [__main__] ONLINE_FEEDBACK req=1 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:00:02,006 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:00:12,031 INFO    [__main__] HTTP_DONE req=4 node=c7a.2xlarge success=True actual=34.692s
+2026-12-03 23:00:12,032 INFO    [router.router] COMPLETE req=4 node=c7a.2xlarge success=True predicted=36.465s actual=34.692s error=-1.772s
+2026-12-03 23:00:12,032 DEBUG   [router.router] OUTPUT_UPDATE run=03 old=103.0 actual=128.0 new=105.50
+2026-12-03 23:00:12,032 INFO    [__main__] ONLINE_FEEDBACK req=4 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:00:12,032 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1695, in <module>
+    main()
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1691, in main
+    {'capacity': capacity, 'run': run, 'sim': simulate}[args.command](args)
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1273, in run
+    return run_adaptive(args)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1412, in run_adaptive
+    rows, makespan, monitors = replay_adaptive(
+                               ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1141, in replay_adaptive
+    raise RuntimeError(
+RuntimeError: Adaptive worker failed
+2026-12-03 23:00:12,042 DEBUG   [httpcore2.connection] close.started
+2026-12-03 23:00:12,042 DEBUG   [httpcore2.connection] close.complete
+[23:00:12] 4 poisson-load0.6-s1 failed
+2026-12-03 23:00:12,267 INFO    [__main__] RUN_LOG path=logs/adaptive_20261203T230012Z.log policy=adaptive run_id=20261203T230012Z
+2026-12-03 23:00:12,279 INFO    [__main__] CALIBRATION_CACHE_HIT path=config/adaptive-3node.json
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-03 23:00:13,330 DEBUG   [fsspec.local] open file: /home/ubuntu/livia/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-03 23:00:13,357 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-03 23:00:13,366 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x73fe873c94f0>
+2026-12-03 23:00:13,366 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x73fe87ca3350> server_hostname='huggingface.co' timeout=None
+2026-12-03 23:00:13,374 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x73fe8a3c5bb0>
+2026-12-03 23:00:13,375 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,375 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:00:13,375 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,375 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:00:13,375 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,472 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:00:13 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f47d-3d9b5ec1726b834926572107;0650f617-c757-4864-8d90-5f765b3eab23'), (b'RateLimit', b'"api";r=495;t=111'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 699a0ab8b179c33d5bf800b6f12b0344.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'NjQVy7A_bdiSoFCGMhYFMYdl2H94_rvppglBUZ6oz0B67tGFCO8EyA=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:00:13,472 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:00:13,472 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,473 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:00:13,473 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:00:13,473 DEBUG   [httpcore2.http11] response_closed.complete
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+2026-12-03 23:00:13,512 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,512 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:00:13,513 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,513 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:00:13,513 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,600 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:00:13 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f47d-5b2ecfd14ff35ca5787b7856;637b40a4-d209-46fe-94ad-8e350f91c913'), (b'RateLimit', b'"api";r=494;t=111'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 699a0ab8b179c33d5bf800b6f12b0344.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'HSyD72bnz5o50rdTvTFVSI48PdU0IXVZv7BNX8UY60ZmLb2rciX6qQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:00:13,600 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-03 23:00:13,600 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,600 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:00:13,600 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:00:13,600 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:00:13,601 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,601 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:00:13,601 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,601 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:00:13,602 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,700 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:00:13 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f47d-2ba49918678371db511652fa;fc8508ef-7715-40f8-a0b8-80775f12f6db'), (b'RateLimit', b'"api";r=493;t=111'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 699a0ab8b179c33d5bf800b6f12b0344.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'-efNAhfvSUEDkHanBScJfxsIXbw2_aog30UByMkFvD1WXe-VRyRnKQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:00:13,701 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-03 23:00:13,701 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,701 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:00:13,701 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:00:13,701 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:00:13,985 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:13,985 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:00:13,985 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:00:13,985 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:00:13,985 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:00:14,074 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:00:14 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f47e-1058af1b41f8d375451f8041;f2c3d9b5-45a2-4ab6-afc6-14b0ed6fe7d7'), (b'RateLimit', b'"api";r=492;t=110'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 699a0ab8b179c33d5bf800b6f12b0344.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'MCOCDLKB9Yx7xdxscTkREQBWJBoD_XhLS7SutBi4mdEqJYapC0H6ZA=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:00:14,074 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:00:14,074 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:00:14,074 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:00:14,074 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:00:14,074 DEBUG   [httpcore2.http11] response_closed.complete
+building requests
+  warmup m8g.xlarge chat: ok 0.9s
+  warmup c7i.2xlarge chat: ok 1.2s
+  warmup c7a.2xlarge chat: ok 1.4s
+  warmup c7i.2xlarge text: ok 13.4s
+  warmup m8g.xlarge text: ok 13.8s
+  warmup c7a.2xlarge text: ok 14.1s
+  warmup c7i.2xlarge image: ok 16.5s
+  warmup c7a.2xlarge image: ok 15.6s
+  warmup m8g.xlarge image: ok 25.5s
+  warmup c7a.2xlarge audio: ok 12.0s
+  warmup c7i.2xlarge audio: ok 17.5s
+  warmup m8g.xlarge audio: ok 49.0s
+2026-12-03 23:01:43,923 INFO    [router.router] Router initialized: policy=adaptive nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+2026-12-03 23:01:43,923 INFO    [__main__] ADAPTIVE_START nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] requests=126
+2026-12-03 23:01:49,010 INFO    [router.router] ARRIVAL req=1 modality=image run=04 queue_size=1 deadline=62.598
+2026-12-03 23:01:49,010 DEBUG   [router.router] CANDIDATE req=1 node=c7a.2xlarge running=0 ttft=5.012s tpot=0.084s finish=19.319 violations=0 reverse_delay=0.000s
+2026-12-03 23:01:49,010 DEBUG   [router.router] CANDIDATE req=1 node=c7i.2xlarge running=0 ttft=9.064s tpot=0.073s finish=22.023 violations=0 reverse_delay=0.000s
+2026-12-03 23:01:49,010 DEBUG   [router.router] CANDIDATE req=1 node=m8g.xlarge running=0 ttft=21.353s tpot=0.048s finish=31.132 violations=0 reverse_delay=0.000s
+2026-12-03 23:01:49,010 INFO    [router.router] SELECT req=1 node=c7a.2xlarge slack=43.279s violations=0 reverse_delay=0.000s
+2026-12-03 23:01:49,010 INFO    [router.router] DISPATCH req=1 node=c7a.2xlarge queue_wait=0.000s running=1/2 predicted_finish=19.319 queue_size=0
+2026-12-03 23:01:49,010 INFO    [__main__] DISPATCH req=1 node=c7a.2xlarge t=3.598
+2026-12-03 23:01:49,010 INFO    [__main__] HTTP_START req=1 node=c7a.2xlarge t=3.599
+2026-12-03 23:01:50,523 INFO    [router.router] ARRIVAL req=2 modality=image run=05 queue_size=1 deadline=83.911
+2026-12-03 23:01:50,523 DEBUG   [router.router] CANDIDATE req=2 node=c7a.2xlarge running=1 ttft=13.732s tpot=0.105s finish=29.928 violations=0 reverse_delay=3.930s
+2026-12-03 23:01:50,523 DEBUG   [router.router] CANDIDATE req=2 node=c7i.2xlarge running=0 ttft=19.538s tpot=0.073s finish=32.401 violations=0 reverse_delay=0.000s
+2026-12-03 23:01:50,523 DEBUG   [router.router] CANDIDATE req=2 node=m8g.xlarge running=0 ttft=46.184s tpot=0.048s finish=56.414 violations=1 reverse_delay=0.000s
+2026-12-03 23:01:50,523 INFO    [router.router] SELECT req=2 node=c7i.2xlarge slack=51.510s violations=0 reverse_delay=0.000s
+2026-12-03 23:01:50,523 INFO    [router.router] DISPATCH req=2 node=c7i.2xlarge queue_wait=0.000s running=1/2 predicted_finish=32.401 queue_size=0
+2026-12-03 23:01:50,523 INFO    [__main__] DISPATCH req=2 node=c7i.2xlarge t=5.111
+2026-12-03 23:01:50,523 INFO    [__main__] HTTP_START req=2 node=c7i.2xlarge t=5.112
+2026-12-03 23:01:51,809 INFO    [router.router] ARRIVAL req=3 modality=chat run=00 queue_size=1 deadline=24.197
+2026-12-03 23:01:51,809 DEBUG   [router.router] CANDIDATE req=3 node=c7a.2xlarge running=1 ttft=0.224s tpot=0.105s finish=8.190 violations=0 reverse_delay=3.930s
+2026-12-03 23:01:51,809 DEBUG   [router.router] CANDIDATE req=3 node=c7i.2xlarge running=1 ttft=0.272s tpot=0.091s finish=8.040 violations=0 reverse_delay=6.822s
+2026-12-03 23:01:51,809 DEBUG   [router.router] CANDIDATE req=3 node=m8g.xlarge running=0 ttft=0.517s tpot=0.048s finish=7.639 violations=0 reverse_delay=0.000s
+2026-12-03 23:01:51,809 INFO    [router.router] SELECT req=3 node=m8g.xlarge slack=16.558s violations=0 reverse_delay=0.000s
+2026-12-03 23:01:51,809 INFO    [router.router] DISPATCH req=3 node=m8g.xlarge queue_wait=0.000s running=1/2 predicted_finish=7.639 queue_size=0
+2026-12-03 23:01:51,809 INFO    [__main__] DISPATCH req=3 node=m8g.xlarge t=6.397
+2026-12-03 23:01:51,809 INFO    [__main__] HTTP_START req=3 node=m8g.xlarge t=6.398
+2026-12-03 23:01:53,885 INFO    [router.router] ARRIVAL req=4 modality=text run=03 queue_size=1 deadline=135.873
+2026-12-03 23:01:53,885 DEBUG   [router.router] CANDIDATE req=4 node=c7a.2xlarge running=1 ttft=25.693s tpot=0.105s finish=44.938 violations=0 reverse_delay=3.930s
+2026-12-03 23:01:53,885 DEBUG   [router.router] CANDIDATE req=4 node=c7i.2xlarge running=1 ttft=31.143s tpot=0.091s finish=49.033 violations=0 reverse_delay=6.822s
+2026-12-03 23:01:53,885 DEBUG   [router.router] CANDIDATE req=4 node=m8g.xlarge running=1 ttft=74.047s tpot=0.060s finish=88.737 violations=0 reverse_delay=0.310s
+2026-12-03 23:01:53,885 INFO    [router.router] SELECT req=4 node=c7a.2xlarge slack=90.935s violations=0 reverse_delay=3.930s
+2026-12-03 23:01:53,885 INFO    [router.router] DISPATCH req=4 node=c7a.2xlarge queue_wait=0.000s running=2/2 predicted_finish=44.938 queue_size=0
+2026-12-03 23:01:53,885 INFO    [__main__] DISPATCH req=4 node=c7a.2xlarge t=8.473
+2026-12-03 23:01:53,885 INFO    [__main__] HTTP_START req=4 node=c7a.2xlarge t=8.474
+2026-12-03 23:01:57,654 INFO    [__main__] HTTP_DONE req=3 node=m8g.xlarge success=True actual=5.846s
+2026-12-03 23:01:57,654 INFO    [router.router] COMPLETE req=3 node=m8g.xlarge success=True predicted=1.242s actual=5.846s error=+4.604s
+2026-12-03 23:01:57,654 DEBUG   [router.router] OUTPUT_UPDATE run=00 old=15.0 actual=128.0 new=26.30
+2026-12-03 23:01:57,655 INFO    [__main__] ONLINE_FEEDBACK req=3 node=m8g.xlarge base=True interference=False output=True peers=0
+2026-12-03 23:01:57,655 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:02:11,785 INFO    [router.router] ARRIVAL req=5 modality=image run=05 queue_size=1 deadline=105.173
+2026-12-03 23:02:11,785 DEBUG   [router.router] CANDIDATE_SKIP req=5 node=c7a.2xlarge reason=slots_full
+2026-12-03 23:02:11,785 DEBUG   [router.router] CANDIDATE req=5 node=c7i.2xlarge running=1 ttft=24.422s tpot=0.091s finish=60.486 violations=0 reverse_delay=6.822s
+2026-12-03 23:02:11,785 DEBUG   [router.router] CANDIDATE req=5 node=m8g.xlarge running=0 ttft=45.456s tpot=0.048s finish=76.897 violations=1 reverse_delay=0.000s
+2026-12-03 23:02:11,785 INFO    [router.router] SELECT req=5 node=c7i.2xlarge slack=44.688s violations=0 reverse_delay=6.822s
+2026-12-03 23:02:11,785 INFO    [router.router] DISPATCH req=5 node=c7i.2xlarge queue_wait=0.000s running=2/2 predicted_finish=60.486 queue_size=0
+2026-12-03 23:02:11,785 INFO    [__main__] DISPATCH req=5 node=c7i.2xlarge t=26.373
+2026-12-03 23:02:11,785 INFO    [__main__] HTTP_START req=5 node=c7i.2xlarge t=26.374
+2026-12-03 23:02:28,538 INFO    [__main__] HTTP_DONE req=2 node=c7i.2xlarge success=True actual=38.015s
+2026-12-03 23:02:28,538 INFO    [router.router] COMPLETE req=2 node=c7i.2xlarge success=True predicted=27.290s actual=38.015s error=+10.725s
+2026-12-03 23:02:28,538 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=106.0 actual=88.0 new=104.20
+2026-12-03 23:02:28,538 INFO    [__main__] ONLINE_FEEDBACK req=2 node=c7i.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:02:28,538 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:02:30,981 INFO    [__main__] HTTP_DONE req=1 node=c7a.2xlarge success=True actual=41.972s
+2026-12-03 23:02:30,982 INFO    [router.router] COMPLETE req=1 node=c7a.2xlarge success=True predicted=15.721s actual=41.972s error=+26.251s
+2026-12-03 23:02:30,982 DEBUG   [router.router] OUTPUT_UPDATE run=04 old=128.0 actual=128.0 new=128.00
+2026-12-03 23:02:30,982 INFO    [__main__] ONLINE_FEEDBACK req=1 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:02:30,982 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:02:31,166 INFO    [__main__] HTTP_DONE req=4 node=c7a.2xlarge success=True actual=37.282s
+2026-12-03 23:02:31,166 INFO    [router.router] COMPLETE req=4 node=c7a.2xlarge success=True predicted=36.465s actual=37.282s error=+0.817s
+2026-12-03 23:02:31,167 DEBUG   [router.router] OUTPUT_UPDATE run=03 old=103.0 actual=128.0 new=105.50
+2026-12-03 23:02:31,167 INFO    [__main__] ONLINE_FEEDBACK req=4 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:02:31,167 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:02:33,025 INFO    [__main__] HTTP_DONE req=5 node=c7i.2xlarge success=True actual=21.240s
+2026-12-03 23:02:33,025 INFO    [router.router] COMPLETE req=5 node=c7i.2xlarge success=True predicted=34.112s actual=21.240s error=-12.872s
+2026-12-03 23:02:33,025 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=104.2 actual=78.0 new=101.58
+2026-12-03 23:02:33,025 INFO    [__main__] ONLINE_FEEDBACK req=5 node=c7i.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:02:33,025 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1695, in <module>
+    main()
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1691, in main
+    {'capacity': capacity, 'run': run, 'sim': simulate}[args.command](args)
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1273, in run
+    return run_adaptive(args)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1412, in run_adaptive
+    rows, makespan, monitors = replay_adaptive(
+                               ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1141, in replay_adaptive
+    raise RuntimeError(
+RuntimeError: Adaptive worker failed
+2026-12-03 23:02:33,032 DEBUG   [httpcore2.connection] close.started
+2026-12-03 23:02:33,032 DEBUG   [httpcore2.connection] close.complete
+[23:02:33] 4 onoff-load0.7-s1 failed
+2026-12-03 23:02:33,262 INFO    [__main__] RUN_LOG path=logs/adaptive_20261203T230233Z.log policy=adaptive run_id=20261203T230233Z
+2026-12-03 23:02:33,273 INFO    [__main__] CALIBRATION_CACHE_HIT path=config/adaptive-3node.json
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-03 23:02:34,299 DEBUG   [fsspec.local] open file: /home/ubuntu/livia/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-03 23:02:34,325 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-03 23:02:34,333 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x75343fda0920>
+2026-12-03 23:02:34,333 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x75343fd6c7d0> server_hostname='huggingface.co' timeout=None
+2026-12-03 23:02:34,341 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x75343fda0980>
+2026-12-03 23:02:34,341 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,341 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:02:34,341 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,342 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:02:34,342 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,421 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:02:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f50a-7f89dfef3ca56f996d40788f;2080202c-e17a-47ed-b73a-20a6a78debc5'), (b'RateLimit', b'"api";r=499;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d4998a91f031605ae65d0bc2f0798e54.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'_ASdQWAF2bes7zUjuz2zqyD00pIP-LrvH9qB2B1Ir_3JBhdYfiEXUg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:02:34,421 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:02:34,422 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,422 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:02:34,422 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:02:34,422 DEBUG   [httpcore2.http11] response_closed.complete
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+2026-12-03 23:02:34,462 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,462 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:02:34,462 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,463 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:02:34,463 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,548 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:02:34 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f50a-014a7a916efc7b9067751599;6f49475f-255a-4519-adc2-d1cee7bf33a7'), (b'RateLimit', b'"api";r=498;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 d4998a91f031605ae65d0bc2f0798e54.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'Kwi4MhnNLEIlht2X9cDSIYFs2YBzpFuAL_ugn7AJlwDs56Nm7acsTg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:02:34,548 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-03 23:02:34,549 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,549 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:02:34,549 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:02:34,549 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:02:34,550 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,550 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:02:34,550 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,550 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:02:34,550 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,638 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:02:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f50a-385cd39d31b861b31f4118a8;42f4925b-65d2-485f-b546-e7450a7fc364'), (b'RateLimit', b'"api";r=497;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d4998a91f031605ae65d0bc2f0798e54.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'jYtEfVUV-eoVkwRUNUL17U-M6D01axyRfgrylAzhs8D6aUjWD2oIVQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:02:34,638 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-03 23:02:34,639 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,639 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:02:34,639 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:02:34,639 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:02:34,919 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:34,920 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:02:34,920 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:02:34,920 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:02:34,920 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:02:35,007 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:02:34 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f50a-6458ab1760bc577c06378c67;67272f63-32cb-405b-a1aa-374ead0ef1e7'), (b'RateLimit', b'"api";r=496;t=270'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d4998a91f031605ae65d0bc2f0798e54.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'mwECz0U0N_9IF8UJACPXH-y7ndaH4a6hBaBx0LT427-4xm5L6j87wg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:02:35,007 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:02:35,007 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:02:35,008 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:02:35,008 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:02:35,008 DEBUG   [httpcore2.http11] response_closed.complete
+building requests
+  warmup m8g.xlarge chat: ok 0.9s
+  warmup c7i.2xlarge chat: ok 1.2s
+  warmup c7a.2xlarge chat: ok 1.4s
+  warmup c7i.2xlarge text: ok 13.4s
+  warmup m8g.xlarge text: ok 13.8s
+  warmup c7a.2xlarge text: ok 14.1s
+  warmup c7a.2xlarge image: ok 15.6s
+  warmup c7i.2xlarge image: ok 16.5s
+  warmup m8g.xlarge image: ok 25.5s
+  warmup c7a.2xlarge audio: ok 12.0s
+  warmup c7i.2xlarge audio: ok 17.5s
+  warmup m8g.xlarge audio: ok 49.0s
+2026-12-03 23:04:05,038 INFO    [router.router] Router initialized: policy=adaptive nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+2026-12-03 23:04:05,038 INFO    [__main__] ADAPTIVE_START nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] requests=178
+2026-12-03 23:04:13,576 INFO    [router.router] ARRIVAL req=1 modality=image run=04 queue_size=1 deadline=66.078
+2026-12-03 23:04:13,577 DEBUG   [router.router] CANDIDATE req=1 node=c7a.2xlarge running=0 ttft=5.012s tpot=0.084s finish=22.799 violations=0 reverse_delay=0.000s
+2026-12-03 23:04:13,577 DEBUG   [router.router] CANDIDATE req=1 node=c7i.2xlarge running=0 ttft=9.064s tpot=0.073s finish=25.503 violations=0 reverse_delay=0.000s
+2026-12-03 23:04:13,577 DEBUG   [router.router] CANDIDATE req=1 node=m8g.xlarge running=0 ttft=21.353s tpot=0.048s finish=34.612 violations=0 reverse_delay=0.000s
+2026-12-03 23:04:13,577 INFO    [router.router] SELECT req=1 node=c7a.2xlarge slack=43.279s violations=0 reverse_delay=0.000s
+2026-12-03 23:04:13,577 INFO    [router.router] DISPATCH req=1 node=c7a.2xlarge queue_wait=0.000s running=1/2 predicted_finish=22.799 queue_size=0
+2026-12-03 23:04:13,577 INFO    [__main__] DISPATCH req=1 node=c7a.2xlarge t=7.078
+2026-12-03 23:04:13,577 INFO    [__main__] HTTP_START req=1 node=c7a.2xlarge t=7.079
+2026-12-03 23:04:16,552 INFO    [router.router] ARRIVAL req=2 modality=image run=05 queue_size=1 deadline=88.854
+2026-12-03 23:04:16,553 DEBUG   [router.router] CANDIDATE req=2 node=c7a.2xlarge running=1 ttft=13.732s tpot=0.105s finish=34.871 violations=0 reverse_delay=3.930s
+2026-12-03 23:04:16,553 DEBUG   [router.router] CANDIDATE req=2 node=c7i.2xlarge running=0 ttft=19.538s tpot=0.073s finish=37.344 violations=0 reverse_delay=0.000s
+2026-12-03 23:04:16,553 DEBUG   [router.router] CANDIDATE req=2 node=m8g.xlarge running=0 ttft=46.184s tpot=0.048s finish=61.357 violations=1 reverse_delay=0.000s
+2026-12-03 23:04:16,553 INFO    [router.router] SELECT req=2 node=c7i.2xlarge slack=51.510s violations=0 reverse_delay=0.000s
+2026-12-03 23:04:16,553 INFO    [router.router] DISPATCH req=2 node=c7i.2xlarge queue_wait=0.000s running=1/2 predicted_finish=37.344 queue_size=0
+2026-12-03 23:04:16,553 INFO    [__main__] DISPATCH req=2 node=c7i.2xlarge t=10.054
+2026-12-03 23:04:16,553 INFO    [__main__] HTTP_START req=2 node=c7i.2xlarge t=10.055
+2026-12-03 23:04:19,085 INFO    [router.router] ARRIVAL req=3 modality=chat run=00 queue_size=1 deadline=30.386
+2026-12-03 23:04:19,085 DEBUG   [router.router] CANDIDATE req=3 node=c7a.2xlarge running=1 ttft=0.224s tpot=0.105s finish=14.379 violations=0 reverse_delay=3.930s
+2026-12-03 23:04:19,085 DEBUG   [router.router] CANDIDATE req=3 node=c7i.2xlarge running=1 ttft=0.272s tpot=0.091s finish=14.230 violations=0 reverse_delay=6.822s
+2026-12-03 23:04:19,085 DEBUG   [router.router] CANDIDATE req=3 node=m8g.xlarge running=0 ttft=0.517s tpot=0.048s finish=13.828 violations=0 reverse_delay=0.000s
+2026-12-03 23:04:19,085 INFO    [router.router] SELECT req=3 node=m8g.xlarge slack=16.558s violations=0 reverse_delay=0.000s
+2026-12-03 23:04:19,085 INFO    [router.router] DISPATCH req=3 node=m8g.xlarge queue_wait=0.000s running=1/2 predicted_finish=13.828 queue_size=0
+2026-12-03 23:04:19,085 INFO    [__main__] DISPATCH req=3 node=m8g.xlarge t=12.586
+2026-12-03 23:04:19,085 INFO    [__main__] HTTP_START req=3 node=m8g.xlarge t=12.587
+2026-12-03 23:04:23,169 INFO    [router.router] ARRIVAL req=4 modality=text run=03 queue_size=1 deadline=144.071
+2026-12-03 23:04:23,169 DEBUG   [router.router] CANDIDATE req=4 node=c7a.2xlarge running=1 ttft=25.693s tpot=0.105s finish=53.136 violations=0 reverse_delay=3.930s
+2026-12-03 23:04:23,170 DEBUG   [router.router] CANDIDATE req=4 node=c7i.2xlarge running=1 ttft=31.143s tpot=0.091s finish=57.231 violations=0 reverse_delay=6.822s
+2026-12-03 23:04:23,170 DEBUG   [router.router] CANDIDATE req=4 node=m8g.xlarge running=1 ttft=74.047s tpot=0.060s finish=96.935 violations=0 reverse_delay=0.310s
+2026-12-03 23:04:23,170 INFO    [router.router] SELECT req=4 node=c7a.2xlarge slack=90.935s violations=0 reverse_delay=3.930s
+2026-12-03 23:04:23,170 INFO    [router.router] DISPATCH req=4 node=c7a.2xlarge queue_wait=0.000s running=2/2 predicted_finish=53.136 queue_size=0
+2026-12-03 23:04:23,170 INFO    [__main__] DISPATCH req=4 node=c7a.2xlarge t=16.671
+2026-12-03 23:04:23,170 INFO    [__main__] HTTP_START req=4 node=c7a.2xlarge t=16.672
+2026-12-03 23:04:24,960 INFO    [__main__] HTTP_DONE req=3 node=m8g.xlarge success=True actual=5.875s
+2026-12-03 23:04:24,960 INFO    [router.router] COMPLETE req=3 node=m8g.xlarge success=True predicted=1.242s actual=5.875s error=+4.634s
+2026-12-03 23:04:24,960 DEBUG   [router.router] OUTPUT_UPDATE run=00 old=15.0 actual=128.0 new=26.30
+2026-12-03 23:04:24,960 INFO    [__main__] ONLINE_FEEDBACK req=3 node=m8g.xlarge base=True interference=False output=True peers=0
+2026-12-03 23:04:24,960 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:04:32,658 INFO    [router.router] ARRIVAL req=5 modality=image run=05 queue_size=1 deadline=104.960
+2026-12-03 23:04:32,659 DEBUG   [router.router] CANDIDATE_SKIP req=5 node=c7a.2xlarge reason=slots_full
+2026-12-03 23:04:32,659 DEBUG   [router.router] CANDIDATE req=5 node=c7i.2xlarge running=1 ttft=24.422s tpot=0.091s finish=60.273 violations=0 reverse_delay=6.822s
+2026-12-03 23:04:32,659 DEBUG   [router.router] CANDIDATE req=5 node=m8g.xlarge running=0 ttft=45.461s tpot=0.048s finish=76.692 violations=1 reverse_delay=0.000s
+2026-12-03 23:04:32,659 INFO    [router.router] SELECT req=5 node=c7i.2xlarge slack=44.688s violations=0 reverse_delay=6.822s
+2026-12-03 23:04:32,659 INFO    [router.router] DISPATCH req=5 node=c7i.2xlarge queue_wait=0.000s running=2/2 predicted_finish=60.273 queue_size=0
+2026-12-03 23:04:32,659 INFO    [__main__] DISPATCH req=5 node=c7i.2xlarge t=26.160
+2026-12-03 23:04:32,659 INFO    [__main__] HTTP_START req=5 node=c7i.2xlarge t=26.161
+2026-12-03 23:04:55,119 INFO    [__main__] HTTP_DONE req=1 node=c7a.2xlarge success=True actual=41.542s
+2026-12-03 23:04:55,119 INFO    [router.router] COMPLETE req=1 node=c7a.2xlarge success=True predicted=15.721s actual=41.542s error=+25.822s
+2026-12-03 23:04:55,119 DEBUG   [router.router] OUTPUT_UPDATE run=04 old=128.0 actual=128.0 new=128.00
+2026-12-03 23:04:55,119 INFO    [__main__] ONLINE_FEEDBACK req=1 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:04:55,119 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:04:55,326 INFO    [__main__] HTTP_DONE req=5 node=c7i.2xlarge success=True actual=22.668s
+2026-12-03 23:04:55,326 INFO    [router.router] COMPLETE req=5 node=c7i.2xlarge success=True predicted=34.112s actual=22.668s error=-11.445s
+2026-12-03 23:04:55,326 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=106.0 actual=78.0 new=103.20
+2026-12-03 23:04:55,326 INFO    [__main__] ONLINE_FEEDBACK req=5 node=c7i.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:04:55,327 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:04:56,466 INFO    [__main__] HTTP_DONE req=2 node=c7i.2xlarge success=True actual=39.913s
+2026-12-03 23:04:56,466 INFO    [router.router] COMPLETE req=2 node=c7i.2xlarge success=True predicted=27.290s actual=39.913s error=+12.624s
+2026-12-03 23:04:56,466 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=103.2 actual=96.0 new=102.48
+2026-12-03 23:04:56,466 INFO    [__main__] ONLINE_FEEDBACK req=2 node=c7i.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:04:56,466 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:04:58,149 INFO    [__main__] HTTP_DONE req=4 node=c7a.2xlarge success=True actual=34.980s
+2026-12-03 23:04:58,150 INFO    [router.router] COMPLETE req=4 node=c7a.2xlarge success=True predicted=36.465s actual=34.980s error=-1.485s
+2026-12-03 23:04:58,150 DEBUG   [router.router] OUTPUT_UPDATE run=03 old=103.0 actual=128.0 new=105.50
+2026-12-03 23:04:58,150 INFO    [__main__] ONLINE_FEEDBACK req=4 node=c7a.2xlarge base=False interference=True output=True peers=1
+2026-12-03 23:04:58,150 ERROR   [__main__] ADAPTIVE_WORKER_FATAL
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1113, in execute_request
+    write_result(
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 954, in write_result
+    append_rows(
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1695, in <module>
+    main()
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1691, in main
+    {'capacity': capacity, 'run': run, 'sim': simulate}[args.command](args)
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1273, in run
+    return run_adaptive(args)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1412, in run_adaptive
+    rows, makespan, monitors = replay_adaptive(
+                               ^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 1141, in replay_adaptive
+    raise RuntimeError(
+RuntimeError: Adaptive worker failed
+2026-12-03 23:04:58,156 DEBUG   [httpcore2.connection] close.started
+2026-12-03 23:04:58,156 DEBUG   [httpcore2.connection] close.complete
+[23:04:58] 4 poisson-load1.0-s1 failed
+[23:04:58] 4 done
+[23:04:58] === experiment 5 ===
+2026-12-03 23:04:58,412 INFO    [__main__] RUN_LOG path=logs/rr_20261203T230458Z.log policy=rr run_id=20261203T230458Z
+predicted service time when alone, s (* = estimated from the other nodes):
+  node                 chat   txt512  txt1024  txt3072     img1     img2     img4    aud10    aud40   gain  cap req/s
+  c7a.2xlarge         10.9     13.7     16.5     31.9     17.1     19.7     28.5     11.1     27.9    1.39      0.094
+  cluster capacity for this mix ≈ 0.094 req/s (60% load = 0.056, 90% = 0.085); gain = slot_gain
+trace traces/phase2/poisson-load0.6-s1.csv: 112 requests, offered 0.125 req/s = 132% of predicted capacity
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-03 23:04:59,525 DEBUG   [fsspec.local] open file: /home/ubuntu/livia/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-03 23:04:59,551 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-03 23:04:59,558 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x7497e6162150>
+2026-12-03 23:04:59,559 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x7497e61457d0> server_hostname='huggingface.co' timeout=None
+2026-12-03 23:04:59,567 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x7497e71651c0>
+2026-12-03 23:04:59,567 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,567 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:04:59,567 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,567 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:04:59,568 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,658 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:04:59 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f59b-5602b6b27eba44864a73c8c1;0f8a028c-c4c9-4c3c-aeec-e96e3673e8e7'), (b'RateLimit', b'"api";r=495;t=125'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d30f4a165486dd51ac7a7bdc41487d7c.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'YpkJ69YduYVPWtcZGapFELJpUPvqCUxkVzAKtc7u-WR5S9uDKNz2cQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:04:59,658 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:04:59,658 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,658 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:04:59,659 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:04:59,659 DEBUG   [httpcore2.http11] response_closed.complete
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+2026-12-03 23:04:59,698 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,698 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:04:59,698 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,698 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:04:59,698 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,786 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:04:59 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f59b-5160039f4e08aa8d1e1413b2;9935b716-133a-4a4e-a0d0-ba637e1fc792'), (b'RateLimit', b'"api";r=494;t=125'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 d30f4a165486dd51ac7a7bdc41487d7c.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'v-Ulizx00ibbO8gg8sPS1hO733DSiBk0KxLlX9R8poxNOu0Z_hVfZg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:04:59,786 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-03 23:04:59,787 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,787 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:04:59,787 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:04:59,787 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:04:59,788 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,788 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:04:59,788 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,788 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:04:59,788 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:04:59,885 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:04:59 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f59b-1e43a46f5852e55a4fe943a7;9802d765-d9d3-489f-a1d7-6bf334e86678'), (b'RateLimit', b'"api";r=493;t=125'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d30f4a165486dd51ac7a7bdc41487d7c.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'a5WEPwTv1zXtwKuNPuBJ_S6XatX03T3oWqwRlx5gD4NkuqWgvHAYlw=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:04:59,885 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-03 23:04:59,886 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:04:59,886 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:04:59,886 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:04:59,886 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-03 23:05:00,191 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-03 23:05:00,192 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-03 23:05:00,192 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-03 23:05:00,192 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-03 23:05:00,192 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-03 23:05:00,289 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Thu, 03 Dec 2026 23:05:00 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-1Iz/Gv1h+tbqyzTFPyZXAyNM08Y"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b11f59c-578c15e75d7429b7473b7cbf;baed2960-a722-42a4-8311-3d438cf8e371'), (b'RateLimit', b'"api";r=492;t=124'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 d30f4a165486dd51ac7a7bdc41487d7c.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'ioPhuLM817uCyMk1L1_Se4tvTs_bwk8FAMbRzo0ONRnKToC6qrLBGQ=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-03 23:05:00,289 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-03 23:05:00,289 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-03 23:05:00,290 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-03 23:05:00,290 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-03 23:05:00,290 DEBUG   [httpcore2.http11] response_closed.complete
+building requests
+  warmup c7a.2xlarge chat: ok 1.4s
+  warmup c7a.2xlarge text: ok 14.1s
+  warmup c7a.2xlarge image: ok 15.6s
+  warmup c7a.2xlarge audio: ok 12.0s
+2026-12-03 23:05:43,950 INFO    [router.router] Router initialized: policy=rr nodes=['c7a.2xlarge'] slots={'c7a.2xlarge': 2}
+replaying 112 requests with policy rr over ['c7a.2xlarge']
+2026-12-03 23:06:21,907 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=2
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:06:23,642 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=1
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:06:56,792 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=3
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:06,891 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=4
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:12,384 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=5
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:18,203 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=6
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:26,910 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=7
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:42,266 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=8
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:46,399 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=9
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:54,664 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=11
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:07:57,251 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=10
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:06,529 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=12
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:09,192 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=13
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:15,077 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=14
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:16,599 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=16
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:27,513 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=15
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:31,080 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=18
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:35,578 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=17
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:08:42,591 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=19
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:09:09,749 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=20
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:09:17,828 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=21
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:09:29,775 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=22
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:09:30,762 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=23
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:09:57,300 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=24
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:02,937 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=25
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:09,075 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=26
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:17,465 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=27
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:23,849 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=28
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:35,785 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=30
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:37,636 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=29
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:41,684 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=31
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:10:54,080 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=32
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:11:01,301 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=33
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:11:12,727 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=34
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:11:35,699 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=35
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:11:53,289 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=37
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:11:55,116 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=36
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:01,039 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=38
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:11,825 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=39
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:35,138 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=40
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:47,134 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=41
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:47,823 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=42
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
+2026-12-03 23:12:55,851 ERROR   [__main__] BASELINE_RESULT_ERROR policy=rr req=43
+Traceback (most recent call last):
+  File "/home/ubuntu/livia/aws-mm-router/src/main.py", line 667, in send
+    append_rows(OUT_DIR / 'requests.csv', REQUEST_FIELDS, [row])
+  File "/home/ubuntu/livia/aws-mm-router/src/benchmark.py", line 326, in append_rows
+    raise RuntimeError(
+RuntimeError: results/routing/requests.csv has a different column format; it was not modified. Move it aside (e.g. add a suffix) before running this version.
