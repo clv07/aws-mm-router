@@ -11,8 +11,15 @@ node's Phase 1 concurrency-1 requests, so every policy sees the same service tim
       --nodes results/routing/nodes.json --policies rr,least,ect,adaptive,stage
 
 Policies: rr, least, ect, random (commit on arrival, queue at the node), adaptive (Lilian's
-stage-/interference-aware queue router) and stage (router/stage.py). The adaptive and stage routers
-get the same events as live: dispatch, HTTP start, first token, completion with stage timings.
+stage-/interference-aware queue router), stage (router/stage.py) and stage-split (stage with EP+D
+split: prompt work on one node, decode on another). The adaptive and stage routers get the same
+events as live: dispatch, HTTP start, first token, completion with stage timings, and for a split
+the moment its KV cache is ready on the other node.
+
+A split request's prompt work runs on src like any other; its KV is ready the router's predicted
+move time later (save + copy + restore, results/split/aws-p3); it then waits for its restore on the
+node the router binds it to, holding a slot there but doing no prompt work, and decodes with that
+node's alone time per token, frozen by the node's prompt work like any other decode.
 """
 from __future__ import annotations
 
@@ -20,7 +27,7 @@ import argparse
 import csv
 import logging
 import random
-from collections import deque
+from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median
@@ -30,25 +37,30 @@ from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
 from router.models import Request
 from router.router import INF, POLICIES, Router, load_nodes, node_model
-from router.stage import (INTERFERENCE_DIR, StageRouter, load_decode_slowdown, load_stage_table,
-                          slowdown_k, solo_rows)
+from router.stage import (INTERFERENCE_DIR, StageRouter, add_stage_args, load_decode_slowdown,
+                          load_stage_table, slowdown_k, solo_rows, stage_params)
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage")
+QUEUE_ROUTERS = ("adaptive", "stage", "stage-split")
 
 
 ### node physics ###
 
 class Job:
     __slots__ = ("rid", "prompt_left", "tokens_left", "tpot", "out", "prompt_s", "enc_s",
-                 "admit", "first", "finish")
+                 "admit", "first", "finish", "role", "wait_left")
 
-    def __init__(self, rid, sample, admit):
+    def __init__(self, rid, sample, admit, role="single", wait_s=0.0):
         self.rid = rid
         self.prompt_s, self.enc_s, self.tpot, self.out = sample
         self.prompt_left, self.tokens_left = self.prompt_s, float(self.out)
         self.admit, self.first, self.finish = admit, None, None
+        self.role, self.wait_left = role, wait_s
+        if role == "split_src":          # prompt work only; the decode runs where the KV goes
+            self.tokens_left = 0.0
+        elif role == "split_dst":        # restore (wait_s), then decode; no prompt work
+            self.prompt_s = self.prompt_left = 1e-9
 
 
 class Node:
@@ -58,27 +70,31 @@ class Node:
         self.waiting = deque()    # commit-on-arrival policies queue here
 
     def head(self):
-        return next((j for j in self.jobs if j.prompt_left > 0), None)
+        return next((j for j in self.jobs if j.prompt_left > 0 and j.wait_left <= 0), None)
 
     def decoders(self):
-        return [j for j in self.jobs if j.prompt_left <= 0]
+        return [j for j in self.jobs if j.prompt_left <= 0 and j.wait_left <= 0]
 
     def next_event(self, now):
+        waits = [j.wait_left for j in self.jobs if j.wait_left > 0]
+        t_wait = now + min(waits) if waits else INF
         h = self.head()
         if h is not None:
-            return now + h.prompt_left
+            return min(t_wait, now + h.prompt_left)
         dec = self.decoders()
         if not dec:
-            return INF
+            return t_wait
         step = slowdown_k(self.s2, len(dec))
-        return now + min(j.tokens_left * j.tpot * step for j in dec)
+        return min(t_wait, now + min(j.tokens_left * j.tpot * step for j in dec))
 
     def advance(self, dt):
-        h = self.head()
+        h, dec = self.head(), self.decoders()
+        for j in self.jobs:               # restores run beside prompt work and decode
+            if j.wait_left > 0:
+                j.wait_left = j.wait_left - dt if j.wait_left - dt > 1e-9 else 0.0
         if h is not None:
             h.prompt_left -= dt
             return
-        dec = self.decoders()
         step = slowdown_k(self.s2, len(dec))
         for j in dec:
             j.tokens_left -= dt / (j.tpot * step)
@@ -92,10 +108,18 @@ def simulate(policy, nodes, reqs, samples, table, s2, args, slos):
     log, now = {}, 0.0
     router = make_router(policy, nodes, table, s2, args)
 
+    kv_events = []                # (time, request id): a split's KV is ready on its planned dst
+
     def admit(r, n):
-        job = Job(r.id, samples[r.id, n], now)
+        role = router.role(n, r.id) if hasattr(router, "role") else "single"
+        if role == "split_dst":
+            rec = router.active[n][r.id]
+            job = Job(r.id, samples[r.id, n], now, role, rec["bind_s"])
+            log[r.id].update(node=f"{rec['src']}>{n}")
+        else:
+            job = Job(r.id, samples[r.id, n], now, role)
+            log[r.id].update(node=n, dispatch=now)
         sim[n].jobs.append(job)
-        log[r.id].update(node=n, dispatch=now)
         if policy in QUEUE_ROUTERS:
             router.mark_http_start(r, n, now)
 
@@ -103,10 +127,10 @@ def simulate(policy, nodes, reqs, samples, table, s2, args, slos):
         for r, n in router.dispatch_adaptive(now, **kw):
             admit(r, n)
 
-    while arrivals or any(n.jobs or n.waiting for n in sim.values()):
+    while arrivals or kv_events or any(n.jobs or n.waiting for n in sim.values()):
         t_node = min((n.next_event(now), name) for name, n in sim.items())
         t_arr = arrivals[0].arrival if arrivals else INF
-        t = min(t_node[0], t_arr)
+        t = min(t_node[0], t_arr, min(kv_events)[0] if kv_events else INF)
         if t == INF:
             raise RuntimeError(f"{policy}: {sum(len(n.waiting) for n in sim.values())} waiting, "
                                f"{len(router.queue) if hasattr(router, 'queue') else 0} queued, nothing running")
@@ -116,14 +140,23 @@ def simulate(policy, nodes, reqs, samples, table, s2, args, slos):
         # Node events: prompt done (first token), decode done (completion).
         for n in sim.values():
             for j in list(n.jobs):
-                if j.first is None and j.prompt_left <= 1e-9:
+                if j.first is None and j.prompt_left <= 1e-9 and j.wait_left <= 0:
                     j.prompt_left, j.first = 0.0, now
                     if policy in QUEUE_ROUTERS and hasattr(router, "mark_first_token"):
                         router.mark_first_token(by_id[j.rid], n.name, now)
+                    if j.role == "split_src":   # save + copy, then the router places the decode
+                        n.jobs.remove(j)
+                        r = by_id[j.rid]
+                        kv_events.append((now + router.move_s(r) - router.params["restore_s"], r.id))
+                        continue
                 if j.first is not None and j.tokens_left <= 1e-9:
                     j.finish = now
                     n.jobs.remove(j)
                     finish(policy, router, n, j, by_id[j.rid], now, log, admit, queue_dispatch)
+        for ev in sorted(e for e in kv_events if e[0] <= now + 1e-9):
+            kv_events.remove(ev)
+            for r, n in router.kv_ready(by_id[ev[1]], now):
+                admit(r, n)
         if arrivals and arrivals[0].arrival <= now:
             r = arrivals.popleft()
             router.request_slos[r.id] = slos[r.id]
@@ -210,10 +243,8 @@ def make_router(policy, nodes, table, s2, args):
                               interference_predictor=InterferencePredictor())
         r.output_estimates = {run: median(table[n][run]["out"] for n in nodes) for run in RUNS}
         return r
-    if policy == "stage":
-        params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
-                      reverse_weight=args.reverse_weight)
-        return StageRouter(nodes, table, s2, args.seed, params)
+    if policy in ("stage", "stage-split"):
+        return StageRouter(nodes, table, s2, args.seed, stage_params(args, policy), policy)
     raise SystemExit(f"unknown policy {policy!r}")
 
 
@@ -308,12 +339,16 @@ def cmd_run(args):
           + ", ".join(f"{n} ({c['slots']} slots, decode slowdown {s2[n]:.2f})" for n, c in nodes.items()))
     cols = ["slo", "ttft_slo", "tpot_slo", "deadline_slo", "chat_slo", "median_e2e_s", "p95_e2e_s",
             "p95_ttft_s", "chat_p95_ttft_s", "mean_queue_s", "makespan_s"]
-    print(f"{'policy':<9}" + "".join(f"{c:>16}" for c in cols))
+    print(f"{'policy':<12}" + "".join(f"{c:>16}" for c in cols))
     for policy in args.policies.split(","):
         log = simulate(policy, nodes, reqs, samples, table, s2, args, slos)
         rows = evaluate(policy, log, reqs, slos)
         s = summarize(rows, max(e["finish"] for e in log.values()))
-        print(f"{policy:<9}" + "".join(f"{s[c]:>16.3f}" if s[c] is not None else f"{'-':>16}" for c in cols))
+        print(f"{policy:<12}" + "".join(f"{s[c]:>16.3f}" if s[c] is not None else f"{'-':>16}" for c in cols))
+        splits = Counter(r["node"] for r in rows if ">" in r["node"])
+        if splits:
+            print(f"{'':<12}split: {sum(splits.values())} of {len(rows)} requests "
+                  + ", ".join(f"{k} {v}" for k, v in splits.most_common()))
         if not args.no_save:
             meta = dict(run_id=run_id, trace=Path(args.trace).stem, seed=args.seed)
             append_rows(OUT_DIR / "requests.csv", list(meta) + list(rows[0]), [{**meta, **r} for r in rows])
@@ -387,9 +422,7 @@ def main():
     r.add_argument("--output", choices=("natural", "fixed"), default="natural")
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--requests", type=int)
-    r.add_argument("--no-hold", action="store_true", help="stage: never hold a request for a busy node")
-    r.add_argument("--hold-margin", type=float, default=1.0)
-    r.add_argument("--reverse-weight", type=float, default=1.0)
+    add_stage_args(r)
     r.add_argument("--no-save", action="store_true")
     v = sub.add_parser("validate", help="node model vs experiment 4's measured slowdowns")
     v.add_argument("--nodes", default="results/routing/nodes.json")

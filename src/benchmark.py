@@ -270,7 +270,8 @@ def request_once(session, url, payload, on_token=None):
                 "server_prompt_ms":timing.get('prompt_ms'),
                 "server_predicted_ms":timing.get('predicted_ms'),
                 "encoding_ms":timing.get('encoding_ms'), "encoding_calls":timing.get('encoding_calls'),
-                "encoding_chunks":timing.get('encoding_chunks'), "response_bytes":received}
+                "encoding_chunks":timing.get('encoding_chunks'), "response_bytes":received,
+                "prompt_n":timing.get('prompt_n')}   # prompt tokens computed (1 after a KV restore)
     except Exception as exc:
         return {"status":"error", "error":str(exc)[:180], "finish_reason":None,
                 "e2e_s":time.perf_counter()-start, "ttft_s":None,

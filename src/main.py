@@ -16,6 +16,7 @@ from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 import random
+import subprocess
 import threading
 import time
 
@@ -36,12 +37,20 @@ from concurrent.futures import ThreadPoolExecutor
 from statistics import median as statistics_median
 from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
-from router.stage import StageRouter, load_decode_slowdown, load_stage_table
+from router.stage import StageRouter, add_stage_args, load_decode_slowdown, load_stage_table, stage_params
+import split as kv_split
 
 logger = logging.getLogger(__name__)
 
 
 OUT_DIR = Path("results/routing")
+# One row per split request of a stage-split run (requests.csv has the request's own row, node = where
+# it decoded). Times in s; kv_ready_s / dst_ttft_s are from the request's arrival.
+SPLIT_FIELDS = ["run_id", "cluster", "trace", "policy", "seed", "id", "run", "src", "planned_dst", "dst",
+                "status", "error", "src_slot", "dst_slot", "src_prompt_n", "src_prompt_ms",
+                "src_encoding_ms", "src_request_s", "save_s", "kv_bytes", "copy_s", "kv_ready_s",
+                "bind_copy_s", "restore_s", "restored", "dst_prompt_n", "dst_encoding_ms", "dst_ttft_s",
+                "e2e_s"]
 REQUEST_FIELDS = ["run_id", "timestamp_utc", "cluster", "trace", "policy", "seed", "output_mode",
                   "id", "arrival_s", "sent_s", "node", "model", "node_inflight", "predicted_s",
                   "predicted_e2e_s", "run", "modality", "size", "input", "status", "error",
@@ -820,7 +829,10 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
     measurement_lock = threading.Lock()
     fatal_errors = []
 
-    max_workers = sum(router.slots.values())
+    # + one per node: a split's src worker overlaps its decode's worker for an instant at kv_ready.
+    max_workers = sum(router.slots.values()) + len(nodes)
+    split_state = {}     # request id -> split timings and slot file, while it runs
+    recorded = set()     # request ids with a measurements row
 
     if max_workers <= 0:
         raise ValueError("No HTTP worker slots")
@@ -863,9 +875,11 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
         def get_snapshot(request, node):
             with router.lock:
                 record = router.active[node][request.id]
+                # A split request's decode keeps the dispatch time of its prompt work.
+                split = getattr(router, "splits", {}).get(request.id)
 
                 return {
-                    "dispatch_s": record["dispatch_s"],
+                    "dispatch_s": split["dispatch_s"] if split else record["dispatch_s"],
                     "predicted_finish":
                         record["predicted_finish"],
                     "inflight": len(router.active[node]),
@@ -976,14 +990,22 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
             for request, node in assignments:
                 snapshot = get_snapshot(request, node)
                 qid = str(request.id)
+                role = (router.role(node, request.id) if hasattr(router, "role")
+                        else "single")
 
-                with measurement_lock:
-                    measurements.record(
-                        qid,
-                        body_bytes[qid],
-                        decision_us,
-                        router.slots[node],
-                    )
+                if qid not in recorded:    # once per request (a split is dispatched twice)
+                    recorded.add(qid)
+                    with measurement_lock:
+                        measurements.record(
+                            qid,
+                            body_bytes[qid],
+                            decision_us,
+                            router.slots[node],
+                        )
+
+                if role == "split_src":
+                    executor.submit(execute_split_src, request, node, snapshot)
+                    continue
 
                 logger.info(
                     "DISPATCH req=%s node=%s t=%.3f",
@@ -999,8 +1021,103 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                     snapshot,
                 )
 
+        def copy_command(a, b, filename):
+            return kv_split.TRANSPORTS[args.split_transport][0].format(
+                src_ssh=nodes[a]["ssh"], src_dir=nodes[a]["slot_dir"], file=filename,
+                dst_ssh=nodes[b]["ssh"], dst_dir=nodes[b]["slot_dir"], dst_peer=nodes[b]["peer"])
+
+        def remove_slot_files(hosts, filename):
+            subprocess.Popen(" ; ".join(f"ssh {nodes[h]['ssh']} rm -f {nodes[h]['slot_dir']}/{filename}"
+                                        for h in sorted(hosts)), shell=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        def write_split(request, info):
+            q = by_id[request.id]
+            row = {**labels, "id": q["id"], "run": q["run"], **info}
+            with measurement_lock:
+                append_rows(OUT_DIR / "splits.csv", SPLIT_FIELDS, [row])
+
+        def execute_split_src(request, src, snapshot):
+            """Prompt work of a split request on src (max_tokens 1), save its slot, copy the file to
+            the planned dst, then hand it back to the router as a decode job."""
+            try:
+                rid = request.id
+                with router.lock:
+                    dst = router.splits[rid]["dst"]
+                slot = router.slot_of(src, rid)
+                info = {"src": src, "planned_dst": dst, "src_slot": slot,
+                        "file": f"split-{labels['run_id']}-{rid}.bin", "status": "ok", "error": ""}
+                split_state[rid] = info
+                router.mark_http_start(request, src, clock())
+                logger.info("SPLIT_START req=%s src=%s planned_dst=%s slot=%s", rid, src, dst, slot)
+                ok = True
+                try:
+                    body = {k: v for k, v in bodies[str(rid)].items() if k != "stream_options"}
+                    body.update(max_tokens=1, stream=False, cache_prompt=True, id_slot=slot)
+                    info["src_request_s"], first, _ = kv_split.complete(nodes[src]["url"], body)
+                    router.mark_first_token(request, src, clock())
+                    timings = first.get("timings", {})
+                    info.update(src_prompt_n=timings.get("prompt_n"),
+                                src_prompt_ms=timings.get("prompt_ms"),
+                                src_encoding_ms=timings.get("encoding_ms"))
+                    info["save_s"], saved = kv_split.slot_action(
+                        nodes[src]["url"], slot, "save", info["file"])
+                    info["kv_bytes"] = saved.get("n_written")
+                    info["copy_s"] = kv_split.shell(copy_command(src, dst, info["file"]))
+                except Exception as exc:
+                    ok = False
+                    info.update(status="error", error=str(exc)[:180])
+                    logger.warning("SPLIT_FAILED req=%s src=%s dst=%s: %s", rid, src, dst, exc)
+                now = clock()
+                info["kv_ready_s"] = now - request.arrival
+                if not ok:
+                    write_split(request, {k: v for k, v in info.items() if k != "file"})
+                    split_state.pop(rid, None)
+                    remove_slot_files({src, dst}, info["file"])
+                decision_start = time.perf_counter()
+                assignments = router.kv_ready(request, now, ok)
+                submit_assignments(assignments, (time.perf_counter() - decision_start) * 1e6)
+            except Exception as exc:
+                report_fatal(exc)
+
+        def bind_split(request, node):
+            """Restore a split request's KV on the node it decodes on (one more copy first if that
+            is neither src nor the planned dst). On failure the request still runs: llama-server
+            then recomputes the prompt."""
+            info = split_state[request.id]
+            info.update(dst=node, dst_slot=router.slot_of(node, request.id))
+            try:
+                if node not in (info["src"], info["planned_dst"]):
+                    info["bind_copy_s"] = kv_split.shell(
+                        copy_command(info["src"], node, info["file"]))
+                info["restore_s"], _ = kv_split.slot_action(
+                    nodes[node]["url"], info["dst_slot"], "restore", info["file"])
+                info["restored"] = True
+            except Exception as exc:
+                info.update(restored=False, error=str(exc)[:180])
+                logger.warning("SPLIT_RESTORE_FAILED req=%s node=%s: %s (prompt recomputed)",
+                               request.id, node, exc)
+            return info
+
+        def finish_split(request, info, result, sent_s, finished_s):
+            info.update(dst_prompt_n=result.get("prompt_n"), dst_encoding_ms=result.get("encoding_ms"),
+                        dst_ttft_s=(sent_s + result["ttft_s"] - request.arrival
+                                    if result.get("ttft_s") is not None else None),
+                        e2e_s=finished_s - request.arrival)
+            if result["status"] != "ok":
+                info.update(status="error", error=result.get("error", ""))
+            write_split(request, {k: v for k, v in info.items() if k != "file"})
+            remove_slot_files({info["src"], info["planned_dst"], info["dst"]}, info["file"])
+
         def execute_request(request, node, snapshot):
             try:
+                role = (router.role(node, request.id) if hasattr(router, "role")
+                        else "single")
+                body = bodies[str(request.id)]
+                split = bind_split(request, node) if role == "split_dst" else None
+                if getattr(router, "pins_slots", False):
+                    body = {**body, "cache_prompt": True,
+                            "id_slot": router.slot_of(node, request.id)}
                 sent_s = clock()
                 # Real Router tracks HTTP windows. Legacy mock routers may
                 # only implement dispatch_adaptive(), so keep them compatible.
@@ -1028,7 +1145,7 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                         result = request_once(
                             session,
                             nodes[node]["url"],
-                            bodies[str(request.id)],
+                            body,
                             **({"on_token": on_token}
                                if hasattr(router, "mark_first_token") else {}),
                         )
@@ -1050,6 +1167,9 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                 finished_s = clock()
                 success = result["status"] == "ok"
                 observation = build_stage_observation(request, result)
+                if split is not None:
+                    finish_split(request, split, result, sent_s, finished_s)
+                    split_state.pop(request.id, None)
 
                 actual_s = (
                     finished_s - snapshot["dispatch_s"]
@@ -1283,7 +1403,7 @@ def run(args):
     """`run`: replay a trace over the live nodes with one policy, then evaluate."""
     if args.policy == "adaptive":
         return run_adaptive(args)
-    if args.policy == "stage":
+    if args.policy in ("stage", "stage-split"):
         return run_stage(args)
     nodes = load_nodes(args.nodes)
     trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
@@ -1461,8 +1581,27 @@ def run_adaptive(args):
     )
 
 
+def check_split_nodes(nodes):
+    """stage-split needs, on every node: slot save/restore (llama-server --slot-save-path, i.e.
+    CACHE_RAM=0 ./src/run.sh qwen), `ssh` and `peer` in nodes.json, and one model."""
+    models = {n: cfg['model'] for n, cfg in nodes.items()}
+    if len(set(models.values())) != 1:
+        raise SystemExit(f'stage-split: the nodes serve different models: {models}; the KV cache is per model')
+    for name, cfg in nodes.items():
+        missing = [k for k in ('ssh', 'peer') if not cfg.get(k)]
+        if missing:
+            raise SystemExit(f'stage-split: node {name!r} has no {"/".join(missing)} in the nodes file')
+        cfg.setdefault('slot_dir', 'slots')
+        try:
+            for slot in range(cfg['slots']):
+                kv_split.slot_action(cfg['url'], slot, 'erase')
+        except requests.HTTPError as exc:
+            raise SystemExit(f'stage-split: {name} refused a slot action ({exc}); start llama-server '
+                             'with a slot save path: CACHE_RAM=0 ./src/run.sh qwen') from exc
+
+
 def run_stage(args):
-    """`run --policy stage`: the stage-aware router (router/stage.py) over the live nodes.
+    """`run --policy stage|stage-split`: the stage-aware router (router/stage.py) over the live nodes.
 
     Alone stage times come from each node's Phase 1 profile (nodes.json `profile`), the decode
     slowdown from experiment 4's matrix (or nodes.json `decode_slowdown`)."""
@@ -1470,17 +1609,17 @@ def run_stage(args):
     for cfg in nodes.values():
         cfg['model'], _, slots, _ = server_info(cfg['url'])
         cfg['slots'] = int(slots or 1)
+    if args.policy == 'stage-split':
+        check_split_nodes(nodes)
     trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
     table = load_stage_table(nodes, args.output)
     s2 = load_decode_slowdown(nodes)
-    params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
-                  reverse_weight=args.reverse_weight)
-    router = StageRouter(nodes, table, s2, args.seed, params)
+    router = StageRouter(nodes, table, s2, args.seed, stage_params(args, args.policy), args.policy)
     logger.info("STAGE_START nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
                 list(nodes), router.slots, s2, router.params, len(trace))
     bodies = {str(k): v for k, v in build_requests(args, trace, nodes).items()}
     labels = {"run_id": getattr(args, 'run_id', None) or new_run_id(), "cluster": args.cluster,
-              "trace": Path(args.trace).stem, "policy": "stage", "seed": args.seed,
+              "trace": Path(args.trace).stem, "policy": args.policy, "seed": args.seed,
               "output_mode": args.output}
     rows, makespan, monitors = replay_adaptive(args, nodes, trace, router, bodies, labels)
     last_arrival = max(float(q["arrival_s"]) for q in trace)
@@ -1709,12 +1848,11 @@ def main():
     )
     p.add_argument('--trace', required=True)
     p.add_argument('--nodes', default='nodes.json')
-    p.add_argument('--policy', choices=(*POLICIES, "adaptive", "stage"), required=True)
-    p.add_argument('--no-hold', action='store_true', help='stage: never hold a request for a busy node')
-    p.add_argument('--hold-margin', type=float, default=1.0,
-                   help='stage: hold only if waiting beats starting now by more than this (s)')
-    p.add_argument('--reverse-weight', type=float, default=1.0,
-                   help='stage: weight of the delay a request adds to the ones already running')
+    p.add_argument('--policy', choices=(*POLICIES, "adaptive", "stage", "stage-split"), required=True)
+    add_stage_args(p)
+    p.add_argument('--split-transport', choices=('direct', 'relay'), default='direct',
+                   help='stage-split: how slot files move: direct = node to node (needs "peer" and '
+                        'SSH between the nodes), relay = scp through this machine')
     p.add_argument('--cluster', required=True, help='label for this set of nodes, e.g. A, B, C')
     p.add_argument('--seed', type=int, default=0, help='random policy and tie-breaks')
     p.add_argument('--output', choices=('natural', 'fixed'), default='natural')
