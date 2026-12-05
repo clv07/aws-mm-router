@@ -107,6 +107,7 @@ Each component has its own switch, so every run changes one thing.
 | `--policy stage-split --no-hold` | Holding at the router (requests still queue when every node is full) |
 | `--policy stage-split --reverse-weight 0` | Delay added to neighbours, in the score |
 | `--policy stage-split --no-learn` | Online correction of prompt and decode times per node |
+| `--policy stage-split --no-interference` | Interference model: each request is predicted as if alone on its slot (no wait behind neighbours' prompt work, no decode freeze, no decode slowdown s(k)) |
 | `--policy stage-split --split-pairs "c7a.2xlarge>m8g.xlarge"` | Split restricted to one pair |
 | `--policy ect` | Stage model, router queue and split: the Phase 1 baseline |
 

@@ -30,6 +30,9 @@ Predicted timelines are corrected as the router observes them: a request with no
 still in prompt work, the first token marks the end of prompt work exactly, and a request past its
 predicted finish is treated as finishing now.
 
+Without the interference model (params interference=False, the ablation switch) every request is
+predicted as if alone on its slot: no waiting behind neighbours' prompt work, no freeze, s(k) = 1.
+
 EP+D split (policy `stage-split`, params split=True): a request may also run its prompt work
 (encode + prefill) on one node (src) and its decode on another (dst), with the slot's KV cache
 saved, copied node to node and restored in between (src/split.py, results/split/aws-p3). For each
@@ -69,6 +72,7 @@ STAGE_DEFAULTS = dict(
     hold_margin_s=1.0,     # hold only if waiting beats starting now by more than this (s of score)
     max_hold_s=INF,        # never hold a request that has already waited this long
     learn=True,            # correct prompt and decode time per node from requests that ran alone
+    interference=True,     # predict FIFO prompt work, decode freeze and s(k); False = each request alone
     split=False,           # EP+D: may run prompt work on one node and decode on another
     split_pairs=None,      # allowed (src, dst) pairs; None = every ordered pair of nodes
     move_fixed_s=0.53,     # save + copy + restore of a slot file, fixed part (results/split/aws-p3)
@@ -191,6 +195,7 @@ def stage_params(args, policy):
     """StageRouter params from the command line (main.py run and stagesim.py run)."""
     return dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
                 reverse_weight=args.reverse_weight, learn=not args.no_learn,
+                interference=not args.no_interference,
                 split=policy == "stage-split", split_pairs=split_pairs(args.split_pairs),
                 move_fixed_s=args.move_fixed, move_bytes_per_s=args.move_mb_s * 1e6)
 
@@ -204,6 +209,8 @@ def add_stage_args(p):
                    help="stage: weight of the delay a request adds to the ones already running")
     p.add_argument("--no-learn", action="store_true",
                    help="stage: no online correction of prompt/decode time per node")
+    p.add_argument("--no-interference", action="store_true",
+                   help="stage: predict each request as if alone (no prompt queue, freeze or s(k))")
     p.add_argument("--split-pairs", default="",
                    help='stage-split: allowed src>dst pairs, e.g. "c7a.2xlarge>m8g.xlarge" (default all)')
     p.add_argument("--move-fixed", type=float, default=0.53,
@@ -222,8 +229,9 @@ class StageRouter(Router):
                  for n in nodes}
         super().__init__(policy, nodes, costs, {n: 1.0 for n in nodes}, seed)
         self.table = stage_table
-        self.s2 = dict(decode_slowdown)
         self.params = {**STAGE_DEFAULTS, **(params or {})}
+        self.s2 = (dict(decode_slowdown) if self.params["interference"]
+                   else {n: 1.0 for n in nodes})
         self.c_prompt = {n: 1.0 for n in self.names}   # learned actual / table prompt time
         self.c_decode = {n: 1.0 for n in self.names}   # learned actual / table time per token
         self.output_estimates = {}
@@ -291,7 +299,8 @@ class StageRouter(Router):
         delays, pushed = {}, 0
         s2 = self.s2[node]
         for i, (rec, pe, fin) in enumerate(peers):
-            freeze = max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
+            freeze = (max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
+                      if self.params["interference"] else 0.0)
             new_fin = fin + freeze
             others = 1 + sum(f > prompt_end for j, (_, _, f) in enumerate(peers) if j != i)
             share = max(0.0, min(new_fin, finish) - max(pe, prompt_end))
@@ -301,6 +310,12 @@ class StageRouter(Router):
                 pushed += 1
         return delays, pushed
 
+    def prompt_start(self, start, peers):
+        """Prompt work is first come first served; a restored request has none to wait for."""
+        if not self.params["interference"]:
+            return start
+        return max([start] + [pe for rec, pe, _ in peers if not rec.get("decode_only")])
+
     def evaluate(self, request, node, start, now, view=None, prompt_s=None):
         """Predicted outcome of starting request on node at `start` (now or a predicted finish time).
 
@@ -309,8 +324,7 @@ class StageRouter(Router):
         peers = [(rec, pe, fin) for rec, pe, fin in view if fin > start + EPS]
         alone_prompt_s, tpot_s, out = self.predict_alone(request, node)
         prompt_s = alone_prompt_s if prompt_s is None else prompt_s
-        # Prompt work is first come first served; a restored request has none to wait for.
-        prompt_start = max([start] + [pe for rec, pe, _ in peers if not rec.get("decode_only")])
+        prompt_start = self.prompt_start(start, peers)
         prompt_end = prompt_start + prompt_s
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
 
@@ -348,7 +362,7 @@ class StageRouter(Router):
         view_dst = self.view(dst, now) if view_dst is None else view_dst
         peers = [(rec, pe, fin) for rec, pe, fin in view_src if fin > start + EPS]
         prompt_s = self.predict_alone(request, src)[0]
-        prompt_start = max([start] + [pe for rec, pe, _ in peers if not rec.get("decode_only")])
+        prompt_start = self.prompt_start(start, peers)
         prompt_end = prompt_start + prompt_s
         move_s = self.move_s(request)
         kv_ready = prompt_end + move_s

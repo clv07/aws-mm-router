@@ -143,3 +143,12 @@ def test_sim_node_freezes_decode_during_prompt():
     assert 2.5 < sd < 3.5
     # Text beside chat barely slows (chat's prompt is 0.2 s).
     assert stagesim.pair_slowdown(t, 1.0, "03", "00", horizon=2000) < 1.05
+
+
+def test_no_interference_predicts_each_request_alone():
+    router = make_router(s2={"a": 2.0, "b": 2.0}, interference=False)
+    start(router, req(1, "03"), "a", 0.0)              # 22 s prompt, then 10 s decode
+    c = router.evaluate(req(2, "00", arrival=5.0), "a", 5.0, 5.0)
+    assert c["prompt_start"] == pytest.approx(5.0)     # no wait behind the text prompt
+    assert c["completion_s"] == pytest.approx(5.2 + 10.0)  # s(k) = 1
+    assert c["added_delay_s"] == 0.0 and c["delays"][1] == 0.0
