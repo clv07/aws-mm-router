@@ -1,0 +1,12 @@
+02:21 done stage poisson-load0.6-s1
+02:38 done stage-split poisson-load0.6-s1
+02:55 done stage poisson-load1.0-s1
+03:12 done stage-split poisson-load1.0-s1
+03:31 done stage poisson-load1.0-s2
+03:49 done stage-split poisson-load1.0-s2
+04:05 done stage onoff-load0.7-s1
+04:21 done stage-split onoff-load0.7-s1
+04:40 done ect s2
+04:58 done nohold
+05:15 done norev
+05:32 done nolearn

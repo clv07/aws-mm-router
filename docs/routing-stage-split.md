@@ -1,24 +1,29 @@
 # Stage-Aware Routing with EP+D Split (`stage-split`)
 
-**Code:** [`src/router/stage.py`](../src/router/stage.py) (`StageRouter` with `split=True`), [`src/stagesim.py`](../src/stagesim.py) (simulator), [`src/main.py`](../src/main.py) (`run --policy stage-split`). Tests: [`tests/test_stage_split.py`](../tests/test_stage_split.py).
+**Code:** [`src/router/stage.py`](../src/router/stage.py) (`StageRouter` with `split=True`), [`src/main.py`](../src/main.py) (`run --policy stage-split`). Tests: [`tests/test_stage_split.py`](../tests/test_stage_split.py).
 
 **Builds on:** the `stage` policy ([routing-stage.md](routing-stage.md)) and the split measurements ([phase2-split.md](phase2-split.md), `results/split/aws-p3`).
 
-**Results:** simulator sweeps in [`results/routing-split/`](../results/routing-split/). No live run yet.
+**Results:** live runs on the AMX-on cluster (c7a.2xlarge, c7i.2xlarge with AMX, m8g.xlarge; router on a separate instance), Dec 5: [`results/routing-split/live-amx/`](../results/routing-split/live-amx/), tables in [`tables.md`](../results/routing-split/live-amx/tables.md). The `rr`, `least`, `ect` and `adaptive` rows are the AMX-on runs on the `phase2-experiments` branch, except `ect` on Poisson 100% seed 2, which is from Dec 5. One run per point.
 
 ## 1. Summary
 
 - `stage-split` is `stage` plus one more kind of option: run a request's prompt work (encode + prefill) on one node, move its KV cache, and decode on another node.
-- **It fixes `stage`'s TPOT problem.** In `stage`, big prompts freeze the decodes already running on the same node. With the split, prompts run on the fast-prompt nodes and decodes move away from them.
-  - With the c7i's AMX on, at 120–140% load, TPOT attainment is 78–82% with the split vs 24–50% under `stage`.
-- **SLO attainment, simulator, AMX on** ([`sim-sweep-amx.txt`](../results/routing-split/sim-sweep-amx.txt)):
-  - **Wins clearly:** 75.2% vs 62.8% at 80% load (seed 2), 65.7% vs 51.7% at 100% load (seed 1), 43.7% vs 36.5% on the bursty trace.
-  - **Ties or loses by about 1 point:** at 40% load (seed 2), 100% (seed 2), 120% (seed 1) and 140% (seed 1).
-  - **At 60% load (seed 1):** `ect` is best (85.7%, vs 84.8% for `stage-split` and 82.1% for `stage`).
-  - **What it gives up:** some TTFT, mostly chat's. For example, at 80% load (seed 1) chat meets all SLOs 66.2% of the time vs 81.7% under `stage`.
-- **With AMX off,** as in the live `stage` runs ([`sim-sweep-aws-p2.txt`](../results/routing-split/sim-sweep-aws-p2.txt)), the gain is larger: 71.3% vs 53.9% at 100% load (seed 1) and 49.2% vs 34.9% on the bursty trace. With AMX on, the c7i's prompt work is nearly as fast as the c7a's, so splitting has less to gain.
-- **It holds up when the copy is slower than measured.** At 100% load (AMX off), a copy 3× slower gives 66.3% and 6× slower gives 64.6%, vs 53.9% for `stage`.
-- **The router queue matters even more with the split.** With `--no-hold`, `stage-split` drops to 18.5% at 100% load (AMX off).
+- **It fixes `stage`'s TPOT problem.** In `stage`, big prompts freeze the decodes already running on the same node. With the split, TPOT attainment goes up on every trace: 85.7% vs 73.0% on the bursty trace, 77.1% vs 70.4% and 78.7% vs 73.6% at 100% load.
+- **Met all SLOs** (% of requests):
+
+| Trace | `rr` | `least` | `ect` | `adaptive` | `stage` | `stage-split` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Poisson 60%, seed 1 | 58.0 | 73.2 | **85.7** | 84.8 | **85.7** | 84.8 |
+| Poisson 100%, seed 1 | 38.8 | 37.6 | 53.9 | 33.7 | 52.8 | **56.2** |
+| Poisson 100%, seed 2 | – | – | 38.5 | – | **46.9** | 37.4 |
+| Bursty 70%, seed 1 | 28.6 | 31.0 | 34.1 | 23.8 | 39.7 | **46.0** |
+
+  - **Best** on the bursty trace (+6.3 over `stage`, +11.9 over `ect`) and at 100% load, seed 1 (+2.3 over `ect`).
+  - **Ties** at 60% load; **loses** at 100% load, seed 2 (−9.5 vs `stage`).
+- **What it gives up: TTFT, mostly chat's.** At 100% load, seed 2, TTFT attainment drops from 61.5% to 45.8% and chat meets all SLOs 35% of the time vs 60% under `stage`. Image and audio gain most: at 100% load, seed 1, audio meets all SLOs 71% of the time vs 50%.
+- **Every split worked.** 37–47% of requests split; all 402 splits in the 7 `stage-split` runs reused the KV cache on the decode node (`dst_prompt_n` = 1, no second encode), and none failed.
+- **The copy is cheap.** Median 0.8 s, p95 1.2 s: 3% of a split request's TTFT at the median, 12% at p95. Fit from 402 live copies: 0.69 s + bytes ÷ 306 MB/s.
 
 ## 2. How the split option is scored
 
@@ -93,7 +98,7 @@ The `ect` baseline with AMX on already exists on the `phase2-experiments` branch
 
 ## 4. Ablation
 
-Each component has its own switch, so every run changes one thing. The same flags work in `stagesim.py run` and `main.py run`.
+Each component has its own switch, so every run changes one thing.
 
 | Run | What it removes |
 | --- | --- |
@@ -105,23 +110,27 @@ Each component has its own switch, so every run changes one thing. The same flag
 | `--policy stage-split --split-pairs "c7a.2xlarge>m8g.xlarge"` | Split restricted to one pair |
 | `--policy ect` | Stage model, router queue and split: the Phase 1 baseline |
 
-**Simulator, AMX off, `stage-split` with one switch flipped:**
+**Live, Poisson 100%, seed 1** (the `aws-p2-amx-nohold`, `-norev` and `-nolearn` cluster labels):
 
-| Trace | Full | `--no-hold` | `--reverse-weight 0` | `--no-learn` | Copy 3× slower |
-| --- | --- | --- | --- | --- | --- |
-| Poisson 100%, seed 1 | 71.3% | 18.5% | 65.7% | 71.3% | 66.3% |
-| Poisson 100%, seed 2 | 50.3% | 15.6% | 46.9% | 47.5% | 44.1% |
-| On/off 70% | 49.2% | 21.4% | 42.9% | 52.4% | 46.0% |
+| Run | Met all | TTFT | TPOT | Deadline |
+| --- | --- | --- | --- | --- |
+| `stage-split` | 56.2 | 69.7 | 78.7 | 86.0 |
+| `stage-split --no-hold` | 28.7 | 39.9 | 69.7 | 59.6 |
+| `stage-split --reverse-weight 0` | 65.2 | 73.6 | 87.1 | 88.8 |
+| `stage-split --no-learn` | 69.7 | 81.5 | 85.4 | 93.8 |
+| `stage` | 52.8 | 73.6 | 73.6 | 83.7 |
+| `ect` | 53.9 | 74.7 | 72.5 | 82.0 |
+
+- Holding at the router matters most: without it, `stage-split` falls to 28.7%.
+- Turning off online learning or the neighbour-delay term scored higher than the full policy. With one run per point, this needs a repeat run before it can be read as a real effect.
 
 Not separable yet: the router queue itself, as opposed to holding. That needs a queue variant of `ect`; see experiment 6c in [phase2-experiment-plan.md](phase2-experiment-plan.md).
 
 ## 5. Limits and next steps
 
-- **Simulator only so far.** The simulator overestimated `ect` by 6–10 points against live runs ([routing-stage.md §5.3](routing-stage.md)). The split adds parts it doesn't model:
-  - copies competing for the network;
-  - a restore waiting behind a running batch;
-  - variation in copy time (it uses the predicted move time as the actual one).
-- **Chat TTFT.** At low and middle loads, the split costs chat a few TTFT points. Its decodes land on the m8g, the node chats need free.
+- **One run per point.** Run-to-run variation is not measured yet.
+- **Chat TTFT.** The split costs chat TTFT, because split decodes land on the m8g, the node chats need free.
   - Possible fixes: keep one m8g slot for chat, or add a margin a split must beat the best single-node option by.
+- **Wasted copies.** 25–40% of split requests decode back on their src, because the planned dst was full when the KV cache was ready; their copy to dst goes unused.
 - **A split is decided once, at dispatch.** Only its decode node is chosen later, when the KV cache is ready.
-- **Move cost is a fixed fit** from `aws-p3` (one copy at a time, idle nodes). The live `splits.csv` gives copy times under load, to refit `--move-fixed` and `--move-mb-s`.
+- **Move cost** in the router is the fit from `aws-p3` (0.53 s + bytes ÷ 247 MB/s, idle nodes). The live fit is 0.69 s + bytes ÷ 306 MB/s; `--move-fixed 0.69 --move-mb-s 306` uses it.
