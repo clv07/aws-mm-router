@@ -221,9 +221,11 @@ def request_once(session, url, payload, on_token=None):
 
     encoding_ms/_calls/_chunks come from llama-server built with patches/llama-stage-profiling.patch
     (time in the image/audio encoder; prompt_ms includes it) and are None on an unpatched server.
-    response_bytes counts the streamed response body (its event lines), for the network share."""
+    response_bytes counts the streamed response body (its event lines), for the network share.
+    processed_/cached_prompt_tokens are the server's timings.prompt_n / cache_n, None when absent."""
     start = time.perf_counter()
     first = None
+    last = gap = None
     usage, timing = {}, {}
     count = 0
     received = 0
@@ -248,11 +250,15 @@ def request_once(session, url, payload, on_token=None):
                     finish = choice.get('finish_reason') or finish   # 'length' = hit max_tokens
                     content = (choice.get('delta') or {}).get('content')
                     if isinstance(content, str) and content:
+                        t = time.perf_counter()
                         if first is None:
-                            first = time.perf_counter() - start
+                            first = t - start
+                        else:
+                            gap = max(gap or 0.0, t - last)
+                        last = t
                         count += 1
                         if on_token is not None:
-                            on_token(time.perf_counter())
+                            on_token(t)
         elapsed = time.perf_counter() - start
         if first is None:
             raise RuntimeError('No output text token returned in stream')
@@ -270,13 +276,20 @@ def request_once(session, url, payload, on_token=None):
                 "server_prompt_ms":timing.get('prompt_ms'),
                 "server_predicted_ms":timing.get('predicted_ms'),
                 "encoding_ms":timing.get('encoding_ms'), "encoding_calls":timing.get('encoding_calls'),
-                "encoding_chunks":timing.get('encoding_chunks'), "response_bytes":received}
+                "encoding_chunks":timing.get('encoding_chunks'), "response_bytes":received,
+                "usage_prompt_tokens":usage.get('prompt_tokens'),
+                "processed_prompt_tokens":timing.get('prompt_n'),
+                "cached_prompt_tokens":timing.get('cache_n'),
+                "max_content_gap_ms":gap * 1000 if gap is not None else None,
+                "content_event_count":count}
     except Exception as exc:
         return {"status":"error", "error":str(exc)[:180], "finish_reason":None,
                 "e2e_s":time.perf_counter()-start, "ttft_s":None,
                 "decode_tok_s":None, "output_tokens":None, "prompt_tokens":None,
                 "server_prompt_ms":None, "server_predicted_ms":None, "encoding_ms":None,
-                "encoding_calls":None, "encoding_chunks":None, "response_bytes":None}
+                "encoding_calls":None, "encoding_chunks":None, "response_bytes":None,
+                "usage_prompt_tokens":None, "processed_prompt_tokens":None,
+                "cached_prompt_tokens":None, "max_content_gap_ms":None, "content_event_count":None}
 
 
 def instance_type():

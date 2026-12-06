@@ -11,8 +11,9 @@ node's Phase 1 concurrency-1 requests, so every policy sees the same service tim
       --nodes results/routing/nodes.json --policies rr,least,ect,adaptive,stage
 
 Policies: rr, least, ect, random (commit on arrival, queue at the node), adaptive (Lilian's
-stage-/interference-aware queue router) and stage (router/stage.py). The adaptive and stage routers
-get the same events as live: dispatch, HTTP start, first token, completion with stage timings.
+stage-/interference-aware queue router), stage and stage-tpot (router/stage.py). The adaptive and
+stage routers get the same events as live: dispatch, HTTP start, first token, completion with stage
+timings.
 """
 from __future__ import annotations
 
@@ -30,12 +31,12 @@ from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
 from router.models import Request
 from router.router import INF, POLICIES, Router, load_nodes, node_model
-from router.stage import (INTERFERENCE_DIR, StageRouter, load_decode_slowdown, load_stage_table,
-                          slowdown_k, solo_rows)
+from router.stage import (INTERFERENCE_DIR, STAGE_POLICIES, StageRouter, load_decode_slowdown,
+                          load_stage_table, slowdown_k, solo_rows)
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage")
+QUEUE_ROUTERS = ("adaptive", "stage", "stage-tpot")
 
 
 ### node physics ###
@@ -210,10 +211,12 @@ def make_router(policy, nodes, table, s2, args):
                               interference_predictor=InterferencePredictor())
         r.output_estimates = {run: median(table[n][run]["out"] for n in nodes) for run in RUNS}
         return r
-    if policy == "stage":
+    if policy in STAGE_POLICIES:
+        if STAGE_POLICIES[policy]["reuse_prefix"]:
+            raise SystemExit(f"{policy}: prefix reuse is not modeled in the simulator")
         params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
-                      reverse_weight=args.reverse_weight)
-        return StageRouter(nodes, table, s2, args.seed, params)
+                      reverse_weight=args.reverse_weight, **STAGE_POLICIES[policy])
+        return StageRouter(nodes, table, s2, args.seed, params, policy=policy)
     raise SystemExit(f"unknown policy {policy!r}")
 
 
@@ -308,12 +311,12 @@ def cmd_run(args):
           + ", ".join(f"{n} ({c['slots']} slots, decode slowdown {s2[n]:.2f})" for n, c in nodes.items()))
     cols = ["slo", "ttft_slo", "tpot_slo", "deadline_slo", "chat_slo", "median_e2e_s", "p95_e2e_s",
             "p95_ttft_s", "chat_p95_ttft_s", "mean_queue_s", "makespan_s"]
-    print(f"{'policy':<9}" + "".join(f"{c:>16}" for c in cols))
+    print(f"{'policy':<12}" + "".join(f"{c:>16}" for c in cols))
     for policy in args.policies.split(","):
         log = simulate(policy, nodes, reqs, samples, table, s2, args, slos)
         rows = evaluate(policy, log, reqs, slos)
         s = summarize(rows, max(e["finish"] for e in log.values()))
-        print(f"{policy:<9}" + "".join(f"{s[c]:>16.3f}" if s[c] is not None else f"{'-':>16}" for c in cols))
+        print(f"{policy:<12}" + "".join(f"{s[c]:>16.3f}" if s[c] is not None else f"{'-':>16}" for c in cols))
         if not args.no_save:
             meta = dict(run_id=run_id, trace=Path(args.trace).stem, seed=args.seed)
             append_rows(OUT_DIR / "requests.csv", list(meta) + list(rows[0]), [{**meta, **r} for r in rows])

@@ -1,34 +1,8 @@
-"""Stage-aware routing: the `stage` policy.
+"""Stage-aware routing: policies stage, stage-tpot, stage-prefix and stage-both.
 
-Built on the adaptive router's queue and live replay (router.py, main.py), but instead of a slowdown
-factor per (new request's modality, running request's modality) it keeps a predicted timeline of
-every request running on each node (when its prompt work ends and when it finishes) and schedules a
-new request against where those requests are in their stages.
-
-Node model (what experiment 4 measured on llama-server):
-  * Prompt work (image/audio encoding + prefill) runs one request at a time, first come first served.
-  * While any request on a node is in prompt work, every other request on that node produces no
-    tokens (its decode is frozen). Chat's longest pause next to a neighbour ~= the neighbour's
-    prompt time alone.
-  * Requests decoding together each slow by the node's decode slowdown s(k), measured from the chat
-    x chat cell of results/interference/<profile>/matrix.csv (c7a ~1.03, m8g ~1.89 for k = 2).
-
-For a queued request r and a node n, the router considers starting r now (if n has a free slot) and
-at each time a running request on n is predicted to finish (queue timing: wait for a slot, or wait
-until n is past a neighbour's stage). For each (node, start time) it predicts
-  prompt_start = max(start, end of every earlier request's prompt work on n)
-  ttft         = prompt_start + P(r, n) - arrival
-  finish       = ttft end + decode of r, with s(k) for the requests still decoding beside it
-  added delay  = freeze of every neighbour that is decoding during r's prompt work
-                 + extra decode time from sharing decode with r
-and picks the option with the fewest SLO violations (r's TTFT, TPOT, deadline, plus deadlines it
-pushes neighbours past), then the earliest finish + reverse_weight * added delay. If the best option
-starts later than now, r is held in the router queue (it is re-evaluated at the next completion).
-Requests are served least slack first.
-
-Predicted timelines are corrected as the router observes them: a request with no first token yet is
-still in prompt work, the first token marks the end of prompt work exactly, and a request past its
-predicted finish is treated as finishing now.
+Keeps a predicted timeline (prompt end, finish) of every request running on each node and places each
+queued request on the (node, start time) with the fewest predicted SLO violations (its own and its
+neighbours'), counting the delay of decode that its prompt work causes. 
 """
 from __future__ import annotations
 
@@ -52,7 +26,15 @@ STAGE_DEFAULTS = dict(
     hold_margin_s=1.0,     # hold only if waiting beats starting now by more than this (s of score)
     max_hold_s=INF,        # never hold a request that has already waited this long
     learn=True,            # correct prompt and decode time per node from requests that ran alone
+    protect_tpot=False,    # count neighbours that r newly pushes past their TPOT target 
+    reuse_prefix=False,    # TODO: place follow-up turns on the slot holding their prefix
 )
+STAGE_POLICIES = {
+    "stage": dict(protect_tpot=False, reuse_prefix=False),
+    "stage-tpot": dict(protect_tpot=True, reuse_prefix=False),
+    "stage-prefix": dict(protect_tpot=False, reuse_prefix=True),
+    "stage-both": dict(protect_tpot=True, reuse_prefix=True),
+}
 
 
 ### node tables from Phase 1 / experiment 4 ###
@@ -160,7 +142,7 @@ def slowdown_k(s2, k):
 ### the router ###
 
 class StageRouter(Router):
-    """Stage-aware router (policy `stage`); see the module docstring."""
+    """Stage-aware router (policies in STAGE_POLICIES); see the module docstring."""
 
     def __init__(self, nodes, stage_table, decode_slowdown, seed=0, params=None, policy="stage"):
         costs = {n: {run: t["prompt_s"] + t["out"] * t["tpot_s"] for run, t in stage_table[n].items()}
@@ -223,7 +205,7 @@ class StageRouter(Router):
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
 
         # Reverse interference: freeze of decoding neighbours + shared decode.
-        delays, pushed = {}, 0
+        delays, pushed, tpot_violated = {}, 0, 0
         s2 = self.s2[node]
         for i, (rec, pe, fin) in enumerate(peers):
             freeze = max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
@@ -231,20 +213,31 @@ class StageRouter(Router):
             others = 1 + sum(f > prompt_end for j, (_, _, f) in enumerate(peers) if j != i)
             share = max(0.0, min(new_fin, finish) - max(pe, prompt_end))
             extra = share * (slowdown_k(s2, others + 1) / slowdown_k(s2, others) - 1.0)
-            delays[rec["request"].id] = freeze + extra
+            rid = rec["request"].id
+            delays[rid] = freeze + extra
             if fin <= rec["request"].deadline < fin + freeze + extra:
                 pushed += 1
+            # Count neighbours whose predicted TPOT goes over target because of this request's delay.
+            # Neighbours already over target are not counted. 
+            target = self.request_slos.get(rid, {}).get("tpot_s")
+            n_out = rec.get("expected_output_tokens") or 0
+            if delays[rid] > 0 and target is not None and n_out > 0 and fin > pe:
+                if (fin - pe) / n_out <= target < (fin - pe + delays[rid]) / n_out:
+                    tpot_violated += 1
 
         slo = self.request_slos.get(request.id, {})
         ttft = prompt_end - request.arrival
         tpot = (finish - prompt_end) / out if out else 0.0
         violations = (int(ttft > slo.get("ttft_s", INF)) + int(tpot > slo.get("tpot_s", INF))
                       + int(finish > request.deadline) + pushed)
+        if self.params["protect_tpot"]:
+            violations += tpot_violated
         added = sum(delays.values())
         return {
             "node": node, "start": start, "prompt_s": prompt_s, "tpot_s": tpot_s, "out": out,
             "prompt_start": prompt_start, "prompt_end": prompt_end, "completion_s": finish,
-            "ttft_s": ttft, "tpot": tpot, "violations": violations, "added_delay_s": added,
+            "ttft_s": ttft, "tpot": tpot, "violations": violations, "tpot_violated": tpot_violated,
+            "added_delay_s": added,
             "delays": delays, "queue_wait_s": max(0.0, now - request.arrival),
             "key": (violations, finish + self.params["reverse_weight"] * added, finish),
         }
@@ -336,9 +329,10 @@ class StageRouter(Router):
                 self.running[node][request.id] = c["completion_s"]
                 out.append((request, node))
                 logger.info("DISPATCH req=%s run=%s node=%s wait=%.3fs prompt_start=%+.3fs "
-                            "ttft=%.3fs finish=%+.3fs violations=%d reverse_delay=%.3fs queue=%d",
+                            "ttft=%.3fs finish=%+.3fs violations=%d tpot_violated=%d reverse_delay=%.3fs "
+                            "queue=%d",
                             request.id, request.run, node, c["queue_wait_s"], c["prompt_start"] - now,
-                            c["ttft_s"], c["completion_s"] - now, c["violations"],
+                            c["ttft_s"], c["completion_s"] - now, c["violations"], c["tpot_violated"],
                             c["added_delay_s"], len(self.queue))
         return out
 

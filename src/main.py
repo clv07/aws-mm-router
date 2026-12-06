@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from statistics import median as statistics_median
 from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
-from router.stage import StageRouter, load_decode_slowdown, load_stage_table
+from router.stage import STAGE_POLICIES, StageRouter, load_decode_slowdown, load_stage_table
 
 logger = logging.getLogger(__name__)
 
@@ -1283,7 +1283,7 @@ def run(args):
     """`run`: replay a trace over the live nodes with one policy, then evaluate."""
     if args.policy == "adaptive":
         return run_adaptive(args)
-    if args.policy == "stage":
+    if args.policy in STAGE_POLICIES:
         return run_stage(args)
     nodes = load_nodes(args.nodes)
     trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
@@ -1462,7 +1462,7 @@ def run_adaptive(args):
 
 
 def run_stage(args):
-    """`run --policy stage`: the stage-aware router (router/stage.py) over the live nodes.
+    """`run --policy stage*`: the stage-aware router (router/stage.py) over the live nodes.
 
     Alone stage times come from each node's Phase 1 profile (nodes.json `profile`), the decode
     slowdown from experiment 4's matrix (or nodes.json `decode_slowdown`)."""
@@ -1474,13 +1474,13 @@ def run_stage(args):
     table = load_stage_table(nodes, args.output)
     s2 = load_decode_slowdown(nodes)
     params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
-                  reverse_weight=args.reverse_weight)
-    router = StageRouter(nodes, table, s2, args.seed, params)
-    logger.info("STAGE_START nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
-                list(nodes), router.slots, s2, router.params, len(trace))
+                  reverse_weight=args.reverse_weight, **STAGE_POLICIES[args.policy])
+    router = StageRouter(nodes, table, s2, args.seed, params, policy=args.policy)
+    logger.info("STAGE_START policy=%s nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
+                args.policy, list(nodes), router.slots, s2, router.params, len(trace))
     bodies = {str(k): v for k, v in build_requests(args, trace, nodes).items()}
     labels = {"run_id": getattr(args, 'run_id', None) or new_run_id(), "cluster": args.cluster,
-              "trace": Path(args.trace).stem, "policy": "stage", "seed": args.seed,
+              "trace": Path(args.trace).stem, "policy": args.policy, "seed": args.seed,
               "output_mode": args.output}
     rows, makespan, monitors = replay_adaptive(args, nodes, trace, router, bodies, labels)
     last_arrival = max(float(q["arrival_s"]) for q in trace)
@@ -1709,7 +1709,7 @@ def main():
     )
     p.add_argument('--trace', required=True)
     p.add_argument('--nodes', default='nodes.json')
-    p.add_argument('--policy', choices=(*POLICIES, "adaptive", "stage"), required=True)
+    p.add_argument('--policy', choices=(*POLICIES, "adaptive", *STAGE_POLICIES), required=True)
     p.add_argument('--no-hold', action='store_true', help='stage: never hold a request for a busy node')
     p.add_argument('--hold-margin', type=float, default=1.0,
                    help='stage: hold only if waiting beats starting now by more than this (s)')
