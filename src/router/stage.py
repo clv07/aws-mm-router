@@ -46,6 +46,12 @@ logger = logging.getLogger(__name__)
 
 INTERFERENCE_DIR = Path("results/interference")
 EPS = 1e-3
+STAGE_POLICIES = {
+    "stage": (False, False),
+    "stage-tpot": (True, False),
+    "stage-prefix": (False, True),
+    "stage-both": (True, True),
+}
 STAGE_DEFAULTS = dict(
     reverse_weight=1.0,    # weight of the delay r adds to its neighbours in the score
     hold=True,             # may keep r in the queue for a better (node, later start)
@@ -166,6 +172,7 @@ class StageRouter(Router):
         costs = {n: {run: t["prompt_s"] + t["out"] * t["tpot_s"] for run, t in stage_table[n].items()}
                  for n in nodes}
         super().__init__(policy, nodes, costs, {n: 1.0 for n in nodes}, seed)
+        self.protect_tpot, self.reuse_prefix = STAGE_POLICIES[policy]
         self.table = stage_table
         self.s2 = dict(decode_slowdown)
         self.params = {**STAGE_DEFAULTS, **(params or {})}
@@ -223,7 +230,7 @@ class StageRouter(Router):
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
 
         # Reverse interference: freeze of decoding neighbours + shared decode.
-        delays, pushed = {}, 0
+        delays, pushed, peer_tpot_violations = {}, 0, 0
         s2 = self.s2[node]
         for i, (rec, pe, fin) in enumerate(peers):
             freeze = max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
@@ -231,15 +238,22 @@ class StageRouter(Router):
             others = 1 + sum(f > prompt_end for j, (_, _, f) in enumerate(peers) if j != i)
             share = max(0.0, min(new_fin, finish) - max(pe, prompt_end))
             extra = share * (slowdown_k(s2, others + 1) / slowdown_k(s2, others) - 1.0)
-            delays[rec["request"].id] = freeze + extra
-            if fin <= rec["request"].deadline < fin + freeze + extra:
+            peer = rec["request"]
+            delay = freeze + extra
+            delays[peer.id] = delay
+            if self.protect_tpot and delay > 0:
+                expected = rec.get("expected_output_tokens")
+                target = self.request_slos.get(peer.id, {}).get("tpot_s")
+                if expected and expected > 0 and math.isfinite(expected) and target is not None:
+                    peer_tpot_violations += (fin - pe) / expected <= target < (fin - pe + delay) / expected
+            if fin <= peer.deadline < fin + delay:
                 pushed += 1
 
         slo = self.request_slos.get(request.id, {})
         ttft = prompt_end - request.arrival
         tpot = (finish - prompt_end) / out if out else 0.0
         violations = (int(ttft > slo.get("ttft_s", INF)) + int(tpot > slo.get("tpot_s", INF))
-                      + int(finish > request.deadline) + pushed)
+                      + int(finish > request.deadline) + pushed + peer_tpot_violations)
         added = sum(delays.values())
         return {
             "node": node, "start": start, "prompt_s": prompt_s, "tpot_s": tpot_s, "out": out,

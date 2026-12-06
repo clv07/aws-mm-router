@@ -226,6 +226,7 @@ def request_once(session, url, payload, on_token=None):
     first = None
     usage, timing = {}, {}
     count = 0
+    last_content = max_gap = None
     received = 0
     finish = None
     try:
@@ -244,15 +245,23 @@ def request_once(session, url, payload, on_token=None):
                     raise RuntimeError(str(event['error']))
                 usage.update(event.get('usage') or {})
                 timing.update(event.get('timings') or {})
+                event_content = False
                 for choice in event.get('choices', []):
                     finish = choice.get('finish_reason') or finish   # 'length' = hit max_tokens
                     content = (choice.get('delta') or {}).get('content')
                     if isinstance(content, str) and content:
+                        if event_content:
+                            continue
+                        event_content = True
+                        now = time.perf_counter()
                         if first is None:
-                            first = time.perf_counter() - start
+                            first = now - start
+                        if last_content is not None:
+                            max_gap = max(max_gap or 0.0, now - last_content)
+                        last_content = now
                         count += 1
                         if on_token is not None:
-                            on_token(time.perf_counter())
+                            on_token(now)
         elapsed = time.perf_counter() - start
         if first is None:
             raise RuntimeError('No output text token returned in stream')
@@ -267,6 +276,10 @@ def request_once(session, url, payload, on_token=None):
         return {"status":"ok", "error":"", "finish_reason":finish, "e2e_s":elapsed,
                 "ttft_s":first, "decode_tok_s":rate, "output_tokens":n,
                 "prompt_tokens":usage.get('prompt_tokens') or timing.get('prompt_n'),
+                "usage_prompt_tokens":usage.get('prompt_tokens'),
+                "processed_prompt_tokens":timing.get('prompt_n'),
+                "max_content_gap_ms":None if max_gap is None else 1000 * max_gap,
+                "content_event_count":count,
                 "server_prompt_ms":timing.get('prompt_ms'),
                 "server_predicted_ms":timing.get('predicted_ms'),
                 "encoding_ms":timing.get('encoding_ms'), "encoding_calls":timing.get('encoding_calls'),
@@ -275,6 +288,8 @@ def request_once(session, url, payload, on_token=None):
         return {"status":"error", "error":str(exc)[:180], "finish_reason":None,
                 "e2e_s":time.perf_counter()-start, "ttft_s":None,
                 "decode_tok_s":None, "output_tokens":None, "prompt_tokens":None,
+                "usage_prompt_tokens":None, "processed_prompt_tokens":None,
+                "max_content_gap_ms":None, "content_event_count":None,
                 "server_prompt_ms":None, "server_predicted_ms":None, "encoding_ms":None,
                 "encoding_calls":None, "encoding_chunks":None, "response_bytes":None}
 

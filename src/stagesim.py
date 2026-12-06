@@ -35,7 +35,7 @@ from router.stage import (INTERFERENCE_DIR, StageRouter, load_decode_slowdown, l
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage")
+QUEUE_ROUTERS = ("adaptive", "stage", "stage-tpot")
 
 
 ### node physics ###
@@ -210,10 +210,10 @@ def make_router(policy, nodes, table, s2, args):
                               interference_predictor=InterferencePredictor())
         r.output_estimates = {run: median(table[n][run]["out"] for n in nodes) for run in RUNS}
         return r
-    if policy == "stage":
+    if policy in ("stage", "stage-tpot"):
         params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
                       reverse_weight=args.reverse_weight)
-        return StageRouter(nodes, table, s2, args.seed, params)
+        return StageRouter(nodes, table, s2, args.seed, params, policy=policy)
     raise SystemExit(f"unknown policy {policy!r}")
 
 

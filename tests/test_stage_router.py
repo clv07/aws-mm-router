@@ -143,3 +143,49 @@ def test_sim_node_freezes_decode_during_prompt():
     assert 2.5 < sd < 3.5
     # Text beside chat barely slows (chat's prompt is 0.2 s).
     assert stagesim.pair_slowdown(t, 1.0, "03", "00", horizon=2000) < 1.05
+
+
+@pytest.mark.parametrize(("target", "violations"), [(0.150, 1), (0.090, 0), (None, 0)])
+def test_peer_tpot_protection_counts_only_new_violations(target, violations):
+    router = make_router()
+    peer = req(1, "00")
+    start(router, peer, "a", 0.0)
+    router.mark_first_token(peer, "a", 0.2)
+    router.request_slos[peer.id] = {} if target is None else {"tpot_s": target}
+    incoming = req(2, "02", arrival=1.0)
+    without = router.evaluate(incoming, "a", 1.0, 1.0)
+    router.protect_tpot = True
+    with_tpot = router.evaluate(incoming, "a", 1.0, 1.0)
+    assert without["key"][0] == 0
+    assert with_tpot["key"] == (violations, *without["key"][1:])
+
+
+def test_stream_telemetry_preserves_missing_timings():
+    from benchmark import request_once
+
+    class Stream:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def raise_for_status(self):
+            pass
+
+        def iter_lines(self):
+            yield b'data: {"choices":[{"delta":{"content":"hi"}}]}'
+            yield b'data: {"usage":{"prompt_tokens":23,"completion_tokens":1}}'
+            yield b'data: [DONE]'
+
+    class Session:
+        def post(self, *args, **kwargs):
+            return Stream()
+
+    row = request_once(Session(), "http://test", {})
+    assert row["usage_prompt_tokens"] == 23
+    assert row["processed_prompt_tokens"] is None
+    assert row["max_content_gap_ms"] is None
+    assert row["content_event_count"] == 1
+    assert row["server_prompt_ms"] is None
+    assert row["encoding_ms"] is None
