@@ -46,7 +46,7 @@ added delay  = freeze of every neighbour decoding during r's prompt work
 
 The router picks the option with the fewest predicted SLO violations. These count *r*'s own TTFT, TPOT and deadline, plus any neighbour that *r* pushes past its deadline. Ties go to the earliest finish + `reverse_weight` × added delay.
 
-**TPOT protection (`stage-tpot`).** With `protect_tpot` on, the violation count also includes the neighbours whose TPOT target *r* newly breaks. A neighbour's predicted TPOT is its decode span divided by its expected output tokens. It counts when `(fin − pe) / tokens ≤ target < (fin − pe + delay) / tokens`, where `delay` is the added delay *r* causes it. Neighbours already over target, and neighbours with no TPOT target or no expected output, are not counted. The count is logged as `tpot_violated` in every DISPATCH line, but it only changes placement under `stage-tpot` and `stage-both`. The aim is to stop the router from freezing decoding requests (chat most of all) past their TPOT target, which `stage` allows above capacity (section 6).
+**TPOT protection (`stage-tpot`).** With `protect_tpot` on, the score adds the time *r* pushes neighbours over their TPOT budget, weighted by `tpot_weight` (1.0), to the time part of the score, but only while *r* is alone in the router queue (`tpot_max_queue`, 1): under load, holding *r* to spare a neighbour's TPOT costs more requests their SLO than it saves. A neighbour's TPOT is measured the way the evaluation measures it, its decode span over `tokens − 1`, so its budget is `target × (tokens − 1)`; a neighbour that *r* newly pushes over it adds `(fin − pe + delay) − budget` seconds, where `delay` is the added delay *r* causes it. Neighbours already over budget, already pushed past their deadline (counted once, as a deadline violation), or with no TPOT target or fewer than 2 expected tokens add nothing. A request is never held past its own TTFT target when starting now meets it. Every DISPATCH line logs `tpot_violated` (neighbours newly pushed over) and `tpot_over` (the seconds), but they only change placement under `stage-tpot` and `stage-both`. The aim is to stop the router from freezing decoding requests (chat most of all) past their TPOT target, which `stage` allows above capacity (section 6).
 
 **Holding.** If the best option starts later, the router keeps *r* in its own queue instead of sending it now. For example, an image request may wait for the c7a to come free rather than run now on the m8g, where it takes 3.5× longer. The router only holds a request if waiting improves the score by more than `--hold-margin` (1 s), and it re-evaluates the request at each completion. It serves the queue least slack first.
 
@@ -183,6 +183,17 @@ So when the cluster is overloaded, `stage` starts each prompt as early as it can
 1. Count a neighbour's predicted TPOT miss as a violation, not only a deadline miss.
 2. Raise `--reverse-weight` above 1 when the router queue is long.
 3. Use chunked prefill (section 7) so prompt work no longer fully freezes decode. That would change the node model itself.
+
+### 6.1 `stage-tpot` (fix 1)
+
+`stage-tpot` adds the seconds a new request pushes its neighbours over their TPOT budget to its score (section 3). Three rules keep this from costing more SLOs than it saves:
+- **Only when the router queue is otherwise empty.** Under load, holding a request to protect a neighbour delays every request waiting behind it.
+- **No hold past the request's own TTFT target.** The first version could hold a request without limit, and that was its only effect.
+- **One violation per neighbour.** A neighbour already pushed past its deadline is not counted again for TPOT.
+
+Both policies also include a fix to `start_times`: a request running past its predicted finish still holds its slot, so a new request can start there only after it ends. Before the fix, the router could start a request on a full node, which inflated results above capacity.
+
+What still limits TPOT: a big prompt (audio, images, long text) freezes the decode of every request already running on the same node. Big prompts can only go to the x86 nodes (m8g prefill is about 3× slower), so the router has little room to place them elsewhere. Removing the freeze needs prefill/decode separation or chunked prefill (section 7), not a different score.
 
 ## 7. Limits and next steps
 

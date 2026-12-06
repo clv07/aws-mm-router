@@ -26,7 +26,9 @@ STAGE_DEFAULTS = dict(
     hold_margin_s=1.0,     # hold only if waiting beats starting now by more than this (s of score)
     max_hold_s=INF,        # never hold a request that has already waited this long
     learn=True,            # correct prompt and decode time per node from requests that ran alone
-    protect_tpot=False,    # count neighbours that r newly pushes past their TPOT target 
+    protect_tpot=False,    # add the time r pushes neighbours over their TPOT budget to the score
+    tpot_weight=1.0,       # s of score per s over budget
+    tpot_max_queue=1,      # ... only while at most this many requests wait in the router queue (r itself)
     reuse_prefix=False,    # TODO: place follow-up turns on the slot holding their prefix
 )
 STAGE_POLICIES = {
@@ -205,7 +207,7 @@ class StageRouter(Router):
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
 
         # Reverse interference: freeze of decoding neighbours + shared decode.
-        delays, pushed, tpot_violated = {}, 0, 0
+        delays, pushed, tpot_violated, tpot_over = {}, 0, 0, 0.0
         s2 = self.s2[node]
         for i, (rec, pe, fin) in enumerate(peers):
             freeze = max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
@@ -216,30 +218,34 @@ class StageRouter(Router):
             rid = rec["request"].id
             delays[rid] = freeze + extra
             if fin <= rec["request"].deadline < fin + freeze + extra:
-                pushed += 1
-            # Count neighbours whose predicted TPOT goes over target because of this request's delay.
-            # Neighbours already over target are not counted. 
+                pushed += 1   # r makes this neighbour miss its deadline
+                continue      # one violation per neighbour: skip its TPOT check
+            # time r pushes it over its TPOT budget, TPOT = (finish - first token) / (out - 1);
+            # none if it was already over
             target = self.request_slos.get(rid, {}).get("tpot_s")
             n_out = rec.get("expected_output_tokens") or 0
-            if delays[rid] > 0 and target is not None and n_out > 0 and fin > pe:
-                if (fin - pe) / n_out <= target < (fin - pe + delays[rid]) / n_out:
+            if delays[rid] > 0 and target is not None and n_out > 1 and fin > pe:
+                budget = target * (n_out - 1)
+                if fin - pe <= budget < fin - pe + delays[rid]:
                     tpot_violated += 1
+                    tpot_over += fin - pe + delays[rid] - budget
 
         slo = self.request_slos.get(request.id, {})
         ttft = prompt_end - request.arrival
-        tpot = (finish - prompt_end) / out if out else 0.0
+        tpot = (finish - prompt_end) / (out - 1) if out > 1 else 0.0
         violations = (int(ttft > slo.get("ttft_s", INF)) + int(tpot > slo.get("tpot_s", INF))
                       + int(finish > request.deadline) + pushed)
-        if self.params["protect_tpot"]:
-            violations += tpot_violated
         added = sum(delays.values())
+        score = finish + self.params["reverse_weight"] * added
+        if self.params["protect_tpot"] and len(self.queue) <= self.params["tpot_max_queue"]:
+            score += self.params["tpot_weight"] * tpot_over
         return {
             "node": node, "start": start, "prompt_s": prompt_s, "tpot_s": tpot_s, "out": out,
             "prompt_start": prompt_start, "prompt_end": prompt_end, "completion_s": finish,
             "ttft_s": ttft, "tpot": tpot, "violations": violations, "tpot_violated": tpot_violated,
-            "added_delay_s": added,
+            "tpot_over_s": tpot_over, "added_delay_s": added,
             "delays": delays, "queue_wait_s": max(0.0, now - request.arrival),
-            "key": (violations, finish + self.params["reverse_weight"] * added, finish),
+            "key": (violations, score, finish),
         }
 
     def start_times(self, node, now, view):
@@ -249,7 +255,7 @@ class StageRouter(Router):
         fins = sorted(fin for _, _, fin in view)
         for i, f in enumerate(fins):
             if len(fins) - (i + 1) < slots:
-                times.append(f)
+                times.append(max(f, now + 2 * EPS))   # an overdue peer still holds its slot: later, not now
         return sorted(set(times))
 
     def options(self, request, now):
@@ -276,7 +282,9 @@ class StageRouter(Router):
             choice, top = now_opts[0], opts[0]
             if top is not choice and self.params["hold"] and now - request.arrival < self.params["max_hold_s"]:
                 gain = (choice["key"][0] - top["key"][0], choice["key"][1] - top["key"][1])
-                if gain[0] > 0 or gain[1] > self.params["hold_margin_s"]:
+                ttft_slo = self.request_slos.get(request.id, {}).get("ttft_s", INF)
+                keeps_ttft = top["ttft_s"] <= ttft_slo or choice["ttft_s"] > ttft_slo   # never hold r past its TTFT
+                if keeps_ttft and (gain[0] > 0 or gain[1] > self.params["hold_margin_s"]):
                     logger.debug("HOLD req=%s for=%s start=%.3f gain=%s", request.id, top["node"],
                                  top["start"], gain)
                     continue
@@ -329,10 +337,10 @@ class StageRouter(Router):
                 self.running[node][request.id] = c["completion_s"]
                 out.append((request, node))
                 logger.info("DISPATCH req=%s run=%s node=%s wait=%.3fs prompt_start=%+.3fs "
-                            "ttft=%.3fs finish=%+.3fs violations=%d tpot_violated=%d reverse_delay=%.3fs "
+                            "ttft=%.3fs finish=%+.3fs violations=%d tpot_violated=%d tpot_over=%.3fs reverse_delay=%.3fs "
                             "queue=%d",
                             request.id, request.run, node, c["queue_wait_s"], c["prompt_start"] - now,
-                            c["ttft_s"], c["completion_s"] - now, c["violations"], c["tpot_violated"],
+                            c["ttft_s"], c["completion_s"] - now, c["violations"], c["tpot_violated"], c["tpot_over_s"],
                             c["added_delay_s"], len(self.queue))
         return out
 
