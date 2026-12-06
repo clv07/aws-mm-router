@@ -1,6 +1,6 @@
 # Stage-Aware Routing: Results
 
-**Code:** [`src/router/stage.py`](../src/router/stage.py) (the `stage` policy), [`src/stagesim.py`](../src/stagesim.py) (stage-level simulator), [`src/main.py`](../src/main.py) (`run --policy stage`). Tests: [`tests/test_stage_router.py`](../tests/test_stage_router.py).
+**Code:** [`src/router/stage.py`](../src/router/stage.py) (the `stage` and `stage-tpot` policies), [`src/stagesim.py`](../src/stagesim.py) (stage-level simulator), [`src/main.py`](../src/main.py) (`run --policy stage`). Tests: [`tests/test_stage_router.py`](../tests/test_stage_router.py).
 
 **Results:** live runs in [`results/routing-stage/`](../results/routing-stage/) and, for `adaptive`, [`results/routing-adaptive/`](../results/routing-adaptive/) (comparison table in [`compare.txt`](../results/routing-stage/compare.txt)); simulator in [`results/stagesim/`](../results/stagesim/).
 
@@ -30,13 +30,23 @@ Experiment 4 measured how llama-server behaves when two requests share a node:
 
 **Node model.** For every node, the router keeps a predicted timeline for each running request: when its prompt work ends and when it finishes. The timeline follows the three rules in section 2. Times come from the node's Phase 1 profile, as the median time of each workload alone. Decode slowdown comes from the chat × chat cell of experiment 4's matrix.
 
-**Scoring an option.** For a queued request *r*, the router considers two kinds of option on each node *n*: start now, if *n* has a free slot, or start at one of the times a request on *n* is predicted to finish. For each option it predicts:
+**Scoring an option.** For a queued request *r*, the router considers two kinds of option on each node *n*: start now, if *n* has a free slot, or start at one of the times a request on *n* is predicted to finish. For each option (*n*, `start`) it predicts:
 
-- *TTFT:* *r*'s prompt work starts once every earlier request on *n* has finished its prompt work.
+```
+prompt_start = max(start, end of every earlier request's prompt work on n)
+ttft         = prompt_start + P(r, n) - arrival
+finish       = first token + decode of r, slowed by s(k) while k requests decode beside it
+added delay  = freeze of every neighbour decoding during r's prompt work
+               + extra decode time the neighbours lose by sharing decode with r
+```
+
+- *TTFT:* *r*'s prompt work starts once every earlier request on *n* has finished its prompt work. `P(r, n)` is *r*'s prompt time alone on *n*.
 - *Finish:* first token, plus *r*'s decode time, slowed by the requests decoding beside it.
-- *Added delay:* how long *r*'s prompt work freezes its decoding neighbours, plus the decode time they lose by sharing decode with *r*.
+- *Added delay:* for a neighbour decoding from `pe` (its prompt end) to `fin` (its finish), the freeze is the overlap of that interval with *r*'s prompt work: `max(0, min(fin, prompt_end) − max(pe, prompt_start))`.
 
 The router picks the option with the fewest predicted SLO violations. These count *r*'s own TTFT, TPOT and deadline, plus any neighbour that *r* pushes past its deadline. Ties go to the earliest finish + `reverse_weight` × added delay.
+
+**TPOT protection (`stage-tpot`).** With `protect_tpot` on, the violation count also includes the neighbours whose TPOT target *r* newly breaks. A neighbour's predicted TPOT is its decode span divided by its expected output tokens. It counts when `(fin − pe) / tokens ≤ target < (fin − pe + delay) / tokens`, where `delay` is the added delay *r* causes it. Neighbours already over target, and neighbours with no TPOT target or no expected output, are not counted. The count is logged as `tpot_violated` in every DISPATCH line, but it only changes placement under `stage-tpot` and `stage-both`. The aim is to stop the router from freezing decoding requests (chat most of all) past their TPOT target, which `stage` allows above capacity (section 6).
 
 **Holding.** If the best option starts later, the router keeps *r* in its own queue instead of sending it now. For example, an image request may wait for the c7a to come free rather than run now on the m8g, where it takes 3.5× longer. The router only holds a request if waiting improves the score by more than `--hold-margin` (1 s), and it re-evaluates the request at each completion. It serves the queue least slack first.
 
@@ -52,7 +62,7 @@ The router picks the option with the fewest predicted SLO violations. These coun
 - the first-token callback from the server stream;
 - SLOs per request.
 
-Flags: `--policy stage`, `--no-hold`, `--hold-margin`, `--reverse-weight`.
+Flags: `--policy stage` (or `stage-tpot`), `--no-hold`, `--hold-margin`, `--reverse-weight`.
 
 ## 4. Setup
 
