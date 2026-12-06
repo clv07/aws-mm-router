@@ -24,7 +24,7 @@ import requests
 # Phase 2 measurement: buffer side files without changing request result columns.
 from phase2_measurement import Measurements, request_bytes
 
-from benchmark import RUNS, RemoteSamples, append_rows, derived, median, payload, request_once, server_info
+from benchmark import RUNS, RemoteSamples, append_rows, derived, erase, median, payload, request_once, server_info
 from router.router import (INF, POLICIES, QUEUE_POLICIES, Request, Router, fit_service_model, load_nodes,
                     node_model, read_csv)
 from tracegen import DEFAULT_MIX, parse_mix
@@ -37,6 +37,8 @@ from statistics import median as statistics_median
 from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
 from router.stage import STAGE_POLICIES, StageRouter, load_decode_slowdown, load_stage_table
+from loaders.multiturn import MANIFEST, MANIFEST_DIR, REUSE_RUNS, dialogue_payload, load_manifest, prefix_hashes
+from profile_reuse import REUSE_CSV, load_reuse_profile
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +58,17 @@ REQUEST_FIELDS += [
     "deadline_s", "ttft_deadline_s", "tpot_slo_ms",
     "completion_slo_met", "ttft_slo_met", "tpot_slo_met", "overall_slo_met",
 ]
+# stage policies: slot, predicted and observed prompt-cache counts per request (side file, requests.csv unchanged)
+REUSE_FIELDS = ["run_id", "policy", "id", "run", "dataset", "context_id", "turn_id", "is_followup", "node",
+                "slot", "predicted_cached", "cache_hit", "usage_prompt_tokens", "processed_prompt_tokens",
+                "cached_prompt_tokens", "max_content_gap_ms", "content_event_count", "encoding_ms",
+                "server_prompt_ms"]
+REUSE_SUMMARY_FIELDS = ["run_id", "timestamp_utc", "cluster", "trace", "policy", "seed", "output_mode",
+                        "requests", "followups", "warm_routed", "hits", "warm_dispatch_rate", "cache_hit_rate",
+                        "hit_precision", "token_hit_ratio", "median_ttft_hit_s", "median_ttft_miss_s",
+                        "counts_reported"]
+HIT_SHARE = 0.95             # a follow-up hits when it skips this share of its previous turn's prompt
+MIN_COUNTS_REPORTED = 0.95   # below this, hit rates are not reliable
 SUMMARY_FIELDS = ["run_id", "timestamp_utc", "cluster", "trace", "policy", "seed", "output_mode",
                   "offered_req_s", "group", "requests", "success", "failed", "median_e2e_s",
                   "p95_e2e_s", "p99_e2e_s", "median_ttft_s", "p95_ttft_s", "median_queue_s",
@@ -93,11 +106,12 @@ def validate_live_trace(trace, path):
 
     Only newly generated traces containing measured SLO thresholds are accepted.
     """
-    required = ("id", "arrival_s", "run", "modality", "size", "input",
-                "deadline_s", "ttft_deadline_s", "tpot_slo_ms")
+    required = ("id", "arrival_s", "run", "modality", "deadline_s", "ttft_deadline_s", "tpot_slo_ms")
     seen = set()
     for q in trace:
-        missing = [key for key in required if q.get(key) in (None, "")]
+        reuse = bool(q.get("dataset"))
+        own = ("dataset", "context_id", "turn_id") if reuse else ("size", "input")
+        missing = [key for key in required + own if q.get(key) in (None, "")]
         if missing:
             raise ValueError(
                 f"{path}: request {q.get('id')} missing {missing}; "
@@ -106,7 +120,11 @@ def validate_live_trace(trace, path):
         if q["id"] in seen:
             raise ValueError(f"{path}: duplicate id {q['id']}")
         seen.add(q["id"])
-        if q["run"] not in RUNS or RUNS[q["run"]][0] != q["modality"]:
+        if reuse:
+            valid = REUSE_RUNS.get(q["run"]) == (q["modality"], q["dataset"])
+        else:
+            valid = q["run"] in RUNS and RUNS[q["run"]][0] == q["modality"]
+        if not valid:
             raise ValueError(f"{path}: invalid run/modality for id {q['id']}")
         for key in ("arrival_s", "deadline_s", "ttft_deadline_s", "tpot_slo_ms"):
             value = float(q[key])
@@ -195,11 +213,23 @@ def warm_up(nodes, datasets, output_mode):
 
 
 def build_requests(args, trace, nodes):
-    """HTTP body for every trace request, then warm up the nodes unless --no-warmup."""
-    datasets = load_datasets({q['modality'] for q in trace})
+    """HTTP body for every trace request (dialogue turns from the manifest, with their prefix hashes set on the
+    trace row), then warm up unless --no-warmup."""
+    datasets = load_datasets({q['modality'] for q in trace if not q.get('dataset')})
+    dialogues = {} if all(not q.get('dataset') for q in trace) else load_manifest(args.manifest_dir)
     print('building requests', flush=True)
-    bodies = {q['id']: payload(datasets[q['modality']], q['modality'], RUNS[q['run']][1],
-                               int(q['input']), args.output) for q in trace}
+    bodies = {}
+    for q in trace:
+        if not q.get('dataset'):
+            bodies[q['id']] = payload(datasets[q['modality']], q['modality'], RUNS[q['run']][1],
+                                      int(q['input']), args.output)
+            continue
+        dialogue = dialogues.get((q['dataset'], q['context_id']))
+        if dialogue is None:
+            raise SystemExit(f"request {q['id']}: no dialogue {q['dataset']}/{q['context_id']} in the manifest")
+        bodies[q['id']] = dialogue_payload(dialogue, int(q['turn_id']), args.output)
+        q['more_turns'] = int(q['turn_id']) < len(dialogue['turns']) - 1
+        q['prompt_hash'], q['parent_hash'] = prefix_hashes(bodies[q['id']])
     if not args.no_warmup:
         warm_up(nodes, datasets, args.output)
     return bodies
@@ -732,9 +762,12 @@ def build_stage_observation(request, result):
     """
     if result.get("status") != "ok":
         return None
-    if request.run not in RUNS:
+    if request.run in RUNS:
+        modality, size = RUNS[request.run]
+    elif request.run in REUSE_RUNS:
+        modality, size = REUSE_RUNS[request.run][0], 0   # dialogue turn: media size not recorded
+    else:
         return None
-    modality, size = RUNS[request.run]
     if modality != request.modality:
         return None
 
@@ -873,6 +906,9 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                     "expected_output_tokens": record.get(
                         "expected_output_tokens"
                     ),
+                    # prefix policies: reserved slot and the router's predicted cached positions
+                    "slot": record.get("slot"),
+                    "predicted_cached": record.get("predicted_cached"),
                 }
 
         def write_result(
@@ -942,6 +978,11 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                 "http_e2e_s": result.get("e2e_s"),
                 "router_queue_s": router_queue_s,
                 "server_queue_est_s": metrics.get("queue_s"),
+
+                **{key: q.get(key) or None
+                   for key in ("dataset", "context_id", "turn_id", "is_followup")},
+                "slot": snapshot.get("slot"),
+                "predicted_cached": snapshot.get("predicted_cached"),
             }
 
             attach_live_slos(row, q)
@@ -1024,11 +1065,16 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                             first_token.append(t)
                             router.mark_first_token(request, node, t - start)
 
+                    body = bodies[str(request.id)]
+                    if snapshot.get("slot") is not None:
+                        # prompt cache only for dialogue turns, so ordinary requests stay cold as in `stage`
+                        body = {**body, "cache_prompt": request.turn_id is not None, "id_slot": snapshot["slot"]}
+
                     with requests.Session() as session:
                         result = request_once(
                             session,
                             nodes[node]["url"],
-                            bodies[str(request.id)],
+                            body,
                             **({"on_token": on_token}
                                if hasattr(router, "mark_first_token") else {}),
                         )
@@ -1063,6 +1109,9 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                     success,
                     actual_s,
                 )
+
+                if hasattr(router, "note_result"):
+                    router.note_result(request, node, result)
 
                 # Completion may reserve slots for
                 # waiting requests.
@@ -1175,6 +1224,11 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                         deadline=(
                             now + float(q["deadline_s"])
                         ),
+                        prompt_hash=q.get("prompt_hash"),
+                        parent_hash=q.get("parent_hash"),
+                        turn_id=int(q["turn_id"]) if q.get("dataset") else None,
+                        context_id=q.get("context_id") or None,
+                        more_turns=bool(q.get("more_turns")),
                     )
 
                     # Trace is the sole source of SLO.
@@ -1281,12 +1335,14 @@ def setup_logging(level=logging.INFO, policy="router", run_id=None):
 
 def run(args):
     """`run`: replay a trace over the live nodes with one policy, then evaluate."""
+    trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
+    if args.policy in STAGE_POLICIES:
+        return run_stage(args, trace)
+    if any(q.get('dataset') for q in trace):
+        raise SystemExit(f'{args.trace} has dialogue turns (runs {", ".join(REUSE_RUNS)}); use a stage policy')
     if args.policy == "adaptive":
         return run_adaptive(args)
-    if args.policy in STAGE_POLICIES:
-        return run_stage(args)
     nodes = load_nodes(args.nodes)
-    trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
     for cfg in nodes.values():
         cfg['model'], _, slots, _ = server_info(cfg['url'])
         cfg['slots'] = slots or 1
@@ -1461,24 +1517,42 @@ def run_adaptive(args):
     )
 
 
-def run_stage(args):
+def run_stage(args, trace):
     """`run --policy stage*`: the stage-aware router (router/stage.py) over the live nodes.
 
     Alone stage times come from each node's Phase 1 profile (nodes.json `profile`), the decode
     slowdown from experiment 4's matrix (or nodes.json `decode_slowdown`)."""
     nodes = load_nodes(args.nodes)
     for cfg in nodes.values():
-        cfg['model'], _, slots, _ = server_info(cfg['url'])
+        cfg['model'], _, slots, n_ctx = server_info(cfg['url'])
         cfg['slots'] = int(slots or 1)
-    trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
+        cfg['n_ctx'] = n_ctx
     table = load_stage_table(nodes, args.output)
+    reuse_runs = {q['run'] for q in trace if q.get('dataset')}
+    reuse = load_reuse_profile(args.reuse_profile) if reuse_runs else {}
+    # dialogue runs in this trace: cold alone times from the reuse profile, medians over turns
+    for name in nodes:
+        for run_id in sorted(reuse_runs):
+            turns = [v for (n, r, _), v in reuse.items()
+                     if (n, r) == (name, run_id) and None not in (v['tpot_s'], v['out'], v['total'])]
+            if not turns:
+                raise SystemExit(f'{args.reuse_profile}: no cold rows for node {name} run {run_id}')
+            table[name][run_id] = {key: median([v[col] for v in turns]) for key, col in
+                                   (('prompt_s', 'cold_prompt_s'), ('tpot_s', 'tpot_s'), ('out', 'out'),
+                                    ('prompt_tokens', 'total'))}
     s2 = load_decode_slowdown(nodes)
     params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
                   reverse_weight=args.reverse_weight, **STAGE_POLICIES[args.policy])
-    router = StageRouter(nodes, table, s2, args.seed, params, policy=args.policy)
+    router = StageRouter(nodes, table, s2, args.seed, params, policy=args.policy, reuse=reuse)
     logger.info("STAGE_START policy=%s nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
                 args.policy, list(nodes), router.slots, s2, router.params, len(trace))
     bodies = {str(k): v for k, v in build_requests(args, trace, nodes).items()}
+    if router.inventory is not None:
+        # warmup leaves KV in the slots; the inventory starts with every slot unknown, so erase them all
+        with requests.Session() as session:
+            for cfg in nodes.values():
+                for k in range(cfg['slots']):
+                    erase(session, cfg['url'], k)
     labels = {"run_id": getattr(args, 'run_id', None) or new_run_id(), "cluster": args.cluster,
               "trace": Path(args.trace).stem, "policy": args.policy, "seed": args.seed,
               "output_mode": args.output}
@@ -1486,6 +1560,7 @@ def run_stage(args):
     last_arrival = max(float(q["arrival_s"]) for q in trace)
     offered = len(trace) / last_arrival if last_arrival > 0 else 0.0
     evaluate_run(rows, nodes, labels, offered, makespan, monitors)
+    evaluate_reuse(rows, labels)
 
 
 def sim_policy(policy, nodes, costs, gains, model, reqs, actual, seed):
@@ -1654,6 +1729,56 @@ def evaluate_run(rows, nodes, labels, offered, makespan, monitors):
     print(f'Appended results to {OUT_DIR}/requests.csv and summary.csv (run_id={labels["run_id"]})')
 
 
+def evaluate_reuse(rows: list[dict], labels: dict) -> dict:
+    """Cache hit of each follow-up turn to requests_reuse.csv, and the run's hit rates to reuse_summary.csv."""
+    def saved(r):
+        if r['status'] != 'ok' or r.get('usage_prompt_tokens') is None or r.get('processed_prompt_tokens') is None:
+            return None
+        return r['usage_prompt_tokens'] - r['processed_prompt_tokens']
+
+    # per request
+    prompt_of = {(r['dataset'], r['context_id'], int(r['turn_id'])): r.get('usage_prompt_tokens')
+                 for r in rows if r.get('dataset') and r['status'] == 'ok'}
+    followups = [r for r in rows if str(r.get('is_followup')) == '1']
+    for r in rows:
+        r['cache_hit'] = None
+    for r in followups:
+        parent = prompt_of.get((r['dataset'], r['context_id'], int(r['turn_id']) - 1))
+        if saved(r) is not None and parent:
+            r['cache_hit'] = int(saved(r) >= HIT_SHARE * parent)
+    append_rows(OUT_DIR / 'requests_reuse.csv', REUSE_FIELDS, rows)
+
+    # per run
+    judged = [r for r in followups if r['cache_hit'] is not None]
+    hits = [r for r in judged if r['cache_hit']]
+    warm = [r for r in followups if (r.get('predicted_cached') or 0) > 0]
+    warm_judged = [r for r in warm if r['cache_hit'] is not None]
+    ok_followups = [r for r in followups if r['status'] == 'ok']
+    usage = sum(r['usage_prompt_tokens'] for r in judged)
+
+    def ttft(members):
+        return median([r['ttft_s'] for r in members if r.get('ttft_s') is not None])
+
+    summary = {
+        **labels, 'timestamp_utc': utc_now(), 'requests': len(rows), 'followups': len(followups),
+        'warm_routed': len(warm), 'hits': len(hits),
+        'warm_dispatch_rate': len(warm) / len(followups) if followups else None,
+        'cache_hit_rate': len(hits) / len(judged) if judged else None,
+        'hit_precision': sum(r['cache_hit'] for r in warm_judged) / len(warm_judged) if warm_judged else None,
+        'token_hit_ratio': sum(saved(r) for r in judged) / usage if usage else None,
+        'median_ttft_hit_s': ttft(hits),
+        'median_ttft_miss_s': ttft([r for r in judged if not r['cache_hit']]),
+        'counts_reported': len(judged) / len(ok_followups) if ok_followups else None,
+    }
+    append_rows(OUT_DIR / 'reuse_summary.csv', REUSE_SUMMARY_FIELDS, [summary])
+    logger.info('REUSE_SUMMARY ' + ' '.join(f'{k}=%s' for k in REUSE_SUMMARY_FIELDS[7:]),
+                *(summary[k] for k in REUSE_SUMMARY_FIELDS[7:]))
+    if summary['counts_reported'] is not None and summary['counts_reported'] < MIN_COUNTS_REPORTED:
+        raise SystemExit(f"server reported token counts for only {summary['counts_reported']:.0%} of follow-ups; "
+                         f"hit rates in {OUT_DIR}/reuse_summary.csv are not reliable")
+    return summary
+
+
 def evaluate_sim(results, reqs, nodes, args, run_id):
     """Summary rows per policy (all requests, each modality) from [(policy, log, decisions)], appended to sim_summary.csv and printed."""
     stem = Path(args.trace).stem
@@ -1720,6 +1845,10 @@ def main():
     p.add_argument('--output', choices=('natural', 'fixed'), default='natural')
     p.add_argument('--requests', type=int, help='replay only the first N requests (quick test)')
     p.add_argument('--no-warmup', action='store_true')
+    p.add_argument('--manifest-dir', default=str(MANIFEST_DIR),
+                   help=f'folder with {MANIFEST} for dialogue turns (trace rows with a dataset)')
+    p.add_argument('--reuse-profile', default=str(REUSE_CSV),
+                   help='stage: reuse CSV with cold alone times of dialogue runs')
     p = sub.add_parser('sim', help='simulate a trace over the nodes with every policy')
     p.add_argument('--trace', required=True)
     p.add_argument('--nodes', default='nodes.json')

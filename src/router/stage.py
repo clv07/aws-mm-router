@@ -3,6 +3,8 @@
 Keeps a predicted timeline (prompt end, finish) of every request running on each node and places each
 queued request on the (node, start time) with the fewest predicted SLO violations (its own and its
 neighbours'), counting the delay of decode that its prompt work causes. 
+
+Prefix reuse (`stage-prefix`, `stage-both`): docs/reuse-manifest.md.
 """
 from __future__ import annotations
 
@@ -14,12 +16,16 @@ from statistics import median
 
 from benchmark import RESULTS_DIR, RUNS
 
+from .prefix import SlotInventory
 from .router import INF, Router
 
 logger = logging.getLogger(__name__)
 
 INTERFERENCE_DIR = Path("results/interference")
 EPS = 1e-3
+N_CTX = 4096        # context positions per slot when the server does not report n_ctx
+WARM_MATCH = 0.95   # warm prompt time only when cached covers this share of the reuse profile's saved positions
+OBSERVED = ("usage_prompt_tokens", "processed_prompt_tokens", "cached_prompt_tokens", "output_tokens")
 STAGE_DEFAULTS = dict(
     reverse_weight=1.0,    # weight of the delay r adds to its neighbours in the score
     hold=True,             # may keep r in the queue for a better (node, later start)
@@ -29,7 +35,9 @@ STAGE_DEFAULTS = dict(
     protect_tpot=False,    # add the time r pushes neighbours over their TPOT budget to the score
     tpot_weight=1.0,       # s of score per s over budget
     tpot_max_queue=1,      # ... only while at most this many requests wait in the router queue (r itself)
-    reuse_prefix=False,    # TODO: place follow-up turns on the slot holding their prefix
+    reuse_prefix=False,    # pin requests to slots; follow-up turns may reuse the slot holding their prefix
+    keep_s=600.0,          # a slot retaining a dialogue prompt with turns to come is kept this long (s)
+    evict_weight=1.0,      # weight of the warm saving a kept slot's next turn loses when another request takes it
 )
 STAGE_POLICIES = {
     "stage": dict(protect_tpot=False, reuse_prefix=False),
@@ -146,7 +154,7 @@ def slowdown_k(s2, k):
 class StageRouter(Router):
     """Stage-aware router (policies in STAGE_POLICIES); see the module docstring."""
 
-    def __init__(self, nodes, stage_table, decode_slowdown, seed=0, params=None, policy="stage"):
+    def __init__(self, nodes, stage_table, decode_slowdown, seed=0, params=None, policy="stage", reuse=None):
         costs = {n: {run: t["prompt_s"] + t["out"] * t["tpot_s"] for run, t in stage_table[n].items()}
                  for n in nodes}
         super().__init__(policy, nodes, costs, {n: 1.0 for n in nodes}, seed)
@@ -155,10 +163,14 @@ class StageRouter(Router):
         self.params = {**STAGE_DEFAULTS, **(params or {})}
         self.c_prompt = {n: 1.0 for n in self.names}   # learned actual / table prompt time
         self.c_decode = {n: 1.0 for n in self.names}   # learned actual / table time per token
+        # reuse: profile_reuse.load_reuse_profile, {(node, run, turn): cold/warm prompt_s, total, saved, ...}
+        self.reuse = reuse or {}
+        self.inventory = SlotInventory(self.slots) if self.params["reuse_prefix"] else None
+        self.n_ctx = {n: int(nodes[n].get("n_ctx") or N_CTX) for n in nodes}
         self.output_estimates = {}
         self.prompt_tokens_by_run = {}
         first = self.names[0]
-        for run in RUNS:
+        for run in stage_table[first]:   # RUNS plus any reuse runs (loaders/multiturn.py)
             self.output_estimates[run] = median(stage_table[n][run]["out"] for n in self.names)
             self.prompt_tokens_by_run[run] = stage_table[first][run]["prompt_tokens"]
 
@@ -179,10 +191,30 @@ class StageRouter(Router):
             out.append((rec, pe, max(fin, now + EPS, pe)))
         return out
 
-    def predict_alone(self, request, node):
-        """(prompt_s, tpot_s, expected output tokens) of request alone on node."""
+    def turn_profile(self, request, node):
+        """Reuse-profile row of a dialogue turn on node ({} otherwise) and the turn's own prompt positions, else the median."""
+        p = self.reuse.get((node, request.run, request.turn_id), {})
+        return p, p.get("totals", {}).get(request.context_id) or p.get("total")
+
+    def eviction_cost(self, node, slot, now):
+        """Cold minus warm prompt time (reuse profile) of the next turn of the dialogue a kept slot retains; 0 if not kept."""
+        s = self.inventory.kept(node, slot, now)
+        if s is None:
+            return 0.0
+        p = self.reuse.get((node, s["run"], s["turn_id"] + 1), {})
+        if p.get("cold_prompt_s") is None or p.get("warm_prompt_s") is None:
+            return 0.0
+        return max(0.0, p["cold_prompt_s"] - p["warm_prompt_s"]) * self.c_prompt[node]
+
+    def predict_alone(self, request, node, cached=0):
+        """(prompt_s, tpot_s, expected output tokens) of request alone on node, `cached` positions reused."""
         t = self.table[node][request.run]
-        return (t["prompt_s"] * self.c_prompt[node], t["tpot_s"] * self.c_decode[node],
+        p, total = self.turn_profile(request, node)
+        prompt_s = p.get("cold_prompt_s") or t["prompt_s"]
+        if (cached > 0 and p.get("warm_prompt_s") is not None and p.get("saved_frac")
+                and cached >= WARM_MATCH * p["saved_frac"] * total):
+            prompt_s = p["warm_prompt_s"]
+        return (prompt_s * self.c_prompt[node], t["tpot_s"] * self.c_decode[node],
                 self.estimate_output_tokens(request))
 
     def decode_end(self, node, start, tokens, tpot, peer_finishes):
@@ -197,11 +229,11 @@ class StageRouter(Router):
             t = f
         return t
 
-    def evaluate(self, request, node, start, now, view=None):
+    def evaluate(self, request, node, start, now, view=None, cached=0):
         """Predicted outcome of starting request on node at `start` (now or a predicted finish time)."""
         view = self.view(node, now) if view is None else view
         peers = [(rec, pe, fin) for rec, pe, fin in view if fin > start + EPS]
-        prompt_s, tpot_s, out = self.predict_alone(request, node)
+        prompt_s, tpot_s, out = self.predict_alone(request, node, cached)
         prompt_start = max([start] + [pe for _, pe, _ in peers])
         prompt_end = prompt_start + prompt_s
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
@@ -244,7 +276,7 @@ class StageRouter(Router):
             "prompt_start": prompt_start, "prompt_end": prompt_end, "completion_s": finish,
             "ttft_s": ttft, "tpot": tpot, "violations": violations, "tpot_violated": tpot_violated,
             "tpot_over_s": tpot_over, "added_delay_s": added,
-            "delays": delays, "queue_wait_s": max(0.0, now - request.arrival),
+            "delays": delays, "queue_wait_s": max(0.0, now - request.arrival), "predicted_cached": cached,
             "key": (violations, score, finish),
         }
 
@@ -266,8 +298,31 @@ class StageRouter(Router):
                 continue
             view = self.view(node, now)
             for t in self.start_times(node, now, view):
-                out.append(self.evaluate(request, node, t, now, view))
-        return sorted(out, key=lambda c: (c["key"], c["start"]))
+                if self.inventory is None or t > now + EPS:
+                    out.append(self.evaluate(request, node, t, now, view))
+                    continue
+                # start now: a warm option per free slot retaining the parent's prompt, then one cold option
+                _, total = self.turn_profile(request, node)
+                n_out = self.estimate_output_tokens(request)
+                warm = []
+                for slot in self.inventory.free(node):
+                    cached = self.inventory.cached(node, slot, request.parent_hash, total, n_out,
+                                                   self.n_ctx[node])
+                    if cached > 0:
+                        warm.append(slot)
+                        out.append({**self.evaluate(request, node, t, now, view, cached), "slot": slot})
+                cold = [k for k in self.inventory.free(node) if k not in warm]
+                if cold:   # slots retaining nothing first, then ones not kept, then the kept one expiring first
+                    slot = min(cold, key=lambda k: (self.inventory.kept(node, k, now) is not None,
+                                                    self.inventory.slots[(node, k)]["valid"],
+                                                    self.inventory.slots[(node, k)]["keep_until"], k))
+                    c = self.evaluate(request, node, t, now, view)
+                    evict = self.eviction_cost(node, slot, now)
+                    if evict:   # taking a kept slot costs its dialogue's next turn the warm saving
+                        k = c["key"]
+                        c = {**c, "evict_s": evict, "key": (k[0], k[1] + self.params["evict_weight"] * evict, k[2])}
+                    out.append({**c, "slot": slot})
+        return sorted(out, key=lambda c: (c["key"], c["start"]))   # stable sort: warm wins ties
 
     def pick_adaptive(self, now):
         """The least-slack queued request that should start now, with its option; None if none."""
@@ -307,6 +362,18 @@ class StageRouter(Router):
             if finished is not None:
                 request, node, actual_s, success = finished
                 rec = self.active[node].get(request.id)
+                if rec is not None and rec.get("slot") is not None:
+                    # update the slot before the pick loop below can hand it out
+                    positions = rec.get("usage_prompt_tokens") if success else None
+                    if positions and positions + (rec.get("output_tokens") or 0) >= self.n_ctx[node]:
+                        positions = None   # the context may have shifted
+                    keep = now + self.params["keep_s"] if request.more_turns else 0.0
+                    self.inventory.complete(node, rec["slot"], request.id, rec["slot_gen"],
+                                            request.prompt_hash, positions, request.run, request.turn_id, keep)
+                    if not success:   # forget what every slot of the node retains
+                        for (n, _), s in self.inventory.slots.items():
+                            if n == node:
+                                s.update(valid=False, prompt_hash=None, positions=0)
                 if rec is not None:
                     start_s = rec.get("http_start_s")
                     self.completed_overlaps[request.id] = self._calculate_overlap_locked(request, node, now)
@@ -328,20 +395,25 @@ class StageRouter(Router):
                     rec = self.active[node][rid]
                     rec["finish"] += d
                     rec["shared"] = True
-                self.active[node][request.id] = {
+                rec = {
                     "request": request, "dispatch_s": now, "prompt_end": c["prompt_end"],
                     "finish": c["completion_s"], "prompt_s": c["prompt_s"], "tpot_s": c["tpot_s"],
                     "expected_output_tokens": c["out"], "predicted_finish": c["completion_s"],
                     "base_prediction": None, "first_token_s": None, "shared": shared,
+                    "slot": c.get("slot"), "slot_gen": None, "predicted_cached": c["predicted_cached"],
                 }
+                if rec["slot"] is not None:
+                    rec["slot_gen"] = self.inventory.reserve(node, rec["slot"], request.id)
+                self.active[node][request.id] = rec
                 self.running[node][request.id] = c["completion_s"]
                 out.append((request, node))
                 logger.info("DISPATCH req=%s run=%s node=%s wait=%.3fs prompt_start=%+.3fs "
                             "ttft=%.3fs finish=%+.3fs violations=%d tpot_violated=%d tpot_over=%.3fs reverse_delay=%.3fs "
-                            "queue=%d",
+                            "slot=%s predicted_cached=%d evict=%.3fs queue=%d",
                             request.id, request.run, node, c["queue_wait_s"], c["prompt_start"] - now,
                             c["ttft_s"], c["completion_s"] - now, c["violations"], c["tpot_violated"], c["tpot_over_s"],
-                            c["added_delay_s"], len(self.queue))
+                            c["added_delay_s"], c.get("slot"), c["predicted_cached"], c.get("evict_s", 0.0),
+                            len(self.queue))
         return out
 
     def mark_first_token(self, request, node, t):
@@ -352,6 +424,13 @@ class StageRouter(Router):
                 rec["finish"] += t - rec["prompt_end"]
                 rec["prompt_end"] = t
                 rec["first_token_s"] = t
+
+    def note_result(self, request, node, result):
+        """Store the server's observed prompt counters of a finished request on its record."""
+        with self.lock:
+            rec = self.active[node].get(request.id)
+            if rec is not None:
+                rec.update({key: result.get(key) for key in OBSERVED})
 
     def apply_online_feedback(self, request, node, observation, overlaps, base_prediction,
                               expected_output_tokens, actual_output_tokens=None):
@@ -366,10 +445,13 @@ class StageRouter(Router):
                     or not observation):
                 return fb
             t = self.table[node][request.run]
+            cold_s = self.turn_profile(request, node)[0].get("cold_prompt_s") or t["prompt_s"]
             prompt_s = observation["prompt_ms"] / 1000
             per_token = observation["decode_ms"] / 1000 / observation["output_tokens"]
-            if t["prompt_s"] > 0 and math.isfinite(prompt_s):
-                self.c_prompt[node] = 0.9 * self.c_prompt[node] + 0.1 * prompt_s / t["prompt_s"]
+            # a warm sample's prompt time is not the cold prompt time predict_alone starts from
+            warm = rec.get("predicted_cached") or (rec.get("cached_prompt_tokens") or 0) > 0
+            if cold_s > 0 and math.isfinite(prompt_s) and not warm:
+                self.c_prompt[node] = 0.9 * self.c_prompt[node] + 0.1 * prompt_s / cold_s
             if t["tpot_s"] > 0 and math.isfinite(per_token):
                 self.c_decode[node] = 0.9 * self.c_decode[node] + 0.1 * per_token / t["tpot_s"]
             fb["base_updated"] = True

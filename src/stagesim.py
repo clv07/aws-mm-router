@@ -36,7 +36,7 @@ from router.stage import (INTERFERENCE_DIR, STAGE_POLICIES, StageRouter, load_de
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage", "stage-tpot")
+QUEUE_ROUTERS = ("adaptive", *STAGE_POLICIES)
 
 
 ### node physics ###

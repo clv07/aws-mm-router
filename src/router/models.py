@@ -10,6 +10,11 @@ class Request:
     prompt_tokens: float
     arrival: float
     deadline: float
+    prompt_hash: Optional[str] = None   # SHA256 of the turn's messages (dialogue turns only)
+    parent_hash: Optional[str] = None   # SHA256 of the previous turn's messages
+    turn_id: Optional[int] = None
+    context_id: Optional[str] = None
+    more_turns: bool = False            # the dialogue has a later turn (manifest), so its slot is worth keeping
 
 
 @dataclass
