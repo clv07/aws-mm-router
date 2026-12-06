@@ -51,6 +51,10 @@ REQUEST_FIELDS = ["run_id", "timestamp_utc", "model", "node", "slots", "output_m
                   "error", "finish_reason", "e2e_s", "ttft_s", "queue_s", "prompt_tokens",
                   "output_tokens", "prefill_tok_s", "decode_tok_s", "tpot_ms",
                   "server_prompt_ms", "server_predicted_ms"]
+RESULT_KEYS = ["status", "error", "finish_reason", "e2e_s", "ttft_s", "decode_tok_s", "output_tokens",
+               "prompt_tokens", "server_prompt_ms", "server_predicted_ms", "encoding_ms", "encoding_calls",
+               "encoding_chunks", "response_bytes", "usage_prompt_tokens", "processed_prompt_tokens",
+               "cached_prompt_tokens", "max_content_gap_ms", "content_event_count"]   # request_once's result
 SIZE_UNITS = {"chat": "question", "text": "tokens", "image": "images", "audio": "seconds"}
 RESULTS_DIR = Path("results/phase1")   # one folder per node + model, so teammates' results never collide
 # _v2: the column layout above; older summary.csv / requests.csv files are left untouched.
@@ -221,8 +225,7 @@ def request_once(session, url, payload, on_token=None):
 
     encoding_ms/_calls/_chunks come from llama-server built with patches/llama-stage-profiling.patch
     (time in the image/audio encoder; prompt_ms includes it) and are None on an unpatched server.
-    response_bytes counts the streamed response body (its event lines), for the network share.
-    processed_/cached_prompt_tokens are the server's timings.prompt_n / cache_n, None when absent."""
+    response_bytes counts the streamed response body (its event lines), for the network share."""
     start = time.perf_counter()
     first = None
     last = gap = None
@@ -283,13 +286,16 @@ def request_once(session, url, payload, on_token=None):
                 "max_content_gap_ms":gap * 1000 if gap is not None else None,
                 "content_event_count":count}
     except Exception as exc:
-        return {"status":"error", "error":str(exc)[:180], "finish_reason":None,
-                "e2e_s":time.perf_counter()-start, "ttft_s":None,
-                "decode_tok_s":None, "output_tokens":None, "prompt_tokens":None,
-                "server_prompt_ms":None, "server_predicted_ms":None, "encoding_ms":None,
-                "encoding_calls":None, "encoding_chunks":None, "response_bytes":None,
-                "usage_prompt_tokens":None, "processed_prompt_tokens":None,
-                "cached_prompt_tokens":None, "max_content_gap_ms":None, "content_event_count":None}
+        return {**dict.fromkeys(RESULT_KEYS), "status":"error", "error":str(exc)[:180],
+                "e2e_s":time.perf_counter()-start}
+
+
+def erase(session: requests.Session, url: str, slot: int) -> None:
+    """Clear one slot's KV cache (llama-server needs --slot-save-path for this endpoint)."""
+    try:
+        session.post(f"{url.rstrip('/')}/slots/{slot}?action=erase", timeout=30).raise_for_status()
+    except requests.RequestException as exc:
+        raise SystemExit(f"{url}: erasing slot {slot} failed ({exc}); is llama-server run with --slot-save-path?")
 
 
 def instance_type():

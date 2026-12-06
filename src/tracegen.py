@@ -36,6 +36,8 @@ import random
 import statistics
 
 from benchmark import RUNS
+from loaders.multiturn import MANIFEST, REUSE_RUNS, load_manifest
+from profile_reuse import REUSE_CSV, load_reuse_profile
 from router.router import load_nodes, node_model, profile_rows
 
 TRACES_DIR = Path("traces")
@@ -54,7 +56,8 @@ TTFT_SLO_DEFAULT = SLO_DEFAULT   # TTFT deadline = factor x fastest solo TTFT of
 TPOT_SLO_DEFAULT = 3.0           # TPOT target = factor x fastest solo time per output token of that workload
 FIELDS = ['id', 'arrival_s', 'run', 'modality', 'size', 'input', 'slo_factor', 'deadline_s',
           'ttft_deadline_s', 'tpot_slo_ms', 'burst']
-SEED_STREAMS = {'arrivals': 0, 'workloads': 1, 'bursts': 2}   # independent random streams per seed
+DIALOGUE_FIELDS = ['dataset', 'context_id', 'session_id', 'turn_id', 'is_followup']   # only with --manifest-dir
+SEED_STREAMS = {'arrivals': 0, 'workloads': 1, 'bursts': 2, 'reuse': 3}   # independent random streams per seed
 
 
 def parse_mix(text):
@@ -199,6 +202,75 @@ def parse_slo(text):
     return slo
 
 
+def reuse_overlay(rows: list[dict], args: argparse.Namespace, slo: dict, ttft_slo: dict,
+                  rng: random.Random) -> dict:
+    """Turn about --reuse-ratio of the non-chat rows into dialogue turns; returns the realized proportions."""
+    # deadlines: fastest cold times in the reuse profile per (run, turn), client e2e and TTFT as in Phase 1
+    best = {}
+    for (_, run, turn), p in load_reuse_profile(REUSE_CSV).items():
+        if None in (p['e2e_s'], p['ttft_s'], p['tpot_s']):
+            continue
+        b = best.setdefault((run, turn), {'e2e': math.inf, 'ttft': math.inf, 'tpot': math.inf})
+        b['e2e'] = min(b['e2e'], p['e2e_s'])
+        b['ttft'] = min(b['ttft'], p['ttft_s'])
+        b['tpot'] = min(b['tpot'], p['tpot_s'])
+
+    # dialogues: unused ones per modality, in a seeded order
+    pool = {m: [] for m, _ in REUSE_RUNS.values()}
+    for _, d in sorted(load_manifest(args.manifest_dir).items()):
+        pool[d['modality']].append(d)
+    for m in pool:
+        rng.shuffle(pool[m])
+
+    # sessions: a selected row continues the session that has been ready longest, else opens a new one
+    sessions, ready = [], {m: [] for m in pool}
+    per_modality = {m: {'non_chat_rows': 0, 'reuse_rows': 0, 'followups': 0, 'unfilled': 0} for m in pool}
+    for row in rows:
+        m = row['modality']
+        if m == 'chat':
+            continue
+        count = per_modality[m]
+        count['non_chat_rows'] += 1
+        if rng.random() >= args.reuse_ratio:   # one draw per non-chat row, whatever the pool holds
+            continue
+        t = float(row['arrival_s'])
+        waiting = [s for s in ready[m] if s['ready_s'] <= t]
+        if waiting:
+            s = min(waiting, key=lambda s: s['ready_s'])
+        elif pool[m]:
+            s = {'dialogue': pool[m].pop(), 'turn': 0, 'session_id': len(sessions) + 1}
+            sessions.append(s)
+            ready[m].append(s)
+        else:
+            count['unfilled'] += 1   # no dialogue turn fits here; the row stays an ordinary request
+            continue
+        d, turn = s['dialogue'], s['turn']
+        target = best.get((d['run'], turn))
+        if target is None:
+            raise SystemExit(f'{REUSE_CSV}: no cold rows for run {d["run"]} turn {turn} '
+                             f'(needed by {d["context_id"]})')
+        row.update({'run': d['run'], 'size': '', 'input': '',
+                    'deadline_s': f'{slo[m] * target["e2e"]:.1f}',
+                    'ttft_deadline_s': f'{ttft_slo[m] * target["ttft"]:.2f}',
+                    'tpot_slo_ms': f'{args.tpot_slo * target["tpot"] * 1000:.1f}',
+                    'dataset': d['dataset'], 'context_id': d['context_id'], 'session_id': s['session_id'],
+                    'turn_id': turn, 'is_followup': int(turn > 0)})
+        count['reuse_rows'] += 1
+        count['followups'] += int(turn > 0)
+        s['turn'] += 1
+        s['ready_s'] = t + float(row['deadline_s'])   # the next turn waits out this turn's deadline
+        if s['turn'] == len(d['turns']):
+            ready[m].remove(s)
+
+    # proportions
+    totals = {k: sum(c[k] for c in per_modality.values()) for k in next(iter(per_modality.values()))}
+    reuse_rows = totals['reuse_rows']
+    return {**totals, 'sessions': len(sessions),
+            'reuse_workload_ratio': reuse_rows / totals['non_chat_rows'] if totals['non_chat_rows'] else None,
+            'realized_followup_ratio': totals['followups'] / reuse_rows if reuse_rows else None,
+            'per_modality': per_modality}
+
+
 def make(args):
     mix_spec = MIXES.get(args.mix, args.mix)
     mix = parse_mix(mix_spec)
@@ -239,12 +311,14 @@ def make(args):
                      'ttft_deadline_s': f'{ttft_slo[modality] * best_ttft[run]:.2f}' if run in best_ttft else '',
                      'tpot_slo_ms': f'{args.tpot_slo * best_tpot[run]:.1f}' if run in best_tpot else '',
                      'burst': int(burst)})
+    reuse = (reuse_overlay(rows, args, slo, ttft_slo, streams['reuse'])
+             if args.manifest_dir else None)
 
     name = args.out or TRACES_DIR / 'phase2' / default_name(args, rate)
     out = Path(name)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open('w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer = csv.DictWriter(f, fieldnames=FIELDS + (DIALOGUE_FIELDS if reuse else []))
         writer.writeheader()
         writer.writerows(rows)
     params = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items() if k != 'func'}
@@ -254,6 +328,8 @@ def make(args):
             'segments': [[round(s, 3), round(e, 3), round(r, 5), b] for s, e, r, b in segments]
             if segments and len(segments) <= 2000 else None,
             'stats': stats(rows, args.duration)}
+    if reuse:
+        meta['reuse'] = reuse
     out.with_suffix('.json').write_text(json.dumps(meta, indent=2))
     print_stats(out, meta['stats'])
 
@@ -262,6 +338,8 @@ def default_name(args, rate):
     parts = [args.arrivals, args.mix if args.mix in MIXES else 'custom',
              f'load{args.load:g}' if args.load is not None else f'rate{rate:.3g}',
              f'dur{args.duration:g}', f'seed{args.seed}']
+    if args.manifest_dir:
+        parts.append(f'reuse{args.reuse_ratio:g}')
     return '-'.join(parts) + '.csv'
 
 
@@ -413,6 +491,11 @@ def main():
     g.add_argument('--replay-column', default='timestamp')
     g.add_argument('--replay-unit', choices=['s', 'ms', 'us'], default='s')
     g.add_argument('--replay-offset', type=int, default=0, help='first arrival to use (pick another window)')
+    g = p.add_argument_group('dialogue turns (resident KV reuse)')
+    g.add_argument('--manifest-dir', help=f'folder with {MANIFEST}: makes about --reuse-ratio of non-chat requests '
+                                         f'its dialogue turns, with deadlines from {REUSE_CSV}')
+    g.add_argument('--reuse-ratio', type=float, default=0.5,
+                   help='share of non-chat requests made dialogue turns (default 0.5)')
     p.add_argument('--out', help='trace file (default traces/phase2/<arrivals>-<mix>-<load>-<dur>-<seed>.csv)')
     p.set_defaults(func=make)
     p = sub.add_parser('phase1', help='steady Poisson trace exactly as the routing benchmarks made them')
