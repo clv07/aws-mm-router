@@ -1,5 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
+
+from .prefix import Evidence
 
 
 @dataclass(eq=False)
@@ -10,6 +12,8 @@ class Request:
     prompt_tokens: float
     arrival: float
     deadline: float
+    prefix_by_node: dict[str, Evidence] = field(default_factory=dict)
+    warm_prompt_by_node: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass

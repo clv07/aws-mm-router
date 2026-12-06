@@ -137,7 +137,11 @@ def messages_for(ds, modality, setting, index):
 
 
 def payload(ds, modality, setting, index, output_mode='natural'):
-    body = {'messages': messages_for(ds, modality, setting, index),
+    return completion_payload(messages_for(ds, modality, setting, index), output_mode)
+
+
+def completion_payload(messages, output_mode):
+    body = {'messages': messages,
             'max_tokens': OUTPUT_TOKENS, 'temperature': 0,
             'stream': True, 'stream_options': {'include_usage': True},
             'cache_prompt': False,
@@ -224,7 +228,7 @@ def request_once(session, url, payload, on_token=None):
     response_bytes counts the streamed response body (its event lines), for the network share."""
     start = time.perf_counter()
     first = None
-    usage, timing = {}, {}
+    usage, timing, slot_result = {}, {}, {}
     count = 0
     last_content = max_gap = None
     received = 0
@@ -245,6 +249,9 @@ def request_once(session, url, payload, on_token=None):
                     raise RuntimeError(str(event['error']))
                 usage.update(event.get('usage') or {})
                 timing.update(event.get('timings') or {})
+                debug = event.get("__verbose") or {}
+                if debug.get("stop") is True:
+                    slot_result = debug
                 event_content = False
                 for choice in event.get('choices', []):
                     finish = choice.get('finish_reason') or finish   # 'length' = hit max_tokens
@@ -278,6 +285,10 @@ def request_once(session, url, payload, on_token=None):
                 "prompt_tokens":usage.get('prompt_tokens') or timing.get('prompt_n'),
                 "usage_prompt_tokens":usage.get('prompt_tokens'),
                 "processed_prompt_tokens":timing.get('prompt_n'),
+                "actual_slot_id":slot_result.get("id_slot"),
+                "retained_tokens":slot_result.get("tokens_cached"),
+                "truncated":slot_result.get("truncated"),
+                "server_cached_tokens":(usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
                 "max_content_gap_ms":None if max_gap is None else 1000 * max_gap,
                 "content_event_count":count,
                 "server_prompt_ms":timing.get('prompt_ms'),
@@ -289,6 +300,8 @@ def request_once(session, url, payload, on_token=None):
                 "e2e_s":time.perf_counter()-start, "ttft_s":None,
                 "decode_tok_s":None, "output_tokens":None, "prompt_tokens":None,
                 "usage_prompt_tokens":None, "processed_prompt_tokens":None,
+                "actual_slot_id":None, "retained_tokens":None, "truncated":None,
+                "server_cached_tokens":None,
                 "max_content_gap_ms":None, "content_event_count":None,
                 "server_prompt_ms":None, "server_predicted_ms":None, "encoding_ms":None,
                 "encoding_calls":None, "encoding_chunks":None, "response_bytes":None}

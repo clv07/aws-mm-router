@@ -28,6 +28,7 @@ from benchmark import RUNS, RemoteSamples, append_rows, derived, median, payload
 from router.router import (INF, POLICIES, QUEUE_POLICIES, Request, Router, fit_service_model, load_nodes,
                     node_model, read_csv)
 from tracegen import DEFAULT_MIX, parse_mix
+from loaders.multiturn import DATASETS, TRACE_FIELDS as DIALOGUE_FIELDS, dialogue_payload, load_manifest
 
 import json
 import math
@@ -36,6 +37,8 @@ from concurrent.futures import ThreadPoolExecutor
 from statistics import median as statistics_median
 from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
+from router.prefix import completion_body, observed_cached
+from profile_reuse import prepare_replay, reset_slots
 from router.stage import STAGE_POLICIES, StageRouter, load_decode_slowdown, load_stage_table
 
 logger = logging.getLogger(__name__)
@@ -49,8 +52,6 @@ REQUEST_FIELDS = ["run_id", "timestamp_utc", "cluster", "trace", "policy", "seed
                   "prefill_tok_s", "decode_tok_s", "tpot_ms", "server_prompt_ms",
                   "server_predicted_ms"]
 REQUEST_FIELDS += [
-    "usage_prompt_tokens", "processed_prompt_tokens", "max_content_gap_ms", "content_event_count",
-    "encoding_ms",
     "dispatch_s",
     "http_e2e_s",
     "router_queue_s",
@@ -58,6 +59,11 @@ REQUEST_FIELDS += [
     "deadline_s", "ttft_deadline_s", "tpot_slo_ms",
     "completion_slo_met", "ttft_slo_met", "tpot_slo_met", "overall_slo_met",
 ]
+STAGE_REQUEST_FIELDS = [*REQUEST_FIELDS, *DIALOGUE_FIELDS, "encoding_ms",
+                        "usage_prompt_tokens", "processed_prompt_tokens", "max_content_gap_ms",
+                        "content_event_count", "slot_id", "actual_slot_id", "server_cached_tokens",
+                        "predicted_cached_positions", "predicted_uncached_positions",
+                        "predicted_hit_ratio", "observed_cached_positions"]
 SUMMARY_FIELDS = ["run_id", "timestamp_utc", "cluster", "trace", "policy", "seed", "output_mode",
                   "offered_req_s", "group", "requests", "success", "failed", "median_e2e_s",
                   "p95_e2e_s", "p99_e2e_s", "median_ttft_s", "p95_ttft_s", "median_queue_s",
@@ -108,7 +114,16 @@ def validate_live_trace(trace, path):
         if q["id"] in seen:
             raise ValueError(f"{path}: duplicate id {q['id']}")
         seen.add(q["id"])
-        if q["run"] not in RUNS or RUNS[q["run"]][0] != q["modality"]:
+        if q.get("dataset"):
+            expected = DATASETS.get(q["dataset"])
+            if expected != (q["run"], q["modality"]) or any(
+                q.get(field) in (None, "") for field in DIALOGUE_FIELDS
+            ):
+                raise ValueError(f"{path}: invalid dialogue metadata for id {q['id']}")
+            turn = int(q["turn_id"])
+            if turn < 0 or str(q["is_followup"]) != str(int(turn > 0)):
+                raise ValueError(f"{path}: invalid dialogue turn for id {q['id']}")
+        elif q["run"] not in RUNS or RUNS[q["run"]][0] != q["modality"]:
             raise ValueError(f"{path}: invalid run/modality for id {q['id']}")
         for key in ("arrival_s", "deadline_s", "ttft_deadline_s", "tpot_slo_ms"):
             value = float(q[key])
@@ -196,13 +211,24 @@ def warm_up(nodes, datasets, output_mode):
         t.join()
 
 
-def build_requests(args, trace, nodes):
+def build_requests(args, trace, nodes, *, warmup=True, datasets=None):
     """HTTP body for every trace request, then warm up the nodes unless --no-warmup."""
-    datasets = load_datasets({q['modality'] for q in trace})
+    if datasets is None:
+        datasets = load_datasets({q['modality'] for q in trace if not q.get("dataset")})
+    dialogues = {}
+    if any(q.get("dataset") for q in trace):
+        dialogues = load_manifest(Path(args.manifest_dir) / "manifest.jsonl")
     print('building requests', flush=True)
-    bodies = {q['id']: payload(datasets[q['modality']], q['modality'], RUNS[q['run']][1],
-                               int(q['input']), args.output) for q in trace}
-    if not args.no_warmup:
+    bodies = {}
+    for q in trace:
+        if q.get("dataset"):
+            dialogue = dialogues[q["dataset"], q["context_id"]]
+            body = dialogue_payload(dialogue, int(q["turn_id"]), args.output)
+        else:
+            body = payload(datasets[q["modality"]], q["modality"], RUNS[q["run"]][1],
+                           int(q["input"]), args.output)
+        bodies[q["id"]] = body
+    if warmup and not args.no_warmup:
         warm_up(nodes, datasets, args.output)
     return bodies
 
@@ -822,6 +848,10 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
     measurement_lock = threading.Lock()
     fatal_errors = []
 
+    is_stage = isinstance(router, StageRouter)
+    uses_slots = is_stage and router.reuse_prefix
+    request_path = OUT_DIR / ("requests_stage.csv" if is_stage else "requests.csv")
+    request_fields = STAGE_REQUEST_FIELDS if is_stage else REQUEST_FIELDS
     max_workers = sum(router.slots.values())
 
     if max_workers <= 0:
@@ -872,6 +902,11 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                         record["predicted_finish"],
                     "inflight": len(router.active[node]),
                     "base_prediction": record.get("base_prediction"),
+                    "slot_id": record.get("slot_id"),
+                    "cache_prompt": record.get("cache_prompt"),
+                    "predicted_cached_positions": record.get("cached_positions"),
+                    "predicted_uncached_positions": record.get("uncached_positions"),
+                    "predicted_hit_ratio": record.get("hit_ratio"),
                     "expected_output_tokens": record.get(
                         "expected_output_tokens"
                     ),
@@ -946,6 +981,18 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                 "server_queue_est_s": metrics.get("queue_s"),
             }
 
+            if is_stage:
+                row.update({field: q.get(field) for field in DIALOGUE_FIELDS})
+                row.update({field: snapshot[field] for field in (
+                    "slot_id", "predicted_cached_positions", "predicted_uncached_positions",
+                    "predicted_hit_ratio",
+                )})
+                if result["status"] == "ok" and (
+                    not uses_slots or result.get("actual_slot_id") == snapshot["slot_id"]
+                ):
+                    row["observed_cached_positions"] = observed_cached(result)
+                if not result.get("output_tokens") or result["output_tokens"] < 2:
+                    row["tpot_ms"] = None
             attach_live_slos(row, q)
 
             with condition:
@@ -955,8 +1002,8 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                     )
 
                 append_rows(
-                    OUT_DIR / "requests.csv",
-                    REQUEST_FIELDS,
+                    request_path,
+                    request_fields,
                     [row],
                 )
 
@@ -1026,11 +1073,16 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                             first_token.append(t)
                             router.mark_first_token(request, node, t - start)
 
+                    body = bodies[str(request.id)]
+                    if uses_slots:
+                        body = completion_body(body, snapshot["slot_id"], snapshot["cache_prompt"])
+                    elif is_stage and getattr(args, "reuse_profile", None):
+                        body = {**body, "verbose": True}
                     with requests.Session() as session:
                         result = request_once(
                             session,
                             nodes[node]["url"],
-                            bodies[str(request.id)],
+                            body,
                             **({"on_token": on_token}
                                if hasattr(router, "mark_first_token") else {}),
                         )
@@ -1078,6 +1130,7 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                         actual_s,
                         success,
                     ),
+                    **({"telemetry": result} if uses_slots else {}),
                 )
 
                 decision_us = (
@@ -1133,6 +1186,8 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                     finished_s,
                 )
 
+                if uses_slots and success and result.get("actual_slot_id") != snapshot["slot_id"]:
+                    raise RuntimeError(f"{node}: completion did not confirm reserved slot {snapshot['slot_id']}")
                 submit_assignments(
                     assignments,
                     decision_us,
@@ -1177,6 +1232,7 @@ def replay_adaptive(args, nodes, trace, router, bodies, labels):
                         deadline=(
                             now + float(q["deadline_s"])
                         ),
+                        **getattr(router, "prefix_inputs", {}).get(q["id"], {}),
                     )
 
                     # Trace is the sole source of SLO.
@@ -1468,21 +1524,45 @@ def run_stage(args):
 
     Alone stage times come from each node's Phase 1 profile (nodes.json `profile`), the decode
     slowdown from experiment 4's matrix (or nodes.json `decode_slowdown`)."""
-    nodes = load_nodes(args.nodes)
-    for cfg in nodes.values():
-        cfg['model'], _, slots, _ = server_info(cfg['url'])
-        cfg['slots'] = int(slots or 1)
+    reuse = STAGE_POLICIES[args.policy][1]
     trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
+    profile = getattr(args, "reuse_profile", None)
+    if (reuse or any(q.get("dataset") for q in trace)) and not profile:
+        raise SystemExit("Resident prefix replay and dialogue traces require --reuse-profile")
+    nodes = load_nodes(args.nodes)
+    signatures = {node: server_info(cfg["url"]) for node, cfg in nodes.items()}
+    for node, cfg in nodes.items():
+        cfg["model"], _, slots, _ = signatures[node]
+        cfg["slots"] = int(slots or 1)
     table = load_stage_table(nodes, args.output)
     s2 = load_decode_slowdown(nodes)
     params = dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
                   reverse_weight=args.reverse_weight)
-    if STAGE_POLICIES[args.policy][1]:
-        raise SystemExit("Resident prefix replay requires verified slot control and cache telemetry")
+    datasets = load_datasets({q["modality"] for q in trace if not q.get("dataset")})
+    bodies = {str(k): v for k, v in build_requests(
+        args, trace, nodes, warmup=False, datasets=datasets,
+    ).items()}
+    inputs = prepare_replay(profile, signatures, trace, bodies, args.output, table, reuse) if profile else {}
+    if profile:
+        with requests.Session() as session:
+            for node, cfg in nodes.items():
+                reset_slots(session, cfg["url"].rstrip("/"), signatures[node][2])
+    if not args.no_warmup:
+        warm_up(nodes, datasets, args.output)
     router = StageRouter(nodes, table, s2, args.seed, params, policy=args.policy)
+    router.prefix_inputs = inputs
+    if reuse:
+        def slot_probe(node):
+            try:
+                response = requests.get(nodes[node]["url"].rstrip("/") + "/slots", timeout=2)
+                response.raise_for_status()
+                return {slot["id"]: slot for slot in response.json()}
+            except (requests.RequestException, KeyError, TypeError, ValueError):
+                logger.warning("%s: resident slot state unavailable", node)
+                return {}
+        router.slot_probe = slot_probe
     logger.info("STAGE_START nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
                 list(nodes), router.slots, s2, router.params, len(trace))
-    bodies = {str(k): v for k, v in build_requests(args, trace, nodes).items()}
     labels = {"run_id": getattr(args, 'run_id', None) or new_run_id(), "cluster": args.cluster,
               "trace": Path(args.trace).stem, "policy": args.policy, "seed": args.seed,
               "output_mode": args.output}
@@ -1655,7 +1735,8 @@ def evaluate_run(rows, nodes, labels, offered, makespan, monitors):
               f"{s['median_e2e_s'] or 0:.1f}s, p95 {s['p95_e2e_s'] or 0:.1f}s, "
               f"median TTFT {s['median_ttft_s'] or 0:.1f}s, {s['req_s']:.3f} req/s, "
               f"SLO overall {s['overall_slo_attainment']:.1%}")
-    print(f'Appended results to {OUT_DIR}/requests.csv and summary.csv (run_id={labels["run_id"]})')
+    request_file = "requests_stage.csv" if labels.get("policy") in STAGE_POLICIES else "requests.csv"
+    print(f'Appended results to {OUT_DIR}/{request_file} and summary.csv (run_id={labels["run_id"]})')
 
 
 def evaluate_sim(results, reqs, nodes, args, run_id):
@@ -1713,6 +1794,8 @@ def main():
     )
     p.add_argument('--trace', required=True)
     p.add_argument('--nodes', default='nodes.json')
+    p.add_argument('--manifest-dir', default='data/reuse', help='directory containing manifest.jsonl')
+    p.add_argument('--reuse-profile', help='verified pilot.csv with capabilities.json beside it')
     p.add_argument('--policy', choices=(*POLICIES, "adaptive", *STAGE_POLICIES), required=True)
     p.add_argument('--no-hold', action='store_true', help='stage: never hold a request for a busy node')
     p.add_argument('--hold-margin', type=float, default=1.0,

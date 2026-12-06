@@ -41,6 +41,7 @@ from statistics import median
 from benchmark import RESULTS_DIR, RUNS
 
 from .router import INF, Router
+from .prefix import ResidentSlots, confirmed_prefix, observed_cached, resident_task
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +174,8 @@ class StageRouter(Router):
                  for n in nodes}
         super().__init__(policy, nodes, costs, {n: 1.0 for n in nodes}, seed)
         self.protect_tpot, self.reuse_prefix = STAGE_POLICIES[policy]
+        self.slots_inventory = ResidentSlots(self.slots) if self.reuse_prefix else None
+        self.slot_probe = None
         self.table = stage_table
         self.s2 = dict(decode_slowdown)
         self.params = {**STAGE_DEFAULTS, **(params or {})}
@@ -181,7 +184,7 @@ class StageRouter(Router):
         self.output_estimates = {}
         self.prompt_tokens_by_run = {}
         first = self.names[0]
-        for run in RUNS:
+        for run in stage_table[first]:
             self.output_estimates[run] = median(stage_table[n][run]["out"] for n in self.names)
             self.prompt_tokens_by_run[run] = stage_table[first][run]["prompt_tokens"]
 
@@ -220,11 +223,19 @@ class StageRouter(Router):
             t = f
         return t
 
-    def evaluate(self, request, node, start, now, view=None):
+    def evaluate(self, request, node, start, now, view=None, slot=None):
         """Predicted outcome of starting request on node at `start` (now or a predicted finish time)."""
         view = self.view(node, now) if view is None else view
         peers = [(rec, pe, fin) for rec, pe, fin in view if fin > start + EPS]
         prompt_s, tpot_s, out = self.predict_alone(request, node)
+        evidence = request.prefix_by_node.get(node) if self.reuse_prefix else None
+        cached = 0
+        if slot is not None and start <= now:
+            warm_prompt = request.warm_prompt_by_node.get(node)
+            if warm_prompt is not None and math.isfinite(warm_prompt) and warm_prompt > 0:
+                cached = self.slots_inventory[node, slot].cached(evidence)
+                if cached:
+                    prompt_s = warm_prompt
         prompt_start = max([start] + [pe for _, pe, _ in peers])
         prompt_end = prompt_start + prompt_s
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
@@ -260,6 +271,9 @@ class StageRouter(Router):
             "prompt_start": prompt_start, "prompt_end": prompt_end, "completion_s": finish,
             "ttft_s": ttft, "tpot": tpot, "violations": violations, "added_delay_s": added,
             "delays": delays, "queue_wait_s": max(0.0, now - request.arrival),
+            "slot_id": slot, "cached_positions": cached,
+            "uncached_positions": evidence.full_positions - cached if evidence else None,
+            "hit_ratio": cached / evidence.full_positions if evidence else None,
             "key": (violations, finish + self.params["reverse_weight"] * added, finish),
         }
 
@@ -281,7 +295,12 @@ class StageRouter(Router):
                 continue
             view = self.view(node, now)
             for t in self.start_times(node, now, view):
-                out.append(self.evaluate(request, node, t, now, view))
+                if self.reuse_prefix and t == now:
+                    out.extend(self.evaluate(request, node, t, now, view, slot)
+                               for slot in range(self.slots[node])
+                               if self.slots_inventory[node, slot].owner is None)
+                else:
+                    out.append(self.evaluate(request, node, t, now, view))
         return sorted(out, key=lambda c: (c["key"], c["start"]))
 
     def pick_adaptive(self, now):
@@ -311,16 +330,19 @@ class StageRouter(Router):
     def dispatch(self, now, arrived=None, finished=None):
         return self.dispatch_adaptive(now, arrived, finished)
 
-    def dispatch_adaptive(self, now, arrived=None, finished=None):
+    def dispatch_adaptive(self, now, arrived=None, finished=None, telemetry=None):
         """Handle an arrival or completion, then start queued requests; returns [(request, node)]."""
         out = []
         with self.lock:
+            snapshots = self.refresh_slots(finished) if self.slot_probe is not None else {}
             if arrived is not None:
                 self.queue.append(arrived)
             if finished is not None:
                 request, node, actual_s, success = finished
                 rec = self.active[node].get(request.id)
                 if rec is not None:
+                    if self.reuse_prefix:
+                        self.finish_slot(request, node, rec, success, telemetry or {}, snapshots.get(node))
                     start_s = rec.get("http_start_s")
                     self.completed_overlaps[request.id] = self._calculate_overlap_locked(request, node, now)
                     if start_s is not None and now >= start_s:
@@ -347,6 +369,16 @@ class StageRouter(Router):
                     "expected_output_tokens": c["out"], "predicted_finish": c["completion_s"],
                     "base_prediction": None, "first_token_s": None, "shared": shared,
                 }
+                if self.reuse_prefix:
+                    slot = c["slot_id"]
+                    state = self.slots_inventory[node, slot]
+                    self.active[node][request.id].update(
+                        slot_id=slot, slot_generation=state.reserve(request.id),
+                        cached_positions=c["cached_positions"],
+                        uncached_positions=c["uncached_positions"],
+                        hit_ratio=c["hit_ratio"],
+                        cache_prompt=node in request.prefix_by_node,
+                    )
                 self.running[node][request.id] = c["completion_s"]
                 out.append((request, node))
                 logger.info("DISPATCH req=%s run=%s node=%s wait=%.3fs prompt_start=%+.3fs "
@@ -355,6 +387,39 @@ class StageRouter(Router):
                             c["ttft_s"], c["completion_s"] - now, c["violations"],
                             c["added_delay_s"], len(self.queue))
         return out
+
+    def refresh_slots(self, finished):
+        """Refresh resident slots once per event, under the same lock as reservations."""
+        names = {node for (node, _), state in self.slots_inventory.items() if state.retained}
+        if finished is not None:
+            request, node, _, success = finished
+            if success and node in request.prefix_by_node:
+                names.add(node)
+        snapshots = {node: self.slot_probe(node) for node in names}
+        for (node, slot), state in self.slots_inventory.items():
+            if state.retained and not state.matches_server(snapshots[node].get(slot, {})):
+                state.retained = None
+                state.server_task_id = None
+        return snapshots
+
+    def finish_slot(self, request, node, rec, success, telemetry, snapshot):
+        slot = rec["slot_id"]
+        state = self.slots_inventory[node, slot]
+        if state.owner != request.id or state.generation != rec["slot_generation"]:
+            return
+        credited = None
+        if success and telemetry.get("actual_slot_id") == slot:
+            credited = observed_cached(telemetry)
+        else:
+            self.slots_inventory.invalidate(node)
+        retained = confirmed_prefix(request.prefix_by_node.get(node), slot, telemetry) if success else None
+        rec["observed_cached_positions"] = credited
+        task_id = None
+        if retained is not None and self.slot_probe is not None:
+            task_id = resident_task((snapshot or {}).get(slot, {}), retained.prefix_positions)
+            if task_id is None:
+                retained = None
+        state.finish(request.id, rec["slot_generation"], retained, task_id)
 
     def mark_first_token(self, request, node, t):
         """Record the first output token: request's prompt work ended at t."""
@@ -380,7 +445,10 @@ class StageRouter(Router):
             t = self.table[node][request.run]
             prompt_s = observation["prompt_ms"] / 1000
             per_token = observation["decode_ms"] / 1000 / observation["output_tokens"]
-            if t["prompt_s"] > 0 and math.isfinite(prompt_s):
+            cold = not rec.get("cache_prompt") or (
+                rec["cached_positions"] == 0 and rec.get("observed_cached_positions") == 0
+            )
+            if cold and t["prompt_s"] > 0 and math.isfinite(prompt_s):
                 self.c_prompt[node] = 0.9 * self.c_prompt[node] + 0.1 * prompt_s / t["prompt_s"]
             if t["tpot_s"] > 0 and math.isfinite(per_token):
                 self.c_decode[node] = 0.9 * self.c_decode[node] + 0.1 * per_token / t["tpot_s"]
