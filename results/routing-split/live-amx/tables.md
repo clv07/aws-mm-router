@@ -1,30 +1,45 @@
-## Table 1. SLO attainment (% of requests), all requests
+Live, AMX-on cluster (c7a.2xlarge, c7i.2xlarge with AMX, m8g.xlarge). A point run more than once
+shows the mean, then each run in the order it ran. Failed requests count as missing every SLO.
 
-| Trace | Policy | Met all | TTFT | TPOT | Deadline | ok |
+## Met all SLOs (% of requests)
+
+| Trace | `rr` | `least` | `ect` | `adaptive` | `stage` | `stage-split` |
 |---|---|---|---|---|---|---|
-| Poisson 60%, seed 1 | `rr` | **58.0** | 67.0 | 78.6 | 69.6 | 112/112 |
-| Poisson 60%, seed 1 | `least` | **73.2** | 84.8 | 84.8 | 84.8 | 112/112 |
-| Poisson 60%, seed 1 | `ect` | **85.7** | 98.2 | 86.6 | 98.2 | 112/112 |
-| Poisson 60%, seed 1 | `adaptive` | **84.8** | 94.6 | 89.3 | 95.5 | 112/112 |
-| Poisson 60%, seed 1 | `stage` | **85.7** | 98.2 | 87.5 | 98.2 | 112/112 |
-| Poisson 60%, seed 1 | `stage-split` | **84.8** | 94.6 | 89.3 | 95.5 | 112/112 |
-| Poisson 100%, seed 1 | `rr` | **38.8** | 50.0 | 71.3 | 59.0 | 169/178 |
-| Poisson 100%, seed 1 | `least` | **37.6** | 50.6 | 70.8 | 64.6 | 178/178 |
-| Poisson 100%, seed 1 | `ect` | **53.9** | 74.7 | 72.5 | 82.0 | 178/178 |
-| Poisson 100%, seed 1 | `adaptive` | **33.7** | 46.6 | 69.7 | 65.2 | 178/178 |
-| Poisson 100%, seed 1 | `stage` | **52.8** | 73.6 | 73.6 | 83.7 | 178/178 |
-| Poisson 100%, seed 1 | `stage-split` | **56.2** | 69.7 | 78.7 | 86.0 | 178/178 |
-| Poisson 100%, seed 2 | `ect` | **38.5** | 57.5 | 62.0 | 63.1 | 179/179 |
-| Poisson 100%, seed 2 | `stage` | **46.9** | 61.5 | 70.4 | 74.9 | 179/179 |
-| Poisson 100%, seed 2 | `stage-split` | **37.4** | 45.8 | 77.1 | 71.5 | 179/179 |
-| Bursty 70%, seed 1 | `rr` | **28.6** | 36.5 | 71.4 | 42.9 | 124/126 |
-| Bursty 70%, seed 1 | `least` | **31.0** | 36.5 | 73.0 | 38.9 | 126/126 |
-| Bursty 70%, seed 1 | `ect` | **34.1** | 46.8 | 70.6 | 57.1 | 126/126 |
-| Bursty 70%, seed 1 | `adaptive` | **23.8** | 31.7 | 74.6 | 42.1 | 126/126 |
-| Bursty 70%, seed 1 | `stage` | **39.7** | 47.6 | 73.0 | 61.9 | 126/126 |
-| Bursty 70%, seed 1 | `stage-split` | **46.0** | 49.2 | 85.7 | 63.5 | 126/126 |
+| Poisson 60%, seed 1 | 58.0 | 73.2 | **85.7** | 84.8 | 85.7 | 84.8 |
+| Poisson 100%, seed 1 | 38.8 | 37.6 | 53.9 | 33.7 | 56.7 (52.8, 60.7) | **59.6** (56.2, 62.9) |
+| Poisson 100%, seed 2 | 26.3 | 20.1 | 38.5 | 23.5 | **46.9** | 41.9 (37.4, 46.4) |
+| Bursty 70%, seed 1 | 28.6 | 31.0 | 34.1 | 23.8 | 39.7 | **46.0** |
 
-## Table 2. Latency, median / p95
+## TTFT SLO met (% of requests)
+
+| Trace | `rr` | `least` | `ect` | `adaptive` | `stage` | `stage-split` |
+|---|---|---|---|---|---|---|
+| Poisson 60%, seed 1 | 67.0 | 84.8 | **98.2** | 94.6 | 98.2 | 94.6 |
+| Poisson 100%, seed 1 | 50.0 | 50.6 | 74.7 | 46.6 | **77.2** (73.6, 80.9) | 71.9 (69.7, 74.2) |
+| Poisson 100%, seed 2 | 35.8 | 27.9 | 57.5 | 29.6 | **61.5** | 51.4 (45.8, 57.0) |
+| Bursty 70%, seed 1 | 36.5 | 36.5 | 46.8 | 31.7 | 47.6 | **49.2** |
+
+## TPOT SLO met (% of requests)
+
+| Trace | `rr` | `least` | `ect` | `adaptive` | `stage` | `stage-split` |
+|---|---|---|---|---|---|---|
+| Poisson 60%, seed 1 | 78.6 | 84.8 | 86.6 | **89.3** | 87.5 | 89.3 |
+| Poisson 100%, seed 1 | 71.3 | 70.8 | 72.5 | 69.7 | 73.9 (73.6, 74.2) | **81.2** (78.7, 83.7) |
+| Poisson 100%, seed 2 | 61.5 | 65.9 | 62.0 | 63.7 | 70.4 | **76.8** (77.1, 76.5) |
+| Bursty 70%, seed 1 | 71.4 | 73.0 | 70.6 | 74.6 | 73.0 | **85.7** |
+
+## Deadline met (% of requests)
+
+| Trace | `rr` | `least` | `ect` | `adaptive` | `stage` | `stage-split` |
+|---|---|---|---|---|---|---|
+| Poisson 60%, seed 1 | 69.6 | 84.8 | **98.2** | 95.5 | 98.2 | 95.5 |
+| Poisson 100%, seed 1 | 59.0 | 64.6 | 82.0 | 65.2 | 86.0 (83.7, 88.2) | **86.2** (86.0, 86.5) |
+| Poisson 100%, seed 2 | 39.7 | 36.9 | 63.1 | 43.6 | 74.9 | **77.4** (71.5, 83.2) |
+| Bursty 70%, seed 1 | 42.9 | 38.9 | 57.1 | 42.1 | 61.9 | **63.5** |
+
+Failed requests: `rr` Poisson 100%, seed 1: 9; `rr` Poisson 100%, seed 2: 5; `rr` Bursty 70%, seed 1: 2
+
+## Latency, median / p95 (first run of each point)
 
 | Trace | Policy | E2E (s) | TTFT (s) | TPOT (ms) |
 |---|---|---|---|---|
@@ -40,7 +55,10 @@
 | Poisson 100%, seed 1 | `adaptive` | 23.0 / 132.5 | 10.0 / 89.6 | 95 / 418 |
 | Poisson 100%, seed 1 | `stage` | 18.6 / 67.7 | 8.5 / 40.0 | 86 / 375 |
 | Poisson 100%, seed 1 | `stage-split` | 18.4 / 75.0 | 5.7 / 60.9 | 83 / 374 |
+| Poisson 100%, seed 2 | `rr` | 61.9 / 869.7 | 46.1 / 840.3 | 104 / 904 |
+| Poisson 100%, seed 2 | `least` | 67.7 / 273.8 | 47.8 / 235.7 | 105 / 615 |
 | Poisson 100%, seed 2 | `ect` | 32.9 / 174.5 | 19.3 / 154.5 | 96 / 405 |
+| Poisson 100%, seed 2 | `adaptive` | 49.3 / 201.8 | 27.5 / 168.0 | 104 / 577 |
 | Poisson 100%, seed 2 | `stage` | 25.4 / 129.8 | 14.1 / 108.7 | 89 / 425 |
 | Poisson 100%, seed 2 | `stage-split` | 35.1 / 133.9 | 18.9 / 117.5 | 88 / 440 |
 | Bursty 70%, seed 1 | `rr` | 51.2 / 822.7 | 30.8 / 809.5 | 91 / 965 |
@@ -50,50 +68,68 @@
 | Bursty 70%, seed 1 | `stage` | 24.9 / 164.1 | 11.4 / 138.5 | 90 / 342 |
 | Bursty 70%, seed 1 | `stage-split` | 20.5 / 168.7 | 10.8 / 158.6 | 85 / 316 |
 
-## Table 3. Met all SLOs (%), by modality
+## Met all SLOs (%), by modality
 
 | Trace | Policy | chat | text | image | audio |
 |---|---|---|---|---|---|
-| Poisson 60%, seed 1 | `ect` | 95 (n=59) | 80 (n=25) | 75 (n=12) | 69 (n=16) |
-| Poisson 60%, seed 1 | `adaptive` | 90 (n=59) | 72 (n=25) | 83 (n=12) | 88 (n=16) |
-| Poisson 60%, seed 1 | `stage` | 95 (n=59) | 76 (n=25) | 75 (n=12) | 75 (n=16) |
-| Poisson 60%, seed 1 | `stage-split` | 83 (n=59) | 88 (n=25) | 92 (n=12) | 81 (n=16) |
-| Poisson 100%, seed 1 | `ect` | 60 (n=93) | 49 (n=35) | 55 (n=22) | 39 (n=28) |
-| Poisson 100%, seed 1 | `adaptive` | 20 (n=93) | 49 (n=35) | 59 (n=22) | 39 (n=28) |
-| Poisson 100%, seed 1 | `stage` | 55 (n=93) | 54 (n=35) | 45 (n=22) | 50 (n=28) |
-| Poisson 100%, seed 1 | `stage-split` | 48 (n=93) | 60 (n=35) | 64 (n=22) | 71 (n=28) |
-| Poisson 100%, seed 2 | `ect` | 43 (n=83) | 49 (n=35) | 27 (n=37) | 25 (n=24) |
-| Poisson 100%, seed 2 | `stage` | 60 (n=83) | 49 (n=35) | 24 (n=37) | 33 (n=24) |
-| Poisson 100%, seed 2 | `stage-split` | 35 (n=83) | 46 (n=35) | 30 (n=37) | 46 (n=24) |
-| Bursty 70%, seed 1 | `ect` | 33 (n=64) | 34 (n=29) | 43 (n=14) | 32 (n=19) |
-| Bursty 70%, seed 1 | `adaptive` | 22 (n=64) | 28 (n=29) | 21 (n=14) | 26 (n=19) |
-| Bursty 70%, seed 1 | `stage` | 38 (n=64) | 38 (n=29) | 50 (n=14) | 42 (n=19) |
-| Bursty 70%, seed 1 | `stage-split` | 42 (n=64) | 41 (n=29) | 57 (n=14) | 58 (n=19) |
+| Poisson 60%, seed 1 | `ect` | 94.9 | 80.0 | 75.0 | 68.8 |
+| Poisson 60%, seed 1 | `adaptive` | 89.8 | 72.0 | 83.3 | 87.5 |
+| Poisson 60%, seed 1 | `stage` | 94.9 | 76.0 | 75.0 | 75.0 |
+| Poisson 60%, seed 1 | `stage-split` | 83.1 | 88.0 | 91.7 | 81.2 |
+| Poisson 100%, seed 1 | `ect` | 60.2 | 48.6 | 54.5 | 39.3 |
+| Poisson 100%, seed 1 | `adaptive` | 20.4 | 48.6 | 59.1 | 39.3 |
+| Poisson 100%, seed 1 | `stage` | 59.1 (54.8, 63.4) | 57.1 (54.3, 60.0) | 40.9 (45.5, 36.4) | 60.7 (50.0, 71.4) |
+| Poisson 100%, seed 1 | `stage-split` | 52.2 (48.4, 55.9) | 61.4 (60.0, 62.9) | 68.2 (63.6, 72.7) | 75.0 (71.4, 78.6) |
+| Poisson 100%, seed 2 | `ect` | 43.4 | 48.6 | 27.0 | 25.0 |
+| Poisson 100%, seed 2 | `adaptive` | 14.5 | 42.9 | 27.0 | 20.8 |
+| Poisson 100%, seed 2 | `stage` | 60.2 | 48.6 | 24.3 | 33.3 |
+| Poisson 100%, seed 2 | `stage-split` | 43.4 (34.9, 51.8) | 50.0 (45.7, 54.3) | 35.1 (29.7, 40.5) | 35.4 (45.8, 25.0) |
+| Bursty 70%, seed 1 | `ect` | 32.8 | 34.5 | 42.9 | 31.6 |
+| Bursty 70%, seed 1 | `adaptive` | 21.9 | 27.6 | 21.4 | 26.3 |
+| Bursty 70%, seed 1 | `stage` | 37.5 | 37.9 | 50.0 | 42.1 |
+| Bursty 70%, seed 1 | `stage-split` | 42.2 | 41.4 | 57.1 | 57.9 |
 
-## Table 4. Ablation, live, Poisson 100% seed 1
+## Ablation: `stage-split` with one component off, met all SLOs (%)
 
-| Run | Met all | TTFT | TPOT | Deadline | E2E p50 / p95 (s) |
-|---|---|---|---|---|---|
-| `stage-split` | **56.2** | 69.7 | 78.7 | 86.0 | 18.4 / 75.0 |
-| `stage-split --no-hold` | **28.7** | 39.9 | 69.7 | 59.6 | 25.0 / 137.2 |
-| `stage-split --reverse-weight 0` | **65.2** | 73.6 | 87.1 | 88.8 | 17.0 / 57.7 |
-| `stage-split --no-learn` | **69.7** | 81.5 | 85.4 | 93.8 | 14.3 / 65.8 |
-| `stage` | **52.8** | 73.6 | 73.6 | 83.7 | 18.6 / 67.7 |
-| `ect` | **53.9** | 74.7 | 72.5 | 82.0 | 19.4 / 72.3 |
+| Run | Removes | Poisson 100%, seed 1 | Bursty 70%, seed 1 |
+|---|---|---|---|
+| `stage-split` | nothing (full policy) | 59.6 (56.2, 62.9) | 46.0 |
+| `stage-split --no-hold` | holding at the router | 28.7 | 26.2 |
+| `stage-split --reverse-weight 0` | delay added to neighbours, in the score | 65.2 | 39.7 |
+| `stage-split --no-learn` | online correction of prompt/decode time | 69.7 | 45.2 |
+| `stage-split --no-interference` | interference model (each request predicted alone) | 66.9 | 45.2 |
+| `stage` | EP+D split | 56.7 (52.8, 60.7) | 39.7 |
+| `ect` | stage model, router queue and split | 53.9 | 34.1 |
 
-## Table 5. Splits, stage-split runs
+## Run-to-run variation (same policy and trace, run twice)
 
-| Trace / run | Requests | Split | Decoded on planned dst | Back on src | Other node | Failed | Reused KV (prompt_n=1) | Copy p50 / p95 (s) | KV MB p50 |
-|---|---|---|---|---|---|---|---|---|---|
-| poisson-load0.6-s1 | 112 | 46 (41%) | 22 | 17 | 7 | 0 | 46/46 | 0.80 / 1.19 | 29 |
-| poisson-load1.0-s1 | 178 | 65 (37%) | 32 | 25 | 8 | 0 | 65/65 | 0.79 / 1.16 | 38 |
-| poisson-load1.0-s2 | 179 | 84 (47%) | 44 | 27 | 13 | 0 | 84/84 | 0.78 / 1.23 | 39 |
-| onoff-load0.7-s1 | 126 | 52 (41%) | 31 | 13 | 8 | 0 | 52/52 | 0.80 / 1.18 | 29 |
-| poisson-load1.0-s1 (nohold) | 178 | 33 (19%) | 12 | 17 | 4 | 0 | 33/33 | 0.94 / 1.29 | 38 |
-| poisson-load1.0-s1 (norev) | 178 | 58 (33%) | 36 | 10 | 12 | 0 | 58/58 | 0.79 / 1.23 | 38 |
-| poisson-load1.0-s1 (nolearn) | 178 | 64 (36%) | 35 | 19 | 10 | 0 | 64/64 | 0.78 / 1.20 | 38 |
+| Policy | Trace | Runs | Difference |
+|---|---|---|---|
+| `stage` | Poisson 100%, seed 1 | 52.8, 60.7 | 7.9 |
+| `stage-split` | Poisson 100%, seed 1 | 56.2, 62.9 | 6.7 |
+| `stage-split` | Poisson 100%, seed 2 | 37.4, 46.4 | 8.9 |
 
-Pairs (src>actual dst), all stage-split runs: c7a>m8g 151, c7a>c7a 72, c7a>c7i 50, c7i>c7i 49, c7i>m8g 47, c7i>c7a 15, m8g>m8g 7, m8g>c7a 6, m8g>c7i 5
-Copy time as share of the request's TTFT: median 3%, p95 12%
+## Splits, `stage-split` runs
 
-Copy fit, n=402: copy_s = 0.694 + bytes / 306 MB/s   (router default: 0.53 + bytes / 247 MB/s, from idle-node copies)
+| Trace | Run | Requests | Split | Decoded on planned dst | Back on src | Other node | Failed | Reused KV (prompt_n=1) | Copy p50 / p95 (s) | KV MB p50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Poisson 60%, seed 1 | `stage-split` 20261205T0221 | 112 | 46 (41%) | 22 | 17 | 7 | 0 | 46/46 | 0.80 / 1.19 | 29 |
+| Poisson 100%, seed 1 | `stage-split` 20261205T0255 | 178 | 65 (37%) | 32 | 25 | 8 | 0 | 65/65 | 0.79 / 1.16 | 38 |
+| Poisson 100%, seed 2 | `stage-split` 20261205T0331 | 179 | 84 (47%) | 44 | 27 | 13 | 0 | 84/84 | 0.78 / 1.23 | 39 |
+| Bursty 70%, seed 1 | `stage-split` 20261205T0405 | 126 | 52 (41%) | 31 | 13 | 8 | 0 | 52/52 | 0.80 / 1.18 | 29 |
+| Poisson 100%, seed 1 | `stage-split --no-hold` 20261205T0440 | 178 | 33 (19%) | 12 | 17 | 4 | 0 | 33/33 | 0.94 / 1.29 | 38 |
+| Poisson 100%, seed 1 | `stage-split --reverse-weight 0` 20261205T0458 | 178 | 58 (33%) | 36 | 10 | 12 | 0 | 58/58 | 0.79 / 1.23 | 38 |
+| Poisson 100%, seed 1 | `stage-split --no-learn` 20261205T0515 | 178 | 64 (36%) | 35 | 19 | 10 | 0 | 64/64 | 0.78 / 1.20 | 38 |
+| Poisson 100%, seed 1 | `stage-split` 20261205T2243 | 178 | 60 (34%) | 35 | 17 | 8 | 0 | 60/60 | 0.81 / 1.22 | 38 |
+| Bursty 70%, seed 1 | `stage-split --no-hold` 20261205T2326 | 126 | 32 (25%) | 10 | 14 | 8 | 0 | 32/32 | 0.87 / 1.27 | 34 |
+| Bursty 70%, seed 1 | `stage-split --reverse-weight 0` 20261205T2342 | 126 | 49 (39%) | 27 | 15 | 7 | 0 | 49/49 | 0.84 / 1.17 | 29 |
+| Bursty 70%, seed 1 | `stage-split --no-learn` 20261205T2358 | 126 | 46 (37%) | 27 | 12 | 7 | 0 | 46/46 | 0.81 / 1.14 | 29 |
+| Bursty 70%, seed 1 | `stage-split --no-interference` 20261206T0228 | 126 | 62 (49%) | 46 | 12 | 4 | 0 | 62/62 | 0.76 / 1.24 | 29 |
+| Poisson 100%, seed 1 | `stage-split --no-interference` 20261206T0244 | 178 | 83 (47%) | 61 | 17 | 5 | 0 | 83/83 | 0.75 / 1.18 | 29 |
+| Poisson 100%, seed 2 | `stage-split` 20261206T0409 | 179 | 73 (41%) | 40 | 27 | 6 | 0 | 73/73 | 0.82 / 1.27 | 49 |
+
+Pairs (src>actual dst), all runs: c7a>m8g 327, c7a>c7a 129, c7i>m8g 106, c7i>c7i 99, c7a>c7i 86, c7i>c7a 27, m8g>m8g 14, m8g>c7a 11, m8g>c7i 8
+
+Copy time as share of the request's TTFT: median 3%, p95 13%
+
+Copy fit, n=807: copy_s = 0.683 + bytes / 298 MB/s   (router default: 0.53 + bytes / 247 MB/s, from idle-node copies)
