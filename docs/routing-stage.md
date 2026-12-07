@@ -40,15 +40,13 @@ added delay  = freeze of every neighbour decoding during r's prompt work
                + extra decode time the neighbours lose by sharing decode with r
 ```
 
-- *TTFT:* *r*'s prompt work starts once every earlier request on *n* has finished its prompt work. `P(r, n)` is *r*'s prompt time alone on *n*.
-- *Finish:* first token, plus *r*'s decode time, slowed by the requests decoding beside it.
-- *Added delay:* for a neighbour decoding from `pe` (its prompt end) to `fin` (its finish), the freeze is the overlap of that interval with *r*'s prompt work: `max(0, min(fin, prompt_end) − max(pe, prompt_start))`.
+`P(r, n)` is *r*'s prompt time alone on *n*. For a neighbour decoding from `pe` (its prompt end) to `fin` (its finish), the freeze is the overlap with *r*'s prompt work: `max(0, min(fin, prompt_end) − max(pe, prompt_start))`.
 
 The router picks the option with the fewest predicted SLO violations. These count *r*'s own TTFT, TPOT and deadline, plus any neighbour that *r* pushes past its deadline. Ties go to the earliest finish + `reverse_weight` × added delay.
 
-**TPOT protection (`stage-tpot`).** With `protect_tpot` on, the score adds the time *r* pushes neighbours over their TPOT budget, weighted by `tpot_weight` (1.0), to the time part of the score, but only while *r* is alone in the router queue (`tpot_max_queue`, 1): under load, holding *r* to spare a neighbour's TPOT costs more requests their SLO than it saves. A neighbour's TPOT is measured the way the evaluation measures it, its decode span over `tokens − 1`, so its budget is `target × (tokens − 1)`; a neighbour that *r* newly pushes over it adds `(fin − pe + delay) − budget` seconds, where `delay` is the added delay *r* causes it. Neighbours already over budget, already pushed past their deadline (counted once, as a deadline violation), or with no TPOT target or fewer than 2 expected tokens add nothing. A request is never held past its own TTFT target when starting now meets it. Every DISPATCH line logs `tpot_violated` (neighbours newly pushed over) and `tpot_over` (the seconds), but they only change placement under `stage-tpot` and `stage-both`. The aim is to stop the router from freezing decoding requests (chat most of all) past their TPOT target, which `stage` allows above capacity (section 6).
+**TPOT protection (`stage-tpot`).** The time part of the score also adds the seconds *r* pushes each neighbour over its TPOT budget, `target × (tokens − 1)`, but only while *r* is alone in the router queue (`tpot_max_queue`). Neighbours already over budget, or already counted as a deadline miss, add nothing. DISPATCH lines log `tpot_violated` and `tpot_over` under every policy. Rationale and results: section 6.1.
 
-**Holding.** If the best option starts later, the router keeps *r* in its own queue instead of sending it now. For example, an image request may wait for the c7a to come free rather than run now on the m8g, where it takes 3.5× longer. The router only holds a request if waiting improves the score by more than `--hold-margin` (1 s), and it re-evaluates the request at each completion. It serves the queue least slack first.
+**Holding.** If the best option starts later, the router keeps *r* in its own queue instead of sending it now. For example, an image request may wait for the c7a to come free rather than run now on the m8g, where it takes 3.5× longer. The router only holds a request if waiting improves the score by more than `--hold-margin` (1 s) and does not make *r* miss a TTFT target it would meet now, and it re-evaluates the request at each completion. It serves the queue least slack first.
 
 **Online correction.** As the run goes on, the router corrects its predictions:
 - A request with no first token yet is still in prompt work.
@@ -180,18 +178,31 @@ At 60% load `stage` behaves almost like `ect`, sending each modality to its fast
 
 So when the cluster is overloaded, `stage` starts each prompt as early as it can, which repeatedly interrupts decodes already running. Possible fixes, in order of effort:
 
-1. Count a neighbour's predicted TPOT miss as a violation, not only a deadline miss.
+1. Count the TPOT harm to neighbours in the score: implemented as `stage-tpot` (section 6.1).
 2. Raise `--reverse-weight` above 1 when the router queue is long.
 3. Use chunked prefill (section 7) so prompt work no longer fully freezes decode. That would change the node model itself.
 
 ### 6.1 `stage-tpot` (fix 1)
 
 `stage-tpot` adds the seconds a new request pushes its neighbours over their TPOT budget to its score (section 3). Three rules keep this from costing more SLOs than it saves:
-- **Only when the router queue is otherwise empty.** Under load, holding a request to protect a neighbour delays every request waiting behind it.
-- **No hold past the request's own TTFT target.** The first version could hold a request without limit, and that was its only effect.
-- **One violation per neighbour.** A neighbour already pushed past its deadline is not counted again for TPOT.
+- **Only when the router queue is otherwise empty:** under load, holding a request delays everyone behind it.
+- **No hold past the request's own TTFT target** (all stage policies): the first version held requests without limit.
+- **One violation per neighbour:** a deadline miss is not counted again for TPOT.
 
 Both policies also include a fix to `start_times`: a request running past its predicted finish still holds its slot, so a new request can start there only after it ends. Before the fix, the router could start a request on a full node, which inflated results above capacity.
+
+Live results (2026-12-06, cluster `aws-p2`, seed 0, natural output; in `results/routing-stage-tpot/`). Both policies ran the current code, so `stage` here differs from the older run in section 5.
+
+| Load | Policy | All SLOs | TTFT | TPOT | Deadline | Median e2e (s) | p95 e2e (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 60% | `stage` | 85.7% | 99.1% | 86.6% | 98.2% | 9.9 | 47.4 |
+| 60% | `stage-tpot` | **87.5%** | 99.1% | **88.4%** | 98.2% | 10.7 | 47.3 |
+| 80% | `stage` | 68.6% | 86.1% | 81.0% | 94.2% | 14.5 | 50.3 |
+| 80% | `stage-tpot` | **71.5%** | **89.1%** | **81.8%** | 93.4% | 13.1 | 50.0 |
+| 100% | `stage` | 60.1% | 81.5% | 74.7% | 88.8% | 16.8 | **61.2** |
+| 100% | `stage-tpot` | **63.5%** | **84.3%** | **75.3%** | **92.1%** | 15.6 | 71.6 |
+
+`stage-tpot` meets all SLOs for 2–6 more requests per run at every load (+1.8, +2.9 and +3.4 points). The gain is small for one seed per load, but consistent. At 100% load its p95 latency is 10 s higher.
 
 What still limits TPOT: a big prompt (audio, images, long text) freezes the decode of every request already running on the same node. Big prompts can only go to the x86 nodes (m8g prefill is about 3× slower), so the router has little room to place them elsewhere. Removing the freeze needs prefill/decode separation or chunked prefill (section 7), not a different score.
 
