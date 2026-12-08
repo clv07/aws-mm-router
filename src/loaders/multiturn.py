@@ -6,6 +6,7 @@ import base64
 from hashlib import sha256
 import json
 import mimetypes
+import wave
 from pathlib import Path
 
 DATASETS = {"quac": ("09", "text"), "visdial": ("10", "image"),
@@ -51,10 +52,18 @@ def load_manifest(path):
             if mime is None or not mime.startswith(modality + "/"):
                 raise ValueError(f"{path}:{line_no}: unexpected media type for {file.name}")
             if modality == "audio":
-                import soundfile
-                size += soundfile.info(file).duration
+                if mime in ("audio/wav", "audio/x-wav"):
+                    with wave.open(str(file), "rb") as wav:
+                        size += wav.getnframes() / wav.getframerate()
+                else:
+                    import soundfile
+                    size += soundfile.info(file).duration
             encoded = base64.b64encode(raw).decode("ascii")
-            content.append({"type": modality, modality: f"data:{mime};base64,{encoded}"})
+            url = f"data:{mime};base64,{encoded}"
+            if modality == "image":
+                content.append({"type": "image_url", "image_url": {"url": url}})
+            else:
+                content.append({"type": "input_audio", "input_audio": {"data": url}})
         if text:
             content.append({"type": "text", "text": text})
         dialogues[key] = {**entry, "content": content, "media_size": size}

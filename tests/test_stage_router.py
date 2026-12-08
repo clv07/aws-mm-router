@@ -189,3 +189,12 @@ def test_stream_telemetry_preserves_missing_timings():
     assert row["content_event_count"] == 1
     assert row["server_prompt_ms"] is None
     assert row["encoding_ms"] is None
+
+
+def test_no_interference_predicts_each_request_alone():
+    router = make_router(s2={"a": 2.0, "b": 2.0}, interference=False)
+    start(router, req(1, "03"), "a", 0.0)              # 22 s prompt, then 10 s decode
+    c = router.evaluate(req(2, "00", arrival=5.0), "a", 5.0, 5.0)
+    assert c["prompt_start"] == pytest.approx(5.0)     # no wait behind the text prompt
+    assert c["completion_s"] == pytest.approx(5.2 + 10.0)  # s(k) = 1
+    assert c["added_delay_s"] == 0.0 and c["delays"][1] == 0.0

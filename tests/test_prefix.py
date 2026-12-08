@@ -157,3 +157,51 @@ def test_slot_probe_clears_prefix_after_server_state_changes():
                      prefix_by_node={"a": evidence()}, warm_prompt_by_node={"a": .5})
     assert router.dispatch(2, arrived=follow) == [(follow, "a")]
     assert router.active["a"][2]["cached_positions"] == 0
+
+
+def test_profile_expands_verified_media_positions(tmp_path):
+    import csv
+    import json
+
+    from profile_reuse import FIELDS, expanded_prefix, media_hashes, prepare_replay
+    from loaders.multiturn import payload_hash
+
+    body = {"messages": [{"content": [{"type": "image_url", "image_url": {
+        "url": "data:image/jpeg;base64,YQ=="}}]}], "max_tokens": 128}
+    media = media_hashes(body)
+    assert expanded_prefix(20, [100, 110], [
+        {"usage_prompt_tokens": 400}, {"usage_prompt_tokens": 410}], media) == 320
+    assert expanded_prefix(20, [100, 110], [
+        {"usage_prompt_tokens": 400}, {"usage_prompt_tokens": 411}], media) == 0
+
+    signature = ("model", "build", 2, 4096)
+    caps = tmp_path / "capabilities.json"
+    caps.write_text(json.dumps({"node": {"signature": signature, "slot_control": True,
+                                        "modalities": ["image"]}}))
+    pilot = tmp_path / "pilot.csv"
+    with pilot.open("w") as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        writer.writeheader()
+        for kind, slot, cached, encoding, prompt in (
+            ("cold", 0, 0, 300, 800), ("warm", 0, 320, 0, 100),
+            ("wrong", 1, 0, 300, 800), ("disabled", 0, 0, 300, 800),
+        ):
+            writer.writerow(dict(node="node", kind=kind, output_mode="natural", status="ok",
+                                 payload_sha256=payload_hash(body), prefix_positions=320,
+                                 prefix_sha256="template", media_hashes=json.dumps(media),
+                                 actual_slot_id=slot, usage_prompt_tokens=400, truncated=False,
+                                 processed_prompt_tokens=400 - cached, server_cached_tokens=cached,
+                                 output_tokens=2, encoding_ms=encoding, server_prompt_ms=prompt,
+                                 server_predicted_ms=100))
+    trace = [dict(id="1", dataset="visdial", modality="image", run="10", session_id="d")]
+    table = {"node": {}}
+    args = (pilot, {"node": signature}, trace, {"1": body}, "natural", table)
+    assert prepare_replay(*args, reuse=False) == {}
+    assert table["node"]["10"]["prompt_s"] == .8
+    inputs = prepare_replay(*args, reuse=True)
+    assert inputs["1"]["prefix_by_node"]["node"].media_hashes == media
+    assert inputs["1"]["warm_prompt_by_node"]["node"] == .1
+    caps.write_text(json.dumps({"node": {"signature": signature, "slot_control": True,
+                                        "modalities": ["text"]}}))
+    assert prepare_replay(*args, reuse=True) == {}
+    assert table["node"]["10"]["prompt_s"] == .8

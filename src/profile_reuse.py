@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+from hashlib import sha256
 import csv
 import json
 import math
@@ -79,36 +81,69 @@ def text_prefix(session, url, bodies):
     return positions, payload_hash(context[:positions]), [len(tokens) for tokens in prompts]
 
 
+def media_hashes(body):
+    """Hash ordered media bytes from the exact replay prefix."""
+    hashes = []
+    for part in body["messages"][0]["content"]:
+        if part["type"] == "image_url":
+            uri = part["image_url"]["url"]
+        elif part["type"] == "input_audio":
+            uri = part["input_audio"]["data"]
+        else:
+            continue
+        hashes.append(sha256(base64.b64decode(uri.split(",", 1)[1], validate=True)).hexdigest())
+    return tuple(hashes)
+
+
+def expanded_prefix(rendered, lengths, cold, media):
+    """Replace media placeholders using the expansion measured in every cold prompt."""
+    if (not rendered or len(lengths) != len(cold)
+            or any(type(row.get("usage_prompt_tokens")) is not int for row in cold)):
+        return 0
+    offsets = {row["usage_prompt_tokens"] - length for row, length in zip(cold, lengths)}
+    if len(offsets) != 1:
+        return 0
+    offset = offsets.pop()
+    if (media and offset <= 0) or (not media and offset != 0):
+        return 0
+    positions = rendered + offset
+    return positions if all(positions < row["usage_prompt_tokens"] for row in cold) else 0
+
+
+def usable_encoding(row):
+    ms = row.get("encoding_ms")
+    return finite_positive(row.get("server_prompt_ms")) and isinstance(ms, (float, int)) and 0 <= ms <= row["server_prompt_ms"]
+
+
 def probe_node(session, url, signature, dialogues, output_mode, emit):
     _, _, slots, ctx = signature
-    if not slots or slots < 2 or not ctx:
-        raise ValueError("The pilot requires two or more slots and a reported context size")
+    if not slots or not ctx:
+        raise ValueError("The pilot requires visible slots and a reported context size")
     support = set()
     slot_control = False
     for dialogue in dialogues:
         dataset = dialogue["dataset"]
         run, modality = DATASETS[dataset]
         bodies = [dialogue_payload(dialogue, turn, output_mode) for turn in range(3)]
-        positions, token_hash, lengths = 0, "", [None] * len(bodies)
-        if modality == "text":
-            try:
-                positions, token_hash, lengths = text_prefix(session, url, bodies)
-            except (requests.RequestException, KeyError, ValueError) as exc:
-                print(f"{url}: rendered prefix unavailable: {exc}", flush=True)
+        media = media_hashes(bodies[0])
+        try:
+            rendered, token_hash, lengths = text_prefix(session, url, bodies)
+        except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
+            print(f"{url}: rendered prefix unavailable: {exc}", flush=True)
+            rendered, token_hash, lengths = 0, "", []
         cold = []
-        for turn, body in enumerate(bodies):
-            if lengths[turn] is not None:
-                dialogue_payload(dialogue, turn, output_mode,
-                                 prompt_positions=lengths[turn], context_size=ctx)
+        for body in bodies:
             reset_slots(session, url, slots)
-            cold.append(request_once(session, url, completion_body(body, 0, False)))
-
+            row = request_once(session, url, completion_body(body, 0, False))
+            cold.append(row)
+        positions = expanded_prefix(rendered, lengths, cold, media)
         verified = False
         comparisons = []
-        # Profile warm costs for one context per supported modality on this node.
-        if modality == "text" and modality not in support and positions > 0 and all(
-            row.get("usage_prompt_tokens") == length and observed_cached(row) == 0
-            for row, length in zip(cold, lengths)
+        if slots >= 2 and positions and all(
+            observed_cached(row) == 0 and row.get("status") == "ok"
+            and row["usage_prompt_tokens"] + body["max_tokens"] <= ctx
+            and (not media or (finite_positive(row.get("encoding_ms")) and usable_encoding(row)))
+            for row, body in zip(cold, bodies)
         ):
             for turn in (1, 2):
                 for kind, slot, cache in (("warm", 0, True), ("wrong", 1, True), ("disabled", 0, False)):
@@ -127,6 +162,8 @@ def probe_node(session, url, signature, dialogues, output_mode, emit):
                                   prefix_positions=positions)
                 for t, group in groups.items()
             )
+            if media:
+                verified = verified and all(group["warm"].get("encoding_ms") == 0 for group in groups.values())
             if verified:
                 slot_control = True
                 support.add(modality)
@@ -136,6 +173,7 @@ def probe_node(session, url, signature, dialogues, output_mode, emit):
                 "dataset": dataset, "modality": modality, "run": run,
                 "context_id": dialogue["context_id"], "turn_id": turn, "kind": kind,
                 "payload_sha256": payload_hash(bodies[turn]), "output_mode": output_mode,
+                "media_hashes": json.dumps(media),
                 "prefix_positions": positions if verified else None,
                 "prefix_sha256": token_hash if verified else None, **row,
             })
@@ -150,7 +188,7 @@ RESULT_FIELDS = (
 )
 FIELDS = [
     "node", "dataset", "modality", "run", "context_id", "turn_id", "kind", "payload_sha256",
-    "output_mode", "prefix_positions", "prefix_sha256", *RESULT_FIELDS,
+    "output_mode", "prefix_positions", "prefix_sha256", "media_hashes", *RESULT_FIELDS,
 ]
 
 
@@ -158,12 +196,6 @@ def prepare_replay(path, signatures, trace, bodies, output_mode, table, reuse):
     """Attach paired costs only to exact measured inputs on matching servers."""
     path = Path(path)
     caps = json.loads(path.with_name("capabilities.json").read_text(encoding="utf-8"))
-    if reuse and any(
-        caps.get(node, {}).get("slot_control") is not True
-        or "text" not in caps[node]["modalities"]
-        for node in signatures
-    ):
-        raise ValueError("Explicit slot control and text reuse must be verified on every node")
     with path.open(newline="", encoding="utf-8") as f:
         samples = {}
         for row in csv.DictReader(f):
@@ -176,7 +208,7 @@ def prepare_replay(path, signatures, trace, bodies, output_mode, table, reuse):
             for name in ("actual_slot_id", "usage_prompt_tokens", "processed_prompt_tokens",
                          "server_cached_tokens", "retained_tokens", "output_tokens", "prefix_positions"):
                 row[name] = int(row[name]) if row[name] else None
-            for name in ("server_prompt_ms", "server_predicted_ms"):
+            for name in ("server_prompt_ms", "server_predicted_ms", "encoding_ms"):
                 row[name] = float(row[name]) if row[name] else None
             row["truncated"] = {"True": True, "False": False}.get(row["truncated"])
             kinds[row["kind"]] = row
@@ -196,7 +228,8 @@ def prepare_replay(path, signatures, trace, bodies, output_mode, table, reuse):
             prompt_ms = cold.get("server_prompt_ms")
             decode_ms = cold.get("server_predicted_ms")
             out = cold.get("output_tokens")
-            if (cold.get("status") != "ok" or observed_cached(cold) != 0
+            if (cold.get("status") != "ok" or cold.get("truncated") is True
+                    or type(full) is not int or full < 1 or cold.get("server_cached_tokens") not in (None, 0)
                     or not all(finite_positive(v) for v in (prompt_ms, decode_ms, out))
                     or full + body["max_tokens"] > signature[3]):
                 raise ValueError(f"{node}: request {q['id']} has no compatible in-budget cold measurement")
@@ -205,15 +238,23 @@ def prepare_replay(path, signatures, trace, bodies, output_mode, table, reuse):
                 "out": out, "prompt_tokens": full,
             })
             positions = cold.get("prefix_positions")
-            if not reuse or q["modality"] != "text" or not positions or not cold["prefix_sha256"]:
+            if (not reuse or not positions or not cold["prefix_sha256"]
+                    or not caps[node].get("slot_control")
+                    or q["modality"] not in caps[node].get("modalities", [])):
+                continue
+            media = media_hashes(body)
+            if (tuple(json.loads(cold.get("media_hashes") or "[]")) != media
+                    or (q["modality"] in ("image", "audio") and
+                        (not media or not finite_positive(cold.get("encoding_ms")) or not usable_encoding(cold)))):
                 continue
             request_inputs = inputs.setdefault(q["id"], {
                 "prefix_by_node": {}, "warm_prompt_by_node": {},
             })
             request_inputs["prefix_by_node"][node] = Evidence(
-                q["session_id"], cold["prefix_sha256"], (), positions, full,
+                q["session_id"], cold["prefix_sha256"], media, positions, full,
             )
-            if all(kind in kinds for kind in ("warm", "wrong", "disabled")) and verified_pair(
+            if (all(kind in kinds for kind in ("warm", "wrong", "disabled"))
+                    and (not media or kinds["warm"].get("encoding_ms") == 0)) and verified_pair(
                 cold, kinds["warm"], kinds["wrong"], kinds["disabled"], prefix_positions=positions,
             ):
                 request_inputs["warm_prompt_by_node"][node] = kinds["warm"]["server_prompt_ms"] / 1000
@@ -249,8 +290,8 @@ def main():
             except (requests.RequestException, KeyError, ValueError) as exc:
                 status[name] = {"slot_control": False, "modalities": [], "error": str(exc)}
     (out / "capabilities.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    if any(not result["slot_control"] for result in status.values()):
-        raise SystemExit("Explicit slot control and compatible text reuse were not verified on every node")
+    if any("error" in result for result in status.values()):
+        raise SystemExit("Incomplete cold profiling; see capabilities.json")
 
 
 if __name__ == "__main__":

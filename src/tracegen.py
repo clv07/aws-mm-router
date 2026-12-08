@@ -228,10 +228,9 @@ def measured_dialogue_slos(path, output, nodes, slo, ttft_slo, tpot_slo):
     with open(path, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             if (row["kind"] != "cold" or row["status"] != "ok" or row["output_mode"] != output
-                    or row["node"] not in nodes or row["truncated"] != "False"
-                    or row["server_cached_tokens"] != "0"
-                    or not row["usage_prompt_tokens"]
-                    or row["usage_prompt_tokens"] != row["processed_prompt_tokens"]):
+                    or row["node"] not in nodes or row["truncated"] == "True"
+                    or row["server_cached_tokens"] not in ("", "0")
+                    or not row["usage_prompt_tokens"]):
                 continue
             try:
                 values = tuple(float(row[key]) for key in ("e2e_s", "ttft_s", "server_predicted_ms",
