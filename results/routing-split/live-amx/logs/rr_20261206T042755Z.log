@@ -1,0 +1,232 @@
+2026-12-06 04:27:55,189 INFO    [__main__] RUN_LOG path=logs/rr_20261206T042755Z.log policy=rr run_id=20261206T042755Z
+2026-12-06 04:27:56,277 DEBUG   [fsspec.local] open file: /home/ubuntu/sushila/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-06 04:27:56,302 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-06 04:27:56,309 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x795219fa07a0>
+2026-12-06 04:27:56,309 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x795219f6f950> server_hostname='huggingface.co' timeout=None
+2026-12-06 04:27:56,316 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x79521ac8e540>
+2026-12-06 04:27:56,316 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,317 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-06 04:27:56,317 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,317 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-06 04:27:56,317 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,404 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Sun, 06 Dec 2026 04:27:56 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-3oc5x/2eT/HLluHuIvv1f1TiTnM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b14e44c-28e570754289cae03809115d;30dd6248-0af5-482b-b7c0-18b03b0141ee'), (b'RateLimit', b'"api";r=499;t=100'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 c71fc4c2cf33cae30653a23aeafaa0f2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'y9FhRETDEoShekiEzOqHeguhg1Uu2TAUNzviT0jQmvWVnLPMbDWEuA=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-06 04:27:56,405 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-06 04:27:56,405 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,405 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-06 04:27:56,405 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-06 04:27:56,405 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-06 04:27:56,442 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,442 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-06 04:27:56,442 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,442 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-06 04:27:56,442 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,532 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Sun, 06 Dec 2026 04:27:56 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b14e44c-1458bf100d9456d236ac0f53;93674f35-d685-4a99-a44c-d732fc1fdfef'), (b'RateLimit', b'"api";r=498;t=100'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 c71fc4c2cf33cae30653a23aeafaa0f2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'RRGZPv5WtbhkDKMdfaFUZQJVZVZOWkkE7XXHTqHBVdtjzkYVcsYz1g=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-06 04:27:56,533 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-06 04:27:56,533 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,533 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-06 04:27:56,533 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-06 04:27:56,533 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-06 04:27:56,534 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,534 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-06 04:27:56,534 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,534 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-06 04:27:56,534 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,630 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Sun, 06 Dec 2026 04:27:56 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b14e44c-1d0ebec51562ff8932ac7aaa;eff56a7d-5b5e-4860-b7bd-3adafce1f6ec'), (b'RateLimit', b'"api";r=497;t=100'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 c71fc4c2cf33cae30653a23aeafaa0f2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'2rbQ1cz48w8YKb5_inq0moIs0J1JBZtZbee5bF6OLf2oeEi9aH6ysw=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-06 04:27:56,630 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-06 04:27:56,630 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,630 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-06 04:27:56,630 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-06 04:27:56,630 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-06 04:27:56,923 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:56,924 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-06 04:27:56,924 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-06 04:27:56,924 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-06 04:27:56,924 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-06 04:27:57,025 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Sun, 06 Dec 2026 04:27:56 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-3oc5x/2eT/HLluHuIvv1f1TiTnM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b14e44c-2ed92d0a03466658736c7936;f4cdb21e-9ac5-4abe-ab30-c7ccf68490ca'), (b'RateLimit', b'"api";r=496;t=100'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 c71fc4c2cf33cae30653a23aeafaa0f2.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'zHY3eeGB04jhRraW9dNvtRYY5ZZMqVSjbAnnTcn0MBXHc75alf32gg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-06 04:27:57,025 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-06 04:27:57,025 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-06 04:27:57,026 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-06 04:27:57,026 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-06 04:27:57,026 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-06 04:29:26,933 INFO    [router.router] Router initialized: policy=rr nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+2026-12-06 04:29:45,178 INFO    [__main__] BASELINE_COMPLETE policy=rr req=2 node=c7i.2xlarge status=ok
+2026-12-06 04:30:02,091 INFO    [__main__] BASELINE_COMPLETE policy=rr req=5 node=c7i.2xlarge status=ok
+2026-12-06 04:30:03,590 INFO    [__main__] BASELINE_COMPLETE policy=rr req=1 node=c7a.2xlarge status=ok
+2026-12-06 04:30:04,927 INFO    [__main__] BASELINE_COMPLETE policy=rr req=4 node=c7a.2xlarge status=ok
+2026-12-06 04:30:15,092 INFO    [__main__] BASELINE_COMPLETE policy=rr req=7 node=c7a.2xlarge status=ok
+2026-12-06 04:30:47,058 INFO    [__main__] BASELINE_COMPLETE policy=rr req=10 node=c7a.2xlarge status=ok
+2026-12-06 04:30:47,732 INFO    [__main__] BASELINE_COMPLETE policy=rr req=3 node=m8g.xlarge status=ok
+2026-12-06 04:30:51,108 INFO    [__main__] BASELINE_COMPLETE policy=rr req=8 node=c7i.2xlarge status=ok
+2026-12-06 04:30:51,382 INFO    [__main__] BASELINE_COMPLETE policy=rr req=11 node=c7i.2xlarge status=ok
+2026-12-06 04:30:51,481 INFO    [__main__] BASELINE_COMPLETE policy=rr req=13 node=c7a.2xlarge status=ok
+2026-12-06 04:30:54,239 INFO    [__main__] BASELINE_COMPLETE policy=rr req=16 node=c7a.2xlarge status=ok
+2026-12-06 04:31:19,310 INFO    [__main__] BASELINE_COMPLETE policy=rr req=14 node=c7i.2xlarge status=ok
+2026-12-06 04:31:22,057 INFO    [__main__] BASELINE_COMPLETE policy=rr req=19 node=c7a.2xlarge status=ok
+2026-12-06 04:31:23,562 INFO    [__main__] BASELINE_COMPLETE policy=rr req=20 node=c7i.2xlarge status=ok
+2026-12-06 04:31:25,878 INFO    [__main__] BASELINE_COMPLETE policy=rr req=17 node=c7i.2xlarge status=ok
+2026-12-06 04:31:37,581 INFO    [__main__] BASELINE_COMPLETE policy=rr req=22 node=c7a.2xlarge status=ok
+2026-12-06 04:32:03,421 INFO    [__main__] BASELINE_COMPLETE policy=rr req=23 node=c7i.2xlarge status=ok
+2026-12-06 04:32:11,149 INFO    [__main__] BASELINE_COMPLETE policy=rr req=25 node=c7a.2xlarge status=ok
+2026-12-06 04:32:22,861 INFO    [__main__] BASELINE_COMPLETE policy=rr req=26 node=c7i.2xlarge status=ok
+2026-12-06 04:32:56,063 INFO    [__main__] BASELINE_COMPLETE policy=rr req=28 node=c7a.2xlarge status=ok
+2026-12-06 04:32:57,221 INFO    [__main__] BASELINE_COMPLETE policy=rr req=9 node=m8g.xlarge status=ok
+2026-12-06 04:32:58,638 INFO    [__main__] BASELINE_COMPLETE policy=rr req=6 node=m8g.xlarge status=ok
+2026-12-06 04:33:01,840 INFO    [__main__] BASELINE_COMPLETE policy=rr req=31 node=c7a.2xlarge status=ok
+2026-12-06 04:33:13,687 INFO    [__main__] BASELINE_COMPLETE policy=rr req=29 node=c7i.2xlarge status=ok
+2026-12-06 04:33:20,012 INFO    [__main__] BASELINE_COMPLETE policy=rr req=12 node=m8g.xlarge status=ok
+2026-12-06 04:33:21,212 INFO    [__main__] BASELINE_COMPLETE policy=rr req=32 node=c7i.2xlarge status=ok
+2026-12-06 04:33:36,626 INFO    [__main__] BASELINE_COMPLETE policy=rr req=34 node=c7a.2xlarge status=ok
+2026-12-06 04:33:44,810 INFO    [__main__] BASELINE_COMPLETE policy=rr req=15 node=m8g.xlarge status=ok
+2026-12-06 04:33:52,258 INFO    [__main__] BASELINE_COMPLETE policy=rr req=37 node=c7a.2xlarge status=ok
+2026-12-06 04:34:00,747 INFO    [__main__] BASELINE_COMPLETE policy=rr req=38 node=c7i.2xlarge status=ok
+2026-12-06 04:34:02,154 INFO    [__main__] BASELINE_COMPLETE policy=rr req=35 node=c7i.2xlarge status=ok
+2026-12-06 04:34:09,558 INFO    [__main__] BASELINE_COMPLETE policy=rr req=18 node=m8g.xlarge status=ok
+2026-12-06 04:34:19,307 INFO    [__main__] BASELINE_COMPLETE policy=rr req=43 node=c7a.2xlarge status=ok
+2026-12-06 04:34:21,242 INFO    [__main__] BASELINE_COMPLETE policy=rr req=40 node=c7a.2xlarge status=ok
+2026-12-06 04:34:28,050 INFO    [__main__] BASELINE_COMPLETE policy=rr req=49 node=c7a.2xlarge status=ok
+2026-12-06 04:34:38,261 INFO    [__main__] BASELINE_COMPLETE policy=rr req=46 node=c7a.2xlarge status=ok
+2026-12-06 04:34:39,450 INFO    [__main__] BASELINE_COMPLETE policy=rr req=41 node=c7i.2xlarge status=ok
+2026-12-06 04:34:41,112 INFO    [__main__] BASELINE_COMPLETE policy=rr req=44 node=c7i.2xlarge status=ok
+2026-12-06 04:34:45,052 INFO    [__main__] BASELINE_COMPLETE policy=rr req=52 node=c7a.2xlarge status=ok
+2026-12-06 04:34:50,317 INFO    [__main__] BASELINE_COMPLETE policy=rr req=55 node=c7a.2xlarge status=ok
+2026-12-06 04:34:56,565 INFO    [__main__] BASELINE_COMPLETE policy=rr req=21 node=m8g.xlarge status=ok
+2026-12-06 04:35:15,184 INFO    [__main__] BASELINE_COMPLETE policy=rr req=47 node=c7i.2xlarge status=ok
+2026-12-06 04:35:16,143 INFO    [__main__] BASELINE_COMPLETE policy=rr req=58 node=c7a.2xlarge status=ok
+2026-12-06 04:35:20,057 INFO    [__main__] BASELINE_COMPLETE policy=rr req=50 node=c7i.2xlarge status=ok
+2026-12-06 04:35:25,732 INFO    [__main__] BASELINE_COMPLETE policy=rr req=61 node=c7a.2xlarge status=ok
+2026-12-06 04:35:47,077 INFO    [__main__] BASELINE_COMPLETE policy=rr req=27 node=m8g.xlarge status=ok
+2026-12-06 04:35:51,625 INFO    [__main__] BASELINE_COMPLETE policy=rr req=24 node=m8g.xlarge status=ok
+2026-12-06 04:35:51,625 INFO    [__main__] BASELINE_COMPLETE policy=rr req=30 node=m8g.xlarge status=ok
+2026-12-06 04:35:52,696 INFO    [__main__] BASELINE_COMPLETE policy=rr req=53 node=c7i.2xlarge status=ok
+2026-12-06 04:35:54,679 INFO    [__main__] BASELINE_COMPLETE policy=rr req=64 node=c7a.2xlarge status=ok
+2026-12-06 04:35:57,645 INFO    [__main__] BASELINE_COMPLETE policy=rr req=67 node=c7a.2xlarge status=ok
+2026-12-06 04:36:03,637 INFO    [__main__] BASELINE_COMPLETE policy=rr req=73 node=c7a.2xlarge status=ok
+2026-12-06 04:36:11,070 INFO    [__main__] BASELINE_COMPLETE policy=rr req=70 node=c7a.2xlarge status=ok
+2026-12-06 04:36:24,670 INFO    [__main__] BASELINE_COMPLETE policy=rr req=56 node=c7i.2xlarge status=ok
+2026-12-06 04:36:32,563 INFO    [__main__] BASELINE_COMPLETE policy=rr req=59 node=c7i.2xlarge status=ok
+2026-12-06 04:36:36,839 INFO    [__main__] BASELINE_COMPLETE policy=rr req=76 node=c7a.2xlarge status=ok
+2026-12-06 04:36:37,675 INFO    [__main__] BASELINE_COMPLETE policy=rr req=62 node=c7i.2xlarge status=ok
+2026-12-06 04:36:44,205 INFO    [__main__] BASELINE_COMPLETE policy=rr req=65 node=c7i.2xlarge status=ok
+2026-12-06 04:36:46,179 INFO    [__main__] BASELINE_COMPLETE policy=rr req=82 node=c7a.2xlarge status=ok
+2026-12-06 04:36:49,565 INFO    [__main__] BASELINE_COMPLETE policy=rr req=68 node=c7i.2xlarge status=ok
+2026-12-06 04:36:52,539 INFO    [__main__] BASELINE_COMPLETE policy=rr req=79 node=c7a.2xlarge status=ok
+2026-12-06 04:36:56,163 INFO    [__main__] BASELINE_COMPLETE policy=rr req=71 node=c7i.2xlarge status=ok
+2026-12-06 04:36:58,152 INFO    [__main__] BASELINE_COMPLETE policy=rr req=74 node=c7i.2xlarge status=ok
+2026-12-06 04:36:58,971 INFO    [__main__] BASELINE_COMPLETE policy=rr req=85 node=c7a.2xlarge status=ok
+2026-12-06 04:37:11,139 INFO    [__main__] BASELINE_COMPLETE policy=rr req=88 node=c7a.2xlarge status=ok
+2026-12-06 04:37:16,452 INFO    [__main__] BASELINE_COMPLETE policy=rr req=80 node=c7i.2xlarge status=ok
+2026-12-06 04:37:17,508 INFO    [__main__] BASELINE_COMPLETE policy=rr req=77 node=c7i.2xlarge status=ok
+2026-12-06 04:37:25,018 INFO    [__main__] BASELINE_COMPLETE policy=rr req=86 node=c7i.2xlarge status=ok
+2026-12-06 04:37:28,212 INFO    [__main__] BASELINE_COMPLETE policy=rr req=83 node=c7i.2xlarge status=ok
+2026-12-06 04:37:34,379 INFO    [__main__] BASELINE_COMPLETE policy=rr req=91 node=c7a.2xlarge status=ok
+2026-12-06 04:37:44,455 INFO    [__main__] BASELINE_COMPLETE policy=rr req=89 node=c7i.2xlarge status=ok
+2026-12-06 04:37:51,304 INFO    [__main__] BASELINE_COMPLETE policy=rr req=92 node=c7i.2xlarge status=ok
+2026-12-06 04:37:58,336 INFO    [__main__] BASELINE_COMPLETE policy=rr req=95 node=c7i.2xlarge status=ok
+2026-12-06 04:38:02,673 INFO    [__main__] BASELINE_COMPLETE policy=rr req=33 node=m8g.xlarge status=ok
+2026-12-06 04:38:05,130 INFO    [__main__] BASELINE_COMPLETE policy=rr req=39 node=m8g.xlarge status=ok
+2026-12-06 04:38:07,928 INFO    [__main__] BASELINE_COMPLETE policy=rr req=36 node=m8g.xlarge status=ok
+2026-12-06 04:38:10,689 INFO    [__main__] BASELINE_COMPLETE policy=rr req=42 node=m8g.xlarge status=ok
+2026-12-06 04:38:11,462 INFO    [__main__] BASELINE_COMPLETE policy=rr req=97 node=c7a.2xlarge status=ok
+2026-12-06 04:38:13,169 INFO    [__main__] BASELINE_COMPLETE policy=rr req=94 node=c7a.2xlarge status=ok
+2026-12-06 04:38:13,478 INFO    [__main__] BASELINE_COMPLETE policy=rr req=98 node=c7i.2xlarge status=ok
+2026-12-06 04:38:15,901 INFO    [__main__] BASELINE_COMPLETE policy=rr req=45 node=m8g.xlarge status=ok
+2026-12-06 04:38:21,648 INFO    [__main__] BASELINE_COMPLETE policy=rr req=48 node=m8g.xlarge status=ok
+2026-12-06 04:38:22,681 INFO    [__main__] BASELINE_COMPLETE policy=rr req=51 node=m8g.xlarge status=ok
+2026-12-06 04:38:24,447 INFO    [__main__] BASELINE_COMPLETE policy=rr req=54 node=m8g.xlarge status=ok
+2026-12-06 04:38:31,710 INFO    [__main__] BASELINE_COMPLETE policy=rr req=100 node=c7a.2xlarge status=ok
+2026-12-06 04:38:33,686 INFO    [__main__] BASELINE_COMPLETE policy=rr req=57 node=m8g.xlarge status=ok
+2026-12-06 04:38:37,186 INFO    [__main__] BASELINE_COMPLETE policy=rr req=101 node=c7i.2xlarge status=ok
+2026-12-06 04:38:47,596 INFO    [__main__] BASELINE_COMPLETE policy=rr req=104 node=c7i.2xlarge status=ok
+2026-12-06 04:38:52,372 INFO    [__main__] BASELINE_COMPLETE policy=rr req=103 node=c7a.2xlarge status=ok
+2026-12-06 04:39:32,619 INFO    [__main__] BASELINE_COMPLETE policy=rr req=110 node=c7i.2xlarge status=ok
+2026-12-06 04:39:47,097 INFO    [__main__] BASELINE_COMPLETE policy=rr req=109 node=c7a.2xlarge status=ok
+2026-12-06 04:39:48,287 INFO    [__main__] BASELINE_COMPLETE policy=rr req=106 node=c7a.2xlarge status=ok
+2026-12-06 04:39:48,991 INFO    [__main__] BASELINE_COMPLETE policy=rr req=112 node=c7a.2xlarge status=ok
+2026-12-06 04:39:55,952 INFO    [__main__] BASELINE_COMPLETE policy=rr req=118 node=c7a.2xlarge status=ok
+2026-12-06 04:40:01,251 INFO    [__main__] BASELINE_COMPLETE policy=rr req=107 node=c7i.2xlarge status=ok
+2026-12-06 04:40:14,487 INFO    [__main__] BASELINE_COMPLETE policy=rr req=116 node=c7i.2xlarge status=ok
+2026-12-06 04:40:16,208 INFO    [__main__] BASELINE_COMPLETE policy=rr req=113 node=c7i.2xlarge status=ok
+2026-12-06 04:40:19,167 INFO    [__main__] BASELINE_COMPLETE policy=rr req=115 node=c7a.2xlarge status=ok
+2026-12-06 04:40:19,683 INFO    [__main__] BASELINE_COMPLETE policy=rr req=60 node=m8g.xlarge status=ok
+2026-12-06 04:40:33,869 INFO    [__main__] BASELINE_COMPLETE policy=rr req=121 node=c7a.2xlarge status=ok
+2026-12-06 04:40:51,721 INFO    [__main__] BASELINE_COMPLETE policy=rr req=122 node=c7i.2xlarge status=ok
+2026-12-06 04:40:51,863 INFO    [__main__] BASELINE_COMPLETE policy=rr req=63 node=m8g.xlarge status=ok
+2026-12-06 04:40:56,809 INFO    [__main__] BASELINE_COMPLETE policy=rr req=119 node=c7i.2xlarge status=ok
+2026-12-06 04:40:58,476 INFO    [__main__] BASELINE_COMPLETE policy=rr req=66 node=m8g.xlarge status=ok
+2026-12-06 04:40:59,303 INFO    [__main__] BASELINE_COMPLETE policy=rr req=124 node=c7a.2xlarge status=ok
+2026-12-06 04:41:01,769 INFO    [__main__] BASELINE_COMPLETE policy=rr req=127 node=c7a.2xlarge status=ok
+2026-12-06 04:41:26,495 INFO    [__main__] BASELINE_COMPLETE policy=rr req=130 node=c7a.2xlarge status=ok
+2026-12-06 04:41:33,171 INFO    [__main__] BASELINE_COMPLETE policy=rr req=128 node=c7i.2xlarge status=ok
+2026-12-06 04:41:33,599 INFO    [__main__] BASELINE_COMPLETE policy=rr req=133 node=c7a.2xlarge status=ok
+2026-12-06 04:41:38,116 INFO    [__main__] BASELINE_COMPLETE policy=rr req=125 node=c7i.2xlarge status=ok
+2026-12-06 04:41:49,297 INFO    [__main__] BASELINE_COMPLETE policy=rr req=72 node=m8g.xlarge status=ok
+2026-12-06 04:41:50,261 INFO    [__main__] BASELINE_COMPLETE policy=rr req=134 node=c7i.2xlarge status=ok
+2026-12-06 04:41:50,924 INFO    [__main__] BASELINE_COMPLETE policy=rr req=131 node=c7i.2xlarge status=ok
+2026-12-06 04:41:52,295 INFO    [__main__] BASELINE_COMPLETE policy=rr req=139 node=c7a.2xlarge status=ok
+2026-12-06 04:41:56,161 INFO    [__main__] BASELINE_COMPLETE policy=rr req=136 node=c7a.2xlarge status=ok
+2026-12-06 04:41:58,680 INFO    [__main__] BASELINE_COMPLETE policy=rr req=145 node=c7a.2xlarge status=ok
+2026-12-06 04:42:01,688 INFO    [__main__] BASELINE_COMPLETE policy=rr req=140 node=c7i.2xlarge status=ok
+2026-12-06 04:42:03,715 INFO    [__main__] BASELINE_COMPLETE policy=rr req=142 node=c7a.2xlarge status=ok
+2026-12-06 04:42:13,840 INFO    [__main__] BASELINE_COMPLETE policy=rr req=69 node=m8g.xlarge status=ok
+2026-12-06 04:42:27,368 INFO    [__main__] BASELINE_COMPLETE policy=rr req=137 node=c7i.2xlarge status=ok
+2026-12-06 04:42:43,874 INFO    [__main__] BASELINE_COMPLETE policy=rr req=151 node=c7a.2xlarge status=ok
+2026-12-06 04:42:45,086 INFO    [__main__] BASELINE_COMPLETE policy=rr req=148 node=c7a.2xlarge status=ok
+2026-12-06 04:42:48,822 INFO    [__main__] BASELINE_COMPLETE policy=rr req=75 node=m8g.xlarge status=ok
+2026-12-06 04:42:50,051 INFO    [__main__] BASELINE_COMPLETE policy=rr req=78 node=m8g.xlarge status=ok
+2026-12-06 04:42:51,143 INFO    [__main__] BASELINE_COMPLETE policy=rr req=157 node=c7a.2xlarge status=ok
+2026-12-06 04:42:52,699 INFO    [__main__] BASELINE_COMPLETE policy=rr req=160 node=c7a.2xlarge status=ok
+2026-12-06 04:42:55,748 INFO    [__main__] BASELINE_COMPLETE policy=rr req=154 node=c7a.2xlarge status=ok
+2026-12-06 04:42:56,042 INFO    [__main__] BASELINE_COMPLETE policy=rr req=146 node=c7i.2xlarge status=ok
+2026-12-06 04:42:56,853 INFO    [__main__] BASELINE_COMPLETE policy=rr req=143 node=c7i.2xlarge status=ok
+2026-12-06 04:43:00,378 INFO    [__main__] BASELINE_COMPLETE policy=rr req=163 node=c7a.2xlarge status=ok
+2026-12-06 04:43:09,693 INFO    [__main__] BASELINE_COMPLETE policy=rr req=81 node=m8g.xlarge status=ok
+2026-12-06 04:43:14,690 INFO    [__main__] BASELINE_COMPLETE policy=rr req=152 node=c7i.2xlarge status=ok
+2026-12-06 04:43:21,556 INFO    [__main__] BASELINE_COMPLETE policy=rr req=149 node=c7i.2xlarge status=ok
+2026-12-06 04:43:27,551 INFO    [__main__] BASELINE_COMPLETE policy=rr req=169 node=c7a.2xlarge status=ok
+2026-12-06 04:43:29,501 INFO    [__main__] BASELINE_COMPLETE policy=rr req=166 node=c7a.2xlarge status=ok
+2026-12-06 04:43:42,098 INFO    [__main__] BASELINE_COMPLETE policy=rr req=155 node=c7i.2xlarge status=ok
+2026-12-06 04:43:43,194 INFO    [__main__] BASELINE_COMPLETE policy=rr req=161 node=c7i.2xlarge status=ok
+2026-12-06 04:43:48,217 INFO    [__main__] BASELINE_COMPLETE policy=rr req=158 node=c7i.2xlarge status=ok
+2026-12-06 04:43:55,544 INFO    [__main__] BASELINE_COMPLETE policy=rr req=84 node=m8g.xlarge status=ok
+2026-12-06 04:43:58,486 INFO    [__main__] BASELINE_COMPLETE policy=rr req=172 node=c7a.2xlarge status=ok
+2026-12-06 04:44:05,969 INFO    [__main__] BASELINE_COMPLETE policy=rr req=87 node=m8g.xlarge status=ok
+2026-12-06 04:44:17,646 INFO    [__main__] BASELINE_COMPLETE policy=rr req=164 node=c7i.2xlarge status=ok
+2026-12-06 04:44:27,158 INFO    [__main__] BASELINE_COMPLETE policy=rr req=175 node=c7a.2xlarge status=ok
+2026-12-06 04:44:31,483 INFO    [__main__] BASELINE_COMPLETE policy=rr req=178 node=c7a.2xlarge status=ok
+2026-12-06 04:44:59,808 INFO    [__main__] BASELINE_COMPLETE policy=rr req=170 node=c7i.2xlarge status=ok
+2026-12-06 04:45:28,458 INFO    [__main__] BASELINE_COMPLETE policy=rr req=167 node=c7i.2xlarge status=ok
+2026-12-06 04:45:42,645 INFO    [__main__] BASELINE_COMPLETE policy=rr req=173 node=c7i.2xlarge status=ok
+2026-12-06 04:45:59,058 INFO    [__main__] BASELINE_COMPLETE policy=rr req=90 node=m8g.xlarge status=ok
+2026-12-06 04:46:09,925 INFO    [__main__] BASELINE_COMPLETE policy=rr req=93 node=m8g.xlarge status=ok
+2026-12-06 04:46:12,086 INFO    [__main__] BASELINE_COMPLETE policy=rr req=176 node=c7i.2xlarge status=ok
+2026-12-06 04:46:19,956 INFO    [__main__] BASELINE_COMPLETE policy=rr req=179 node=c7i.2xlarge status=ok
+2026-12-06 04:47:55,453 INFO    [__main__] BASELINE_COMPLETE policy=rr req=96 node=m8g.xlarge status=ok
+2026-12-06 04:47:59,678 INFO    [__main__] BASELINE_COMPLETE policy=rr req=99 node=m8g.xlarge status=ok
+2026-12-06 04:48:06,854 INFO    [__main__] BASELINE_COMPLETE policy=rr req=102 node=m8g.xlarge status=ok
+2026-12-06 04:49:33,445 INFO    [__main__] BASELINE_COMPLETE policy=rr req=105 node=m8g.xlarge status=ok
+2026-12-06 04:50:23,948 INFO    [__main__] BASELINE_COMPLETE policy=rr req=111 node=m8g.xlarge status=ok
+2026-12-06 04:51:12,316 INFO    [__main__] BASELINE_COMPLETE policy=rr req=108 node=m8g.xlarge status=ok
+2026-12-06 04:53:00,750 INFO    [__main__] BASELINE_COMPLETE policy=rr req=114 node=m8g.xlarge status=ok
+2026-12-06 04:53:08,453 INFO    [__main__] BASELINE_COMPLETE policy=rr req=117 node=m8g.xlarge status=ok
+2026-12-06 04:53:57,378 INFO    [__main__] BASELINE_COMPLETE policy=rr req=120 node=m8g.xlarge status=ok
+2026-12-06 04:54:00,162 INFO    [__main__] BASELINE_COMPLETE policy=rr req=123 node=m8g.xlarge status=ok
+2026-12-06 04:54:03,099 INFO    [__main__] BASELINE_COMPLETE policy=rr req=129 node=m8g.xlarge status=ok
+2026-12-06 04:54:53,366 INFO    [__main__] BASELINE_COMPLETE policy=rr req=132 node=m8g.xlarge status=ok
+2026-12-06 04:54:56,512 INFO    [__main__] BASELINE_COMPLETE policy=rr req=126 node=m8g.xlarge status=ok
+2026-12-06 04:55:03,716 INFO    [__main__] BASELINE_COMPLETE policy=rr req=138 node=m8g.xlarge status=ok
+2026-12-06 04:55:04,505 INFO    [__main__] BASELINE_COMPLETE policy=rr req=135 node=m8g.xlarge status=ok
+2026-12-06 04:56:54,155 INFO    [__main__] BASELINE_COMPLETE policy=rr req=141 node=m8g.xlarge status=ok
+2026-12-06 04:56:59,695 INFO    [__main__] BASELINE_COMPLETE policy=rr req=147 node=m8g.xlarge status=ok
+2026-12-06 04:57:19,711 INFO    [__main__] BASELINE_COMPLETE policy=rr req=153 node=m8g.xlarge status=error
+2026-12-06 04:57:22,032 INFO    [__main__] BASELINE_COMPLETE policy=rr req=144 node=m8g.xlarge status=ok
+2026-12-06 04:57:33,113 INFO    [__main__] BASELINE_COMPLETE policy=rr req=150 node=m8g.xlarge status=ok
+2026-12-06 04:57:39,956 INFO    [__main__] BASELINE_COMPLETE policy=rr req=156 node=m8g.xlarge status=ok
+2026-12-06 04:57:44,182 INFO    [__main__] BASELINE_COMPLETE policy=rr req=159 node=m8g.xlarge status=ok
+2026-12-06 04:58:25,006 INFO    [__main__] BASELINE_COMPLETE policy=rr req=168 node=m8g.xlarge status=error
+2026-12-06 04:58:48,651 INFO    [__main__] BASELINE_COMPLETE policy=rr req=171 node=m8g.xlarge status=error
+2026-12-06 04:59:04,961 INFO    [__main__] BASELINE_COMPLETE policy=rr req=174 node=m8g.xlarge status=error
+2026-12-06 04:59:18,382 INFO    [__main__] BASELINE_COMPLETE policy=rr req=177 node=m8g.xlarge status=error
+2026-12-06 04:59:35,309 INFO    [__main__] BASELINE_COMPLETE policy=rr req=162 node=m8g.xlarge status=ok
+2026-12-06 04:59:37,890 INFO    [__main__] BASELINE_COMPLETE policy=rr req=165 node=m8g.xlarge status=ok
+2026-12-06 04:59:37,925 DEBUG   [httpcore2.connection] close.started
+2026-12-06 04:59:37,926 DEBUG   [httpcore2.connection] close.complete

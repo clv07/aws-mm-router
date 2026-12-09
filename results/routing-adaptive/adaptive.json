@@ -1,0 +1,80 @@
+{
+  "signature": {
+    "version": 2,
+    "output_mode": "natural",
+    "nodes": {
+      "c7a.2xlarge": {
+        "url": "http://127.0.0.1:18080",
+        "model": "Qwen2.5-Omni-3B-Q8_0",
+        "slots": 2,
+        "server_build": "b11960-8642541b2",
+        "context_per_slot": 4096,
+        "calibration_id": null
+      },
+      "c7i.2xlarge": {
+        "url": "http://127.0.0.1:18081",
+        "model": "Qwen2.5-Omni-3B-Q8_0",
+        "slots": 2,
+        "server_build": "b11960-8642541b2",
+        "context_per_slot": 4096,
+        "calibration_id": null
+      },
+      "m8g.xlarge": {
+        "url": "http://127.0.0.1:18082",
+        "model": "Qwen2.5-Omni-3B-Q8_0",
+        "slots": 2,
+        "server_build": "b11960-8642541b2",
+        "context_per_slot": 4096,
+        "calibration_id": null
+      }
+    }
+  },
+  "stage_params": {
+    "c7a.2xlarge": {
+      "image_encode_base": -0.10493166666666687,
+      "image_encode_per_image": 2.5895276666666667,
+      "audio_encode_base": 2.3788850000000004,
+      "audio_encode_per_second": 0.11777689999999999,
+      "prefill_s_per_token": 0.006764192045454546,
+      "decode_s_per_token": 0.08593782926829269
+    },
+    "c7i.2xlarge": {
+      "image_encode_base": -0.39707733333333284,
+      "image_encode_per_image": 5.537011333333333,
+      "audio_encode_base": 4.77719,
+      "audio_encode_per_second": 0.23564459999999998,
+      "prefill_s_per_token": 0.006663510227272727,
+      "decode_s_per_token": 0.07425691509433963
+    },
+    "m8g.xlarge": {
+      "image_encode_base": -1.3397313333333312,
+      "image_encode_per_image": 15.335234333333332,
+      "audio_encode_base": 21.85868333333334,
+      "audio_encode_per_second": 1.0922921666666665,
+      "prefill_s_per_token": 0.019208144318181818,
+      "decode_s_per_token": 0.04683726363636363
+    }
+  },
+  "prompt_tokens_by_run": {
+    "00": 27.0,
+    "01": 531.0,
+    "02": 1043.0,
+    "03": 3091.0,
+    "04": 385.0,
+    "05": 880.0,
+    "06": 1529.0,
+    "07": 777.0,
+    "08": 1527.0
+  },
+  "output_tokens_by_run": {
+    "00": 15.0,
+    "01": 128.0,
+    "02": 128.0,
+    "03": 103.0,
+    "04": 128.0,
+    "05": 106.0,
+    "06": 111.0,
+    "07": 40.0,
+    "08": 116.0
+  }
+}
