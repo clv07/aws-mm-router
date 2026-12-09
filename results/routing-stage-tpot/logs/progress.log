@@ -1,0 +1,22 @@
+=== poisson-load0.6-s1 stage start 22:08:32
+=== poisson-load0.6-s1 stage exit=0 22:25:20
+=== poisson-load0.6-s1 stage-tpot start 22:25:20
+=== poisson-load0.6-s1 stage-tpot exit=0 22:42:08
+=== poisson-load0.8-s1 stage start 22:42:08
+=== poisson-load0.8-s1 stage exit=0 22:58:43
+=== poisson-load0.8-s1 stage-tpot start 22:58:43
+=== poisson-load0.8-s1 stage-tpot exit=0 23:15:22
+=== poisson-load1.0-s1 stage start 23:15:22
+=== poisson-load1.0-s1 stage exit=0 23:32:21
+=== poisson-load1.0-s1 stage-tpot start 23:32:21
+=== poisson-load1.0-s1 stage-tpot exit=0 23:49:34
+=== all done 23:49:34
+=== poisson-load1.2-s1 stage start 05:09:51
+=== poisson-load1.2-s1 stage exit=0 05:27:33
+=== poisson-load1.2-s1 stage-tpot start 05:27:33
+=== poisson-load1.2-s1 stage-tpot exit=0 05:45:11
+=== poisson-load1.4-s1 stage start 05:45:11
+=== poisson-load1.4-s1 stage exit=0 06:03:13
+=== poisson-load1.4-s1 stage-tpot start 06:03:13
+=== poisson-load1.4-s1 stage-tpot exit=0 06:21:17
+=== all done 06:21:17
