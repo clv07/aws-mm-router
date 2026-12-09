@@ -1,0 +1,320 @@
+2026-12-09 03:35:08,933 INFO    [__main__] RUN_LOG path=logs/least_20261209T033508Z.log policy=least run_id=20261209T033508Z
+[transformers] PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+2026-12-09 03:35:10,018 DEBUG   [fsspec.local] open file: /home/ubuntu/lilian/aws-mm-router/dataset/cnn_dailymail/dataset/dataset_dict.json
+2026-12-09 03:35:10,043 DEBUG   [httpcore2.connection] connect_tcp.started host='huggingface.co' port=443 local_address=None timeout=None socket_options=None
+2026-12-09 03:35:10,050 DEBUG   [httpcore2.connection] connect_tcp.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x762dfc858e30>
+2026-12-09 03:35:10,050 DEBUG   [httpcore2.connection] start_tls.started ssl_context=<ssl.SSLContext object at 0x762dfbf2fa50> server_hostname='huggingface.co' timeout=None
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.connection] start_tls.complete return_value=<httpcore2._backends.sync.SyncStream object at 0x762dfc85a060>
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-09 03:35:10,058 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,149 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Wed, 09 Dec 2026 03:35:10 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-a/L3wA+Og5+7BNBh6CIZQ2f8YnY"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b18cc6e-1a604db32151a44917771f39;4919070e-184c-4b6a-b728-729d364fd2a1'), (b'RateLimit', b'"api";r=499;t=154'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 1060b90484c0f94092a0f1bfc61f7e9e.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'IRVIoQsd8pf3rO7jDffd19TLqb3zgIeUiKlOLyY1pU75DKop2U3mnA=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-09 03:35:10,150 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-09 03:35:10,150 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,150 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-09 03:35:10,150 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-09 03:35:10,150 DEBUG   [httpcore2.http11] response_closed.complete
+[transformers] Model config: tts_text_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151860. This may result in unexpected behavior.
+[transformers] Model config: tts_text_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151861. This may result in unexpected behavior.
+[transformers] Model config: tts_text_pad_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151859. This may result in unexpected behavior.
+[transformers] Model config: vision_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151652. This may result in unexpected behavior.
+[transformers] Model config: vision_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151653. This may result in unexpected behavior.
+[transformers] Model config: audio_start_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151647. This may result in unexpected behavior.
+[transformers] Model config: audio_end_token_id must be `None` or an integer within the vocabulary (between 0 and 8447), got 151648. This may result in unexpected behavior.
+2026-12-09 03:35:10,186 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,187 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-09 03:35:10,187 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,187 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-09 03:35:10,187 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,274 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 404, b'Not Found', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Content-Length', b'64'), (b'Connection', b'keep-alive'), (b'Date', b'Wed, 09 Dec 2026 03:35:10 GMT'), (b'ETag', b'W/"40-09f9IAqP13xarAhQxFS2W8rvRkM"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b18cc6e-762325825e6a173014b085b8;a9255503-3c7f-4143-976a-eb6455741adb'), (b'RateLimit', b'"api";r=498;t=154'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Error-Code', b'EntryNotFound'), (b'X-Error-Message', b'additional_chat_templates does not exist on "main"'), (b'X-Cache', b'Error from cloudfront'), (b'Via', b'1.1 1060b90484c0f94092a0f1bfc61f7e9e.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'Xa0S2TWNYeh6izgCHByWhQGbPRYNbuEq-byl0_ZQJbXdTPOiHfXR9g=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-09 03:35:10,274 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-12-09 03:35:10,274 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,274 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-09 03:35:10,274 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-09 03:35:10,274 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-09 03:35:10,275 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,275 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-09 03:35:10,276 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,276 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-09 03:35:10,276 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,375 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Wed, 09 Dec 2026 03:35:10 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"b4f-uNJjAxakdvS8PKytfhqvE8clxdQ"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b18cc6e-3496ad045e31cd5a3ebffd1f;c2bc5c12-a67c-42b0-9b8b-c7ea773e70cd'), (b'RateLimit', b'"api";r=497;t=154'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 1060b90484c0f94092a0f1bfc61f7e9e.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'aLIn0o9zZgAJ48XJCUB_Lay_Ag7FvYMACD-mDwcq3p3KdeAhUgM_iA=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-09 03:35:10,376 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-12-09 03:35:10,376 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,376 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-09 03:35:10,376 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-09 03:35:10,376 DEBUG   [httpcore2.http11] response_closed.complete
+2026-12-09 03:35:10,671 DEBUG   [httpcore2.http11] send_request_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,671 DEBUG   [httpcore2.http11] send_request_headers.complete
+2026-12-09 03:35:10,671 DEBUG   [httpcore2.http11] send_request_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,671 DEBUG   [httpcore2.http11] send_request_body.complete
+2026-12-09 03:35:10,671 DEBUG   [httpcore2.http11] receive_response_headers.started request=<Request [b'GET']>
+2026-12-09 03:35:10,770 DEBUG   [httpcore2.http11] receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Content-Type', b'application/json; charset=utf-8'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Date', b'Wed, 09 Dec 2026 03:35:10 GMT'), (b'content-encoding', b'gzip'), (b'ETag', b'W/"147f-a/L3wA+Og5+7BNBh6CIZQ2f8YnY"'), (b'X-Powered-By', b'huggingface-moon'), (b'X-Request-Id', b'Root=1-6b18cc6e-23f491a0538e8602404c4e81;cf351473-2898-4f19-9412-90c515ce01bc'), (b'RateLimit', b'"api";r=496;t=154'), (b'RateLimit-Policy', b'"fixed window";"api";q=500;w=300'), (b'cross-origin-opener-policy', b'same-origin'), (b'Referrer-Policy', b'strict-origin-when-cross-origin'), (b'Access-Control-Max-Age', b'86400'), (b'Access-Control-Allow-Origin', b'https://huggingface.co'), (b'Vary', b'Origin'), (b'vary', b'Accept-Encoding'), (b'Access-Control-Expose-Headers', b'X-Repo-Commit,X-HF-Warning,X-Request-Id,X-Error-Code,X-Error-Message,X-Total-Count,ETag,Link,Accept-Ranges,Content-Range,X-Linked-Size,X-Linked-ETag,X-Xet-Hash,RateLimit,RateLimit-Policy'), (b'X-Cache', b'Miss from cloudfront'), (b'Via', b'1.1 1060b90484c0f94092a0f1bfc61f7e9e.cloudfront.net (CloudFront)'), (b'X-Amz-Cf-Pop', b'HIO52-P5'), (b'Alt-Svc', b'h3=":443"; ma=86400'), (b'X-Amz-Cf-Id', b'Af8tEaSeSHomAzD1lwTxqB2eCct1OauvCwLHNNNr5P4tglYsE2OSAg=='), (b'Strict-Transport-Security', b'max-age=31536000')])
+2026-12-09 03:35:10,770 INFO    [httpx2] HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-Omni-3B "HTTP/1.1 200 OK"
+2026-12-09 03:35:10,770 DEBUG   [httpcore2.http11] receive_response_body.started request=<Request [b'GET']>
+2026-12-09 03:35:10,770 DEBUG   [httpcore2.http11] receive_response_body.complete
+2026-12-09 03:35:10,770 DEBUG   [httpcore2.http11] response_closed.started
+2026-12-09 03:35:10,771 DEBUG   [httpcore2.http11] response_closed.complete
+building requests
+  warmup m8g.xlarge chat: ok 0.9s
+  warmup c7i.2xlarge chat: ok 1.3s
+  warmup c7a.2xlarge chat: ok 1.4s
+  warmup m8g.xlarge text: ok 13.9s
+  warmup c7i.2xlarge text: ok 13.9s
+  warmup c7a.2xlarge text: ok 14.4s
+  warmup c7i.2xlarge image: ok 16.3s
+  warmup c7a.2xlarge image: ok 15.8s
+  warmup m8g.xlarge image: ok 25.5s
+  warmup c7a.2xlarge audio: ok 12.4s
+  warmup c7i.2xlarge audio: ok 17.1s
+  warmup m8g.xlarge audio: ok 49.2s
+predicted service time when alone, s (* = estimated from the other nodes):
+  node                 chat   txt512  txt1024  txt3072     img1     img2     img4    aud10    aud40     quac  visdialaudio-dialogues   gain  cap req/s
+  c7a.2xlarge         11.0     13.7     16.5     31.9     17.2     19.7     28.5     11.2     27.9      9.1      7.5     11.1    1.39      0.113
+  c7i.2xlarge          9.8     13.9     18.6     35.5     16.7     23.8     40.9     21.3     33.5      6.9     11.7     15.9    1.00      0.076
+  m8g.xlarge           5.7     13.4     25.9    126.8     31.8     50.9     99.7     48.8    110.9     13.0     27.8     49.8    1.02      0.046
+  cluster capacity for this mix ≈ 0.236 req/s (60% load = 0.141, 90% = 0.212); gain = slot_gain
+trace results/final/traces/mixed-load0.6-s1.csv: 112 requests, offered 0.125 req/s = 53% of predicted capacity
+2026-12-09 03:39:33,720 INFO    [router.router] Router initialized: policy=least nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+replaying 112 requests with policy least over ['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge']
+2026-12-09 03:39:55,173 INFO    [__main__] BASELINE_COMPLETE policy=least req=1 node=c7a.2xlarge status=ok
+     1 10 image=1 -> c7a.2xlarge (1 in flight): ok 8.1s, predicted 5.4s
+2026-12-09 03:40:07,168 INFO    [__main__] BASELINE_COMPLETE policy=least req=3 node=c7a.2xlarge status=ok
+     3 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:40:18,081 INFO    [__main__] BASELINE_COMPLETE policy=least req=4 node=c7i.2xlarge status=ok
+     4 09 text=642 -> c7i.2xlarge (1 in flight): ok 15.0s, predicted 6.9s
+2026-12-09 03:40:21,042 INFO    [__main__] BASELINE_COMPLETE policy=least req=2 node=m8g.xlarge status=ok
+     2 10 image=1 -> m8g.xlarge (1 in flight): ok 29.0s, predicted 27.3s
+2026-12-09 03:40:30,780 INFO    [__main__] BASELINE_COMPLETE policy=least req=6 node=c7a.2xlarge status=ok
+     6 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:40:39,838 INFO    [__main__] BASELINE_COMPLETE policy=least req=5 node=c7i.2xlarge status=ok
+     5 05 image=2 -> c7i.2xlarge (1 in flight): ok 21.0s, predicted 23.8s
+2026-12-09 03:40:40,909 INFO    [__main__] BASELINE_COMPLETE policy=least req=8 node=m8g.xlarge status=ok
+     8 09 text=665 -> m8g.xlarge (2 in flight): ok 13.0s, predicted 17.0s
+2026-12-09 03:40:44,600 INFO    [__main__] BASELINE_COMPLETE policy=least req=7 node=m8g.xlarge status=ok
+     7 00 chat=short -> m8g.xlarge (1 in flight): ok 18.0s, predicted 5.6s
+2026-12-09 03:40:48,251 INFO    [__main__] BASELINE_COMPLETE policy=least req=9 node=c7a.2xlarge status=ok
+     9 05 image=2 -> c7a.2xlarge (1 in flight): ok 15.9s, predicted 14.2s
+2026-12-09 03:41:06,375 INFO    [__main__] BASELINE_COMPLETE policy=least req=10 node=c7a.2xlarge status=ok
+    10 01 text=512 -> c7a.2xlarge (1 in flight): ok 14.4s, predicted 9.9s
+2026-12-09 03:41:16,660 INFO    [__main__] BASELINE_COMPLETE policy=least req=11 node=m8g.xlarge status=ok
+    11 00 chat=short -> m8g.xlarge (1 in flight): ok 5.9s, predicted 5.6s
+2026-12-09 03:41:19,835 INFO    [__main__] BASELINE_COMPLETE policy=least req=12 node=m8g.xlarge status=ok
+    12 00 chat=short -> m8g.xlarge (1 in flight): ok 1.8s, predicted 5.6s
+2026-12-09 03:41:37,852 INFO    [__main__] BASELINE_COMPLETE policy=least req=13 node=c7i.2xlarge status=ok
+    13 07 audio=10 -> c7i.2xlarge (1 in flight): ok 17.1s, predicted 21.3s
+2026-12-09 03:41:44,164 INFO    [__main__] BASELINE_COMPLETE policy=least req=14 node=c7a.2xlarge status=ok
+    14 00 chat=short -> c7a.2xlarge (1 in flight): ok 3.4s, predicted 7.9s
+2026-12-09 03:41:53,405 INFO    [__main__] BASELINE_COMPLETE policy=least req=16 node=m8g.xlarge status=ok
+    16 00 chat=short -> m8g.xlarge (1 in flight): ok 0.9s, predicted 5.6s
+2026-12-09 03:41:56,221 INFO    [__main__] BASELINE_COMPLETE policy=least req=15 node=c7a.2xlarge status=ok
+    15 04 image=1 -> c7a.2xlarge (1 in flight): ok 11.2s, predicted 12.3s
+2026-12-09 03:42:10,371 INFO    [__main__] BASELINE_COMPLETE policy=least req=17 node=m8g.xlarge status=ok
+    17 09 text=699 -> m8g.xlarge (1 in flight): ok 12.7s, predicted 12.7s
+2026-12-09 03:42:10,734 INFO    [__main__] BASELINE_COMPLETE policy=least req=18 node=c7a.2xlarge status=ok
+    18 00 chat=short -> c7a.2xlarge (1 in flight): ok 3.3s, predicted 7.9s
+2026-12-09 03:42:24,186 INFO    [__main__] BASELINE_COMPLETE policy=least req=20 node=c7a.2xlarge status=ok
+    20 00 chat=short -> c7a.2xlarge (1 in flight): ok 11.2s, predicted 7.9s
+2026-12-09 03:42:27,514 INFO    [__main__] BASELINE_COMPLETE policy=least req=24 node=m8g.xlarge status=ok
+    24 00 chat=short -> m8g.xlarge (2 in flight): ok 4.4s, predicted 10.7s
+2026-12-09 03:42:31,013 INFO    [__main__] BASELINE_COMPLETE policy=least req=21 node=m8g.xlarge status=ok
+    21 09 text=503 -> m8g.xlarge (1 in flight): ok 15.6s, predicted 12.7s
+2026-12-09 03:42:31,651 INFO    [__main__] BASELINE_COMPLETE policy=least req=22 node=c7i.2xlarge status=ok
+    22 11 audio=10.0 -> c7i.2xlarge (2 in flight): ok 16.2s, predicted 19.3s
+2026-12-09 03:42:33,920 INFO    [__main__] BASELINE_COMPLETE policy=least req=19 node=c7i.2xlarge status=ok
+    19 00 chat=short -> c7i.2xlarge (1 in flight): ok 24.8s, predicted 9.8s
+2026-12-09 03:42:49,748 INFO    [__main__] BASELINE_COMPLETE policy=least req=23 node=c7a.2xlarge status=ok
+    23 00 chat=short -> c7a.2xlarge (2 in flight): ok 34.2s, predicted 13.2s
+2026-12-09 03:42:58,237 INFO    [__main__] BASELINE_COMPLETE policy=least req=27 node=c7i.2xlarge status=ok
+    27 00 chat=short -> c7i.2xlarge (1 in flight): ok 5.6s, predicted 9.8s
+2026-12-09 03:42:59,024 INFO    [__main__] BASELINE_COMPLETE policy=least req=25 node=c7a.2xlarge status=ok
+    25 03 text=3072 -> c7a.2xlarge (3 in flight): ok 35.7s, predicted 28.3s
+2026-12-09 03:43:01,999 INFO    [__main__] BASELINE_COMPLETE policy=least req=26 node=m8g.xlarge status=ok
+    26 00 chat=short -> m8g.xlarge (1 in flight): ok 14.3s, predicted 5.6s
+2026-12-09 03:43:08,033 INFO    [__main__] BASELINE_COMPLETE policy=least req=28 node=m8g.xlarge status=ok
+    28 01 text=512 -> m8g.xlarge (2 in flight): ok 14.5s, predicted 13.2s
+2026-12-09 03:43:23,625 INFO    [__main__] BASELINE_COMPLETE policy=least req=29 node=c7a.2xlarge status=ok
+    29 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:43:48,955 INFO    [__main__] BASELINE_COMPLETE policy=least req=31 node=m8g.xlarge status=ok
+    31 00 chat=short -> m8g.xlarge (1 in flight): ok 1.4s, predicted 5.6s
+2026-12-09 03:43:48,966 INFO    [__main__] BASELINE_COMPLETE policy=least req=30 node=c7i.2xlarge status=ok
+    30 07 audio=10 -> c7i.2xlarge (1 in flight): ok 17.2s, predicted 21.3s
+2026-12-09 03:43:53,100 INFO    [__main__] BASELINE_COMPLETE policy=least req=32 node=c7a.2xlarge status=ok
+    32 09 text=558 -> c7a.2xlarge (1 in flight): ok 5.4s, predicted 6.5s
+2026-12-09 03:44:03,634 INFO    [__main__] BASELINE_COMPLETE policy=least req=33 node=c7i.2xlarge status=ok
+    33 01 text=512 -> c7i.2xlarge (1 in flight): ok 12.1s, predicted 13.9s
+2026-12-09 03:44:14,674 INFO    [__main__] BASELINE_COMPLETE policy=least req=34 node=c7i.2xlarge status=ok
+    34 09 text=593 -> c7i.2xlarge (1 in flight): ok 7.4s, predicted 6.9s
+2026-12-09 03:44:36,366 INFO    [__main__] BASELINE_COMPLETE policy=least req=35 node=c7i.2xlarge status=ok
+    35 00 chat=short -> c7i.2xlarge (1 in flight): ok 9.7s, predicted 9.8s
+2026-12-09 03:44:56,633 INFO    [__main__] BASELINE_COMPLETE policy=least req=38 node=c7i.2xlarge status=ok
+    38 00 chat=short -> c7i.2xlarge (1 in flight): ok 4.6s, predicted 9.8s
+2026-12-09 03:45:11,229 INFO    [__main__] BASELINE_COMPLETE policy=least req=37 node=c7a.2xlarge status=ok
+    37 02 text=1024 -> c7a.2xlarge (1 in flight): ok 20.9s, predicted 11.9s
+2026-12-09 03:45:20,222 INFO    [__main__] BASELINE_COMPLETE policy=least req=40 node=c7i.2xlarge status=ok
+    40 11 audio=10.0 -> c7i.2xlarge (2 in flight): ok 17.5s, predicted 23.3s
+2026-12-09 03:45:20,388 INFO    [__main__] BASELINE_COMPLETE policy=least req=41 node=c7a.2xlarge status=ok
+    41 09 text=668 -> c7a.2xlarge (2 in flight): ok 16.0s, predicted 6.5s
+2026-12-09 03:45:22,397 INFO    [__main__] BASELINE_COMPLETE policy=least req=39 node=c7i.2xlarge status=ok
+    39 00 chat=short -> c7i.2xlarge (1 in flight): ok 22.0s, predicted 9.8s
+2026-12-09 03:45:24,011 INFO    [__main__] BASELINE_COMPLETE policy=least req=43 node=c7a.2xlarge status=ok
+    43 00 chat=short -> c7a.2xlarge (2 in flight): ok 8.9s, predicted 7.9s
+2026-12-09 03:45:34,153 INFO    [__main__] BASELINE_COMPLETE policy=least req=45 node=c7a.2xlarge status=ok
+    45 10 image=1 -> c7a.2xlarge (1 in flight): ok 7.7s, predicted 5.4s
+2026-12-09 03:45:34,759 INFO    [__main__] BASELINE_COMPLETE policy=least req=44 node=c7i.2xlarge status=ok
+    44 00 chat=short -> c7i.2xlarge (1 in flight): ok 9.8s, predicted 9.8s
+2026-12-09 03:45:40,461 INFO    [__main__] BASELINE_COMPLETE policy=least req=46 node=c7a.2xlarge status=ok
+    46 00 chat=short -> c7a.2xlarge (2 in flight): ok 11.4s, predicted 10.7s
+2026-12-09 03:45:52,752 INFO    [__main__] BASELINE_COMPLETE policy=least req=47 node=c7a.2xlarge status=ok
+    47 00 chat=short -> c7a.2xlarge (1 in flight): ok 6.4s, predicted 7.9s
+2026-12-09 03:45:58,893 INFO    [__main__] BASELINE_COMPLETE policy=least req=49 node=c7a.2xlarge status=ok
+    49 00 chat=short -> c7a.2xlarge (2 in flight): ok 7.7s, predicted 11.0s
+2026-12-09 03:46:08,725 INFO    [__main__] BASELINE_COMPLETE policy=least req=48 node=c7i.2xlarge status=ok
+    48 04 image=1 -> c7i.2xlarge (1 in flight): ok 20.6s, predicted 16.7s
+2026-12-09 03:46:46,551 INFO    [__main__] BASELINE_COMPLETE policy=least req=50 node=c7a.2xlarge status=ok
+    50 11 audio=10.0 -> c7a.2xlarge (1 in flight): ok 12.0s, predicted 8.0s
+2026-12-09 03:47:05,358 INFO    [__main__] BASELINE_COMPLETE policy=least req=42 node=m8g.xlarge status=ok
+2026-12-09 03:47:05,359 INFO    [__main__] BASELINE_COMPLETE policy=least req=36 node=m8g.xlarge status=ok
+    42 00 chat=short -> m8g.xlarge (2 in flight): ok 112.1s, predicted 107.1s    36 03 text=3072 -> m8g.xlarge (1 in flight): ok 135.3s, predicted 124.7s
+
+2026-12-09 03:47:09,390 INFO    [__main__] BASELINE_COMPLETE policy=least req=52 node=m8g.xlarge status=ok
+    52 00 chat=short -> m8g.xlarge (1 in flight): ok 1.5s, predicted 5.6s
+2026-12-09 03:47:15,593 INFO    [__main__] BASELINE_COMPLETE policy=least req=53 node=c7a.2xlarge status=ok
+    53 09 text=723 -> c7a.2xlarge (1 in flight): ok 6.8s, predicted 6.5s
+2026-12-09 03:47:18,540 INFO    [__main__] BASELINE_COMPLETE policy=least req=51 node=c7i.2xlarge status=ok
+    51 10 image=1 -> c7i.2xlarge (1 in flight): ok 11.0s, predicted 11.7s
+2026-12-09 03:47:45,518 INFO    [__main__] BASELINE_COMPLETE policy=least req=55 node=c7a.2xlarge status=ok
+    55 00 chat=short -> c7a.2xlarge (1 in flight): ok 11.0s, predicted 7.9s
+2026-12-09 03:47:53,085 INFO    [__main__] BASELINE_COMPLETE policy=least req=56 node=c7i.2xlarge status=ok
+    56 09 text=756 -> c7i.2xlarge (1 in flight): ok 12.5s, predicted 6.9s
+2026-12-09 03:47:58,019 INFO    [__main__] BASELINE_COMPLETE policy=least req=57 node=c7a.2xlarge status=ok
+    57 07 audio=10 -> c7a.2xlarge (2 in flight): ok 12.5s, predicted 8.0s
+2026-12-09 03:47:58,861 INFO    [__main__] BASELINE_COMPLETE policy=least req=54 node=m8g.xlarge status=ok
+    54 11 audio=10.0 -> m8g.xlarge (1 in flight): ok 48.3s, predicted 49.0s
+2026-12-09 03:48:24,196 INFO    [__main__] BASELINE_COMPLETE policy=least req=59 node=c7a.2xlarge status=ok
+    59 02 text=1024 -> c7a.2xlarge (1 in flight): ok 14.3s, predicted 11.9s
+2026-12-09 03:48:24,570 INFO    [__main__] BASELINE_COMPLETE policy=least req=58 node=c7i.2xlarge status=ok
+    58 07 audio=10 -> c7i.2xlarge (1 in flight): ok 17.6s, predicted 21.3s
+2026-12-09 03:48:31,395 INFO    [__main__] BASELINE_COMPLETE policy=least req=61 node=c7i.2xlarge status=ok
+    61 00 chat=short -> c7i.2xlarge (2 in flight): ok 14.1s, predicted 20.7s
+2026-12-09 03:48:36,692 INFO    [__main__] BASELINE_COMPLETE policy=least req=62 node=c7a.2xlarge status=ok
+    62 07 audio=10 -> c7a.2xlarge (1 in flight): ok 12.0s, predicted 8.0s
+2026-12-09 03:48:48,632 INFO    [__main__] BASELINE_COMPLETE policy=least req=64 node=c7i.2xlarge status=ok
+    64 00 chat=short -> c7i.2xlarge (1 in flight): ok 10.9s, predicted 9.8s
+2026-12-09 03:48:56,143 INFO    [__main__] BASELINE_COMPLETE policy=least req=66 node=c7i.2xlarge status=ok
+    66 00 chat=short -> c7i.2xlarge (2 in flight): ok 11.9s, predicted 13.0s
+2026-12-09 03:48:57,819 INFO    [__main__] BASELINE_COMPLETE policy=least req=67 node=c7a.2xlarge status=ok
+    67 00 chat=short -> c7a.2xlarge (2 in flight): ok 8.9s, predicted 13.0s
+2026-12-09 03:48:59,026 INFO    [__main__] BASELINE_COMPLETE policy=least req=65 node=c7a.2xlarge status=ok
+    65 01 text=512 -> c7a.2xlarge (1 in flight): ok 14.8s, predicted 9.9s
+2026-12-09 03:49:03,415 INFO    [__main__] BASELINE_COMPLETE policy=least req=68 node=c7i.2xlarge status=ok
+    68 00 chat=short -> c7i.2xlarge (2 in flight): ok 12.0s, predicted 15.6s
+2026-12-09 03:49:08,347 INFO    [__main__] BASELINE_COMPLETE policy=least req=69 node=c7i.2xlarge status=ok
+    69 00 chat=short -> c7i.2xlarge (2 in flight): ok 10.9s, predicted 19.3s
+2026-12-09 03:49:15,548 INFO    [__main__] BASELINE_COMPLETE policy=least req=70 node=c7a.2xlarge status=ok
+    70 00 chat=short -> c7a.2xlarge (1 in flight): ok 11.1s, predicted 7.9s
+2026-12-09 03:49:19,597 INFO    [__main__] BASELINE_COMPLETE policy=least req=72 node=c7a.2xlarge status=ok
+    72 00 chat=short -> c7a.2xlarge (2 in flight): ok 6.0s, predicted 7.9s
+2026-12-09 03:49:20,443 INFO    [__main__] BASELINE_COMPLETE policy=least req=60 node=m8g.xlarge status=ok
+    60 11 audio=10.0 -> m8g.xlarge (1 in flight): ok 69.4s, predicted 49.0s
+2026-12-09 03:49:23,350 INFO    [__main__] BASELINE_COMPLETE policy=least req=71 node=c7i.2xlarge status=ok
+    71 00 chat=short -> c7i.2xlarge (1 in flight): ok 9.9s, predicted 9.8s
+2026-12-09 03:49:24,375 INFO    [__main__] BASELINE_COMPLETE policy=least req=63 node=m8g.xlarge status=ok
+    63 02 text=1024 -> m8g.xlarge (2 in flight): ok 58.9s, predicted 60.1s
+2026-12-09 03:49:25,581 INFO    [__main__] BASELINE_COMPLETE policy=least req=73 node=c7a.2xlarge status=ok
+    73 00 chat=short -> c7a.2xlarge (2 in flight): ok 7.9s, predicted 11.7s
+2026-12-09 03:49:37,821 INFO    [__main__] BASELINE_COMPLETE policy=least req=74 node=c7i.2xlarge status=ok
+    74 00 chat=short -> c7i.2xlarge (1 in flight): ok 10.0s, predicted 9.8s
+2026-12-09 03:49:43,843 INFO    [__main__] BASELINE_COMPLETE policy=least req=76 node=c7a.2xlarge status=ok
+    76 09 text=487 -> c7a.2xlarge (1 in flight): ok 8.2s, predicted 6.5s
+2026-12-09 03:49:52,598 INFO    [__main__] BASELINE_COMPLETE policy=least req=77 node=c7i.2xlarge status=ok
+    77 00 chat=short -> c7i.2xlarge (1 in flight): ok 1.1s, predicted 9.8s
+2026-12-09 03:50:11,634 INFO    [__main__] BASELINE_COMPLETE policy=least req=79 node=c7i.2xlarge status=ok
+    79 10 image=1 -> c7i.2xlarge (1 in flight): ok 11.8s, predicted 11.7s
+2026-12-09 03:50:15,734 INFO    [__main__] BASELINE_COMPLETE policy=least req=78 node=c7a.2xlarge status=ok
+    78 00 chat=short -> c7a.2xlarge (1 in flight): ok 16.6s, predicted 7.9s
+2026-12-09 03:50:16,170 INFO    [__main__] BASELINE_COMPLETE policy=least req=80 node=c7a.2xlarge status=ok
+    80 07 audio=10 -> c7a.2xlarge (2 in flight): ok 12.1s, predicted 10.9s
+2026-12-09 03:50:22,800 INFO    [__main__] BASELINE_COMPLETE policy=least req=82 node=c7i.2xlarge status=ok
+    82 00 chat=short -> c7i.2xlarge (1 in flight): ok 6.4s, predicted 9.8s
+2026-12-09 03:50:27,311 INFO    [__main__] BASELINE_COMPLETE policy=least req=81 node=c7a.2xlarge status=ok
+    81 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:50:42,226 INFO    [__main__] BASELINE_COMPLETE policy=least req=85 node=c7i.2xlarge status=ok
+    85 00 chat=short -> c7i.2xlarge (1 in flight): ok 9.7s, predicted 9.8s
+2026-12-09 03:50:44,956 INFO    [__main__] BASELINE_COMPLETE policy=least req=84 node=c7a.2xlarge status=ok
+    84 09 text=527 -> c7a.2xlarge (1 in flight): ok 14.5s, predicted 6.5s
+2026-12-09 03:50:48,673 INFO    [__main__] BASELINE_COMPLETE policy=least req=83 node=m8g.xlarge status=ok
+    83 10 image=1 -> m8g.xlarge (2 in flight): ok 27.7s, predicted 27.3s
+2026-12-09 03:50:49,120 INFO    [__main__] BASELINE_COMPLETE policy=least req=75 node=m8g.xlarge status=ok
+    75 11 audio=10.0 -> m8g.xlarge (1 in flight): ok 77.5s, predicted 49.0s
+2026-12-09 03:51:01,231 INFO    [__main__] BASELINE_COMPLETE policy=least req=86 node=m8g.xlarge status=ok
+    86 00 chat=short -> m8g.xlarge (1 in flight): ok 5.9s, predicted 5.6s
+2026-12-09 03:51:23,933 INFO    [__main__] BASELINE_COMPLETE policy=least req=88 node=m8g.xlarge status=ok
+    88 00 chat=short -> m8g.xlarge (1 in flight): ok 5.9s, predicted 5.6s
+2026-12-09 03:51:30,529 INFO    [__main__] BASELINE_COMPLETE policy=least req=89 node=c7a.2xlarge status=ok
+    89 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:51:33,725 INFO    [__main__] BASELINE_COMPLETE policy=least req=90 node=m8g.xlarge status=ok
+    90 09 text=573 -> m8g.xlarge (1 in flight): ok 8.4s, predicted 12.7s
+2026-12-09 03:51:54,670 INFO    [__main__] BASELINE_COMPLETE policy=least req=87 node=c7i.2xlarge status=ok
+    87 08 audio=40 -> c7i.2xlarge (1 in flight): ok 39.5s, predicted 33.5s
+2026-12-09 03:52:03,022 INFO    [__main__] BASELINE_COMPLETE policy=least req=92 node=m8g.xlarge status=ok
+    92 04 image=1 -> m8g.xlarge (1 in flight): ok 23.3s, predicted 31.3s
+2026-12-09 03:52:08,090 INFO    [__main__] BASELINE_COMPLETE policy=least req=94 node=m8g.xlarge status=ok
+    94 00 chat=short -> m8g.xlarge (1 in flight): ok 2.5s, predicted 5.6s
+2026-12-09 03:52:09,717 INFO    [__main__] BASELINE_COMPLETE policy=least req=91 node=c7a.2xlarge status=ok
+    91 03 text=3072 -> c7a.2xlarge (1 in flight): ok 34.5s, predicted 22.9s
+2026-12-09 03:52:24,103 INFO    [__main__] BASELINE_COMPLETE policy=least req=95 node=c7i.2xlarge status=ok
+    95 07 audio=10 -> c7i.2xlarge (2 in flight): ok 17.0s, predicted 24.2s
+2026-12-09 03:52:25,310 INFO    [__main__] BASELINE_COMPLETE policy=least req=93 node=c7i.2xlarge status=ok
+    93 00 chat=short -> c7i.2xlarge (1 in flight): ok 25.1s, predicted 9.8s
+2026-12-09 03:52:30,099 INFO    [__main__] BASELINE_COMPLETE policy=least req=96 node=m8g.xlarge status=ok
+    96 01 text=512 -> m8g.xlarge (1 in flight): ok 13.3s, predicted 13.2s
+2026-12-09 03:52:30,991 INFO    [__main__] BASELINE_COMPLETE policy=least req=97 node=c7a.2xlarge status=ok
+    97 00 chat=short -> c7a.2xlarge (1 in flight): ok 11.2s, predicted 7.9s
+2026-12-09 03:52:32,508 INFO    [__main__] BASELINE_COMPLETE policy=least req=98 node=c7a.2xlarge status=ok
+    98 00 chat=short -> c7a.2xlarge (2 in flight): ok 9.5s, predicted 12.6s
+2026-12-09 03:52:41,648 INFO    [__main__] BASELINE_COMPLETE policy=least req=99 node=c7i.2xlarge status=ok
+    99 00 chat=short -> c7i.2xlarge (1 in flight): ok 1.6s, predicted 9.8s
+2026-12-09 03:53:03,536 INFO    [__main__] BASELINE_COMPLETE policy=least req=101 node=m8g.xlarge status=ok
+   101 00 chat=short -> m8g.xlarge (1 in flight): ok 3.6s, predicted 5.6s
+2026-12-09 03:53:08,943 INFO    [__main__] BASELINE_COMPLETE policy=least req=100 node=c7i.2xlarge status=ok
+   100 00 chat=short -> c7i.2xlarge (1 in flight): ok 9.7s, predicted 9.8s
+2026-12-09 03:53:26,411 INFO    [__main__] BASELINE_COMPLETE policy=least req=102 node=c7a.2xlarge status=ok
+   102 00 chat=short -> c7a.2xlarge (1 in flight): ok 10.9s, predicted 7.9s
+2026-12-09 03:53:31,146 INFO    [__main__] BASELINE_COMPLETE policy=least req=103 node=c7i.2xlarge status=ok
+   103 01 text=512 -> c7i.2xlarge (1 in flight): ok 13.9s, predicted 13.9s
+2026-12-09 03:53:53,801 INFO    [__main__] BASELINE_COMPLETE policy=least req=106 node=c7i.2xlarge status=ok
+   106 00 chat=short -> c7i.2xlarge (1 in flight): ok 2.4s, predicted 9.8s
+2026-12-09 03:53:56,441 INFO    [__main__] BASELINE_COMPLETE policy=least req=105 node=c7a.2xlarge status=ok
+   105 07 audio=10 -> c7a.2xlarge (1 in flight): ok 11.9s, predicted 8.0s
+2026-12-09 03:54:16,012 INFO    [__main__] BASELINE_COMPLETE policy=least req=107 node=c7a.2xlarge status=ok
+   107 00 chat=short -> c7a.2xlarge (1 in flight): ok 11.3s, predicted 7.9s
+2026-12-09 03:54:31,655 INFO    [__main__] BASELINE_COMPLETE policy=least req=109 node=c7i.2xlarge status=ok
+   109 00 chat=short -> c7i.2xlarge (1 in flight): ok 3.0s, predicted 9.8s
+all requests sent; waiting for the last ones to finish
+2026-12-09 03:54:40,382 INFO    [__main__] BASELINE_COMPLETE policy=least req=110 node=c7i.2xlarge status=ok
+   110 00 chat=short -> c7i.2xlarge (2 in flight): ok 10.0s, predicted 17.7s
+2026-12-09 03:54:52,220 INFO    [__main__] BASELINE_COMPLETE policy=least req=112 node=c7a.2xlarge status=ok
+   112 07 audio=10 -> c7a.2xlarge (2 in flight): ok 17.5s, predicted 18.6s
+2026-12-09 03:54:57,483 INFO    [__main__] BASELINE_COMPLETE policy=least req=108 node=c7a.2xlarge status=ok
+   108 06 image=4 -> c7a.2xlarge (1 in flight): ok 32.6s, predicted 20.5s
+2026-12-09 03:55:40,275 INFO    [__main__] BASELINE_COMPLETE policy=least req=104 node=m8g.xlarge status=ok
+   104 03 text=3072 -> m8g.xlarge (1 in flight): ok 134.0s, predicted 124.7s
+2026-12-09 03:55:40,320 INFO    [__main__] BASELINE_COMPLETE policy=least req=111 node=m8g.xlarge status=ok
+   111 00 chat=short -> m8g.xlarge (2 in flight): ok 66.6s, predicted 62.8s
+  all            112/112 ok, median e2e 11.6s, p95 62.4s, median TTFT 3.3s, 0.116 req/s, SLO overall 83.0%
+  chat           59/59 ok, median e2e 9.8s, p95 26.0s, median TTFT 0.3s, 0.061 req/s, SLO overall 83.1%
+  text           25/25 ok, median e2e 14.4s, p95 119.0s, median TTFT 6.9s, 0.026 req/s, SLO overall 88.0%
+  image          12/12 ok, median e2e 18.3s, p95 30.6s, median TTFT 12.2s, 0.012 req/s, SLO overall 75.0%
+  audio          16/16 ok, median e2e 17.1s, p95 71.4s, median TTFT 14.4s, 0.017 req/s, SLO overall 81.2%
+  c7a.2xlarge    45/45 ok, median e2e 11.2s, p95 33.9s, median TTFT 3.1s, 0.047 req/s, SLO overall 88.9%
+  c7i.2xlarge    38/38 ok, median e2e 11.9s, p95 24.9s, median TTFT 0.5s, 0.039 req/s, SLO overall 89.5%
+  m8g.xlarge     29/29 ok, median e2e 14.3s, p95 125.3s, median TTFT 8.2s, 0.030 req/s, SLO overall 65.5%
+  followup       16/16 ok, median e2e 12.6s, p95 71.4s, median TTFT 10.4s, 0.017 req/s, SLO overall 75.0%
+  text:followup  8/8 ok, median e2e 10.5s, p95 14.0s, median TTFT 5.2s, 0.008 req/s, SLO overall 100.0%
+  image:followup 4/4 ok, median e2e 19.8s, p95 28.8s, median TTFT 18.9s, 0.004 req/s, SLO overall 50.0%
+  audio:followup 4/4 ok, median e2e 43.5s, p95 76.2s, median TTFT 31.8s, 0.004 req/s, SLO overall 50.0%
+Appended results to results/routing/requests_dialogue.csv and summary_dialogue.csv (run_id=20261209T033508Z)
+2026-12-09 03:55:40,343 DEBUG   [httpcore2.connection] close.started
+2026-12-09 03:55:40,343 DEBUG   [httpcore2.connection] close.complete
