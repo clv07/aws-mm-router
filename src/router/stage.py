@@ -1,4 +1,4 @@
-"""Stage-aware routing: the `stage` policy.
+"""Stage-aware routing: policies stage, stage-tpot, stage-prefix and stage-both.
 
 Built on the adaptive router's queue and live replay (router.py, main.py), but instead of a slowdown
 factor per (new request's modality, running request's modality) it keeps a predicted timeline of
@@ -49,6 +49,11 @@ decode job, which is placed on the planned dst, back on src (the slot file is st
 another node (one more copy), by the same scoring and hold rules. With split on, every request is
 pinned to a slot id (id_slot), so a restore never lands in a slot llama-server gave to another
 request.
+
+TPOT protection (policy `stage-tpot`, params protect_tpot=True): the time part of the score also
+adds the seconds r pushes each neighbour over its TPOT budget, target * (tokens - 1), but only
+while r is alone in the router queue (tpot_max_queue). A neighbour already counted as a deadline
+miss, or already over budget, adds nothing.
 """
 from __future__ import annotations
 
@@ -79,7 +84,18 @@ STAGE_DEFAULTS = dict(
     move_bytes_per_s=247e6,  # ... and its bandwidth
     kv_bytes_per_token=36.9e3,  # slot file size per prompt token (Qwen2.5-Omni-3B Q8_0)
     restore_s=0.05,        # restore of a slot file already on the node (save/restore are ~0.01 s)
+    protect_tpot=False,    # add the time r pushes neighbours over their TPOT budget to the score
+    tpot_weight=1.0,       # s of score per s over budget
+    tpot_max_queue=1,      # ... only while at most this many requests wait in the router queue (r itself)
+    reuse_prefix=False,    # TODO: place follow-up turns on the slot holding their prefix
 )
+STAGE_POLICIES = {
+    "stage": dict(protect_tpot=False, reuse_prefix=False),
+    "stage-tpot": dict(protect_tpot=True, reuse_prefix=False),
+    "stage-prefix": dict(protect_tpot=False, reuse_prefix=True),
+    "stage-both": dict(protect_tpot=True, reuse_prefix=True),
+    "stage-split": dict(protect_tpot=False, reuse_prefix=False, split=True),
+}
 
 
 ### node tables from Phase 1 / experiment 4 ###
@@ -196,12 +212,13 @@ def stage_params(args, policy):
     return dict(hold=not args.no_hold, hold_margin_s=args.hold_margin,
                 reverse_weight=args.reverse_weight, learn=not args.no_learn,
                 interference=not args.no_interference,
-                split=policy == "stage-split", split_pairs=split_pairs(args.split_pairs),
-                move_fixed_s=args.move_fixed, move_bytes_per_s=args.move_mb_s * 1e6)
+                split_pairs=split_pairs(args.split_pairs),
+                move_fixed_s=args.move_fixed, move_bytes_per_s=args.move_mb_s * 1e6,
+                **STAGE_POLICIES[policy])
 
 
 def add_stage_args(p):
-    """Command-line options of the stage and stage-split policies (main.py run, stagesim.py run)."""
+    """Command-line options of the stage policies (main.py run, stagesim.py run)."""
     p.add_argument("--no-hold", action="store_true", help="stage: never hold a request for a busy node")
     p.add_argument("--hold-margin", type=float, default=1.0,
                    help="stage: hold only if waiting beats starting now by more than this (s)")
@@ -222,7 +239,7 @@ def add_stage_args(p):
 ### the router ###
 
 class StageRouter(Router):
-    """Stage-aware router (policies `stage` and `stage-split`); see the module docstring."""
+    """Stage-aware router (policies in STAGE_POLICIES); see the module docstring."""
 
     def __init__(self, nodes, stage_table, decode_slowdown, seed=0, params=None, policy="stage"):
         costs = {n: {run: t["prompt_s"] + t["out"] * t["tpot_s"] for run, t in stage_table[n].items()}
@@ -295,8 +312,9 @@ class StageRouter(Router):
 
     def neighbour_delays(self, node, peers, prompt_start, prompt_end, finish):
         """Delay a request with prompt work [prompt_start, prompt_end] and decode until finish adds to
-        each peer (freeze + shared decode), and how many peers it pushes past their deadline."""
-        delays, pushed = {}, 0
+        each peer (freeze + shared decode), how many peers it pushes past their deadline, how many
+        past their TPOT budget, and by how many seconds in all."""
+        delays, pushed, tpot_violated, tpot_over = {}, 0, 0, 0.0
         s2 = self.s2[node]
         for i, (rec, pe, fin) in enumerate(peers):
             freeze = (max(0.0, min(fin, prompt_end) - max(pe, prompt_start))
@@ -305,10 +323,21 @@ class StageRouter(Router):
             others = 1 + sum(f > prompt_end for j, (_, _, f) in enumerate(peers) if j != i)
             share = max(0.0, min(new_fin, finish) - max(pe, prompt_end))
             extra = share * (slowdown_k(s2, others + 1) / slowdown_k(s2, others) - 1.0)
-            delays[rec["request"].id] = freeze + extra
+            rid = rec["request"].id
+            delays[rid] = freeze + extra
             if fin <= rec["request"].deadline < fin + freeze + extra:
-                pushed += 1
-        return delays, pushed
+                pushed += 1   # r makes this neighbour miss its deadline
+                continue      # one violation per neighbour: skip its TPOT check
+            # time r pushes it over its TPOT budget, TPOT = (finish - first token) / (out - 1);
+            # none if it was already over
+            target = self.request_slos.get(rid, {}).get("tpot_s")
+            n_out = rec.get("expected_output_tokens") or 0
+            if delays[rid] > 0 and target is not None and n_out > 1 and fin > pe:
+                budget = target * (n_out - 1)
+                if fin - pe <= budget < fin - pe + delays[rid]:
+                    tpot_violated += 1
+                    tpot_over += fin - pe + delays[rid] - budget
+        return delays, pushed, tpot_violated, tpot_over
 
     def prompt_start(self, start, peers):
         """Prompt work is first come first served; a restored request has none to wait for."""
@@ -329,21 +358,31 @@ class StageRouter(Router):
         finish = self.decode_end(node, prompt_end, out, tpot_s, [fin for _, _, fin in peers])
 
         # Reverse interference: freeze of decoding neighbours + shared decode.
-        delays, pushed = self.neighbour_delays(node, peers, prompt_start, prompt_end, finish)
+        delays, pushed, tpot_violated, tpot_over = self.neighbour_delays(
+            node, peers, prompt_start, prompt_end, finish)
 
         slo = self.request_slos.get(request.id, {})
         ttft = prompt_end - request.arrival
-        tpot = (finish - prompt_end) / out if out else 0.0
+        tpot = (finish - prompt_end) / (out - 1) if out > 1 else 0.0
         violations = (int(ttft > slo.get("ttft_s", INF)) + int(tpot > slo.get("tpot_s", INF))
                       + int(finish > request.deadline) + pushed)
         added = sum(delays.values())
+        score = self.score(finish, added, tpot_over)
         return {
             "kind": "single", "node": node, "start": start, "prompt_s": prompt_s, "tpot_s": tpot_s,
             "out": out, "prompt_start": prompt_start, "prompt_end": prompt_end, "completion_s": finish,
-            "ttft_s": ttft, "tpot": tpot, "violations": violations, "added_delay_s": added,
+            "ttft_s": ttft, "tpot": tpot, "violations": violations, "tpot_violated": tpot_violated,
+            "tpot_over_s": tpot_over, "added_delay_s": added,
             "delays": delays, "queue_wait_s": max(0.0, now - request.arrival),
-            "key": (violations, finish + self.params["reverse_weight"] * added, finish),
+            "key": (violations, score, finish),
         }
+
+    def score(self, finish, added, tpot_over):
+        """Time part of an option's key: finish + weighted delay to neighbours (+ TPOT overshoot)."""
+        s = finish + self.params["reverse_weight"] * added
+        if self.params["protect_tpot"] and len(self.queue) <= self.params["tpot_max_queue"]:
+            s += self.params["tpot_weight"] * tpot_over
+        return s
 
     def free_at(self, node, t, view):
         """Earliest time >= t at which node has a free slot (pending split decodes hold one from
@@ -367,18 +406,20 @@ class StageRouter(Router):
         move_s = self.move_s(request)
         kv_ready = prompt_end + move_s
         # src: freezes its decoding neighbours during the prompt; no decode of its own there.
-        src_delays, src_pushed = self.neighbour_delays(src, peers, prompt_start, prompt_end, prompt_end)
+        src_delays, src_pushed, src_tpot_violated, src_tpot_over = self.neighbour_delays(
+            src, peers, prompt_start, prompt_end, prompt_end)
         dst_start = self.free_at(dst, kv_ready, view_dst)
         c = self.evaluate(request, dst, dst_start, now, view_dst, prompt_s=0.0)
         violations = c["violations"] + src_pushed
         added = c["added_delay_s"] + sum(src_delays.values())
+        tpot_over = c["tpot_over_s"] + src_tpot_over
         c.update({
             "kind": "split", "node": src, "dst": dst, "start": start, "dst_start": dst_start,
             "src_prompt_s": prompt_s, "src_prompt_start": prompt_start, "src_prompt_end": prompt_end,
             "move_s": move_s, "kv_ready_s": kv_ready, "src_delays": src_delays,
             "violations": violations, "added_delay_s": added,
-            "key": (violations, c["completion_s"] + self.params["reverse_weight"] * added,
-                    c["completion_s"]),
+            "tpot_violated": c["tpot_violated"] + src_tpot_violated, "tpot_over_s": tpot_over,
+            "key": (violations, self.score(c["completion_s"], added, tpot_over), c["completion_s"]),
         })
         return c
 
@@ -390,7 +431,7 @@ class StageRouter(Router):
         fins = sorted(fin for _, _, fin in view)
         for i, f in enumerate(fins):
             if len(fins) - (i + 1) < slots:
-                times.append(f)
+                times.append(max(f, now + 2 * EPS))   # an overdue peer still holds its slot: later, not now
         return sorted(set(times))
 
     def feasible(self, request, node):
@@ -448,7 +489,9 @@ class StageRouter(Router):
             choice, top = now_opts[0], opts[0]
             if top is not choice and self.params["hold"] and now - request.arrival < self.params["max_hold_s"]:
                 gain = (choice["key"][0] - top["key"][0], choice["key"][1] - top["key"][1])
-                if gain[0] > 0 or gain[1] > self.params["hold_margin_s"]:
+                ttft_slo = self.request_slos.get(request.id, {}).get("ttft_s", INF)
+                keeps_ttft = top["ttft_s"] <= ttft_slo or choice["ttft_s"] > ttft_slo   # never hold r past its TTFT
+                if keeps_ttft and (gain[0] > 0 or gain[1] > self.params["hold_margin_s"]):
                     logger.debug("HOLD req=%s for=%s start=%.3f gain=%s", request.id, top["node"],
                                  top["start"], gain)
                     continue
@@ -585,11 +628,13 @@ class StageRouter(Router):
                     self.take_slot(node, request.id)
             out.append((request, node))
             logger.info("DISPATCH req=%s run=%s kind=%s node=%s%s wait=%.3fs prompt_start=%+.3fs "
-                        "ttft=%.3fs finish=%+.3fs violations=%d reverse_delay=%.3fs queue=%d",
+                        "ttft=%.3fs finish=%+.3fs violations=%d tpot_violated=%d tpot_over=%.3fs "
+                        "reverse_delay=%.3fs queue=%d",
                         request.id, request.run, c["kind"], node,
                         f">{c['dst']}" if c["kind"] == "split" else "", c["queue_wait_s"],
                         c["prompt_start"] - now, c["ttft_s"], c["completion_s"] - now,
-                        c["violations"], c["added_delay_s"], len(self.queue))
+                        c["violations"], c["tpot_violated"], c["tpot_over_s"], c["added_delay_s"],
+                        len(self.queue))
         return out
 
     def mark_first_token(self, request, node, t):

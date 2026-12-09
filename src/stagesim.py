@@ -11,10 +11,10 @@ node's Phase 1 concurrency-1 requests, so every policy sees the same service tim
       --nodes results/routing/nodes.json --policies rr,least,ect,adaptive,stage
 
 Policies: rr, least, ect, random (commit on arrival, queue at the node), adaptive (Lilian's
-stage-/interference-aware queue router), stage (router/stage.py) and stage-split (stage with EP+D
-split: prompt work on one node, decode on another). The adaptive and stage routers get the same
-events as live: dispatch, HTTP start, first token, completion with stage timings, and for a split
-the moment its KV cache is ready on the other node.
+stage-/interference-aware queue router), stage, stage-tpot and stage-split (router/stage.py;
+stage-split: stage with EP+D split, prompt work on one node, decode on another). The adaptive
+and stage routers get the same events as live: dispatch, HTTP start, first token, completion
+with stage timings, and for a split the moment its KV cache is ready on the other node.
 
 A split request's prompt work runs on src like any other; its KV is ready the router's predicted
 move time later (save + copy + restore, results/split/aws-p3); it then waits for its restore on the
@@ -37,12 +37,13 @@ from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
 from router.models import Request
 from router.router import INF, POLICIES, Router, load_nodes, node_model
-from router.stage import (INTERFERENCE_DIR, StageRouter, add_stage_args, load_decode_slowdown,
-                          load_stage_table, slowdown_k, solo_rows, stage_params)
+from router.stage import (INTERFERENCE_DIR, STAGE_POLICIES, StageRouter, add_stage_args,
+                          load_decode_slowdown, load_stage_table, slowdown_k, solo_rows,
+                          stage_params)
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage", "stage-split")
+QUEUE_ROUTERS = tuple(["adaptive", *STAGE_POLICIES])
 
 
 ### node physics ###
@@ -243,7 +244,9 @@ def make_router(policy, nodes, table, s2, args):
                               interference_predictor=InterferencePredictor())
         r.output_estimates = {run: median(table[n][run]["out"] for n in nodes) for run in RUNS}
         return r
-    if policy in ("stage", "stage-split"):
+    if policy in STAGE_POLICIES:
+        if STAGE_POLICIES[policy]["reuse_prefix"]:
+            raise SystemExit(f"{policy}: prefix reuse is not modeled in the simulator")
         return StageRouter(nodes, table, s2, args.seed, stage_params(args, policy), policy)
     raise SystemExit(f"unknown policy {policy!r}")
 

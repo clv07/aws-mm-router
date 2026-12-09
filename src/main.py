@@ -37,7 +37,8 @@ from concurrent.futures import ThreadPoolExecutor
 from statistics import median as statistics_median
 from router.calibrate import calibrate_node
 from router.interference import InterferencePredictor
-from router.stage import StageRouter, add_stage_args, load_decode_slowdown, load_stage_table, stage_params
+from router.stage import (STAGE_POLICIES, StageRouter, add_stage_args, load_decode_slowdown,
+                          load_stage_table, stage_params)
 import split as kv_split
 
 logger = logging.getLogger(__name__)
@@ -1403,7 +1404,7 @@ def run(args):
     """`run`: replay a trace over the live nodes with one policy, then evaluate."""
     if args.policy == "adaptive":
         return run_adaptive(args)
-    if args.policy in ("stage", "stage-split"):
+    if args.policy in STAGE_POLICIES:
         return run_stage(args)
     nodes = load_nodes(args.nodes)
     trace = validate_live_trace(read_trace(args.trace, args.requests), args.trace)
@@ -1601,7 +1602,7 @@ def check_split_nodes(nodes):
 
 
 def run_stage(args):
-    """`run --policy stage|stage-split`: the stage-aware router (router/stage.py) over the live nodes.
+    """`run --policy stage*`: the stage-aware router (router/stage.py) over the live nodes.
 
     Alone stage times come from each node's Phase 1 profile (nodes.json `profile`), the decode
     slowdown from experiment 4's matrix (or nodes.json `decode_slowdown`)."""
@@ -1615,8 +1616,8 @@ def run_stage(args):
     table = load_stage_table(nodes, args.output)
     s2 = load_decode_slowdown(nodes)
     router = StageRouter(nodes, table, s2, args.seed, stage_params(args, args.policy), args.policy)
-    logger.info("STAGE_START nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
-                list(nodes), router.slots, s2, router.params, len(trace))
+    logger.info("STAGE_START policy=%s nodes=%s slots=%s decode_slowdown=%s params=%s requests=%d",
+                args.policy, list(nodes), router.slots, s2, router.params, len(trace))
     bodies = {str(k): v for k, v in build_requests(args, trace, nodes).items()}
     labels = {"run_id": getattr(args, 'run_id', None) or new_run_id(), "cluster": args.cluster,
               "trace": Path(args.trace).stem, "policy": args.policy, "seed": args.seed,
@@ -1848,7 +1849,7 @@ def main():
     )
     p.add_argument('--trace', required=True)
     p.add_argument('--nodes', default='nodes.json')
-    p.add_argument('--policy', choices=(*POLICIES, "adaptive", "stage", "stage-split"), required=True)
+    p.add_argument('--policy', choices=(*POLICIES, "adaptive", *STAGE_POLICIES), required=True)
     add_stage_args(p)
     p.add_argument('--split-transport', choices=('direct', 'relay'), default='direct',
                    help='stage-split: how slot files move: direct = node to node (needs "peer" and '
