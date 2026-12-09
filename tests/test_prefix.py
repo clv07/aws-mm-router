@@ -205,3 +205,20 @@ def test_profile_expands_verified_media_positions(tmp_path):
                                         "modalities": ["text"]}}))
     assert prepare_replay(*args, reuse=True) == {}
     assert table["node"]["10"]["prompt_s"] == .8
+
+
+@pytest.mark.parametrize("policy", ("stage-prefix", "stage-both"))
+def test_prefix_policy_waits_for_overdue_slot_to_be_released(policy):
+    router = StageRouter(
+        {"a": {"slots": 1}}, {"a": table(.1)}, {"a": 1.},
+        policy=policy, params={"hold": False},
+    )
+    active = Request(1, "02", "text", 3200, 0, 1000)
+    queued = Request(2, "02", "text", 3200, 100, 1000)
+    assert router.dispatch(0, arrived=active) == [(active, "a")]
+    router.mark_first_token(active, "a", 7.0)
+
+    assert router.dispatch(100, arrived=queued) == []
+    assert router.slots_inventory["a", 0].owner == active.id
+    assert router.dispatch(101, finished=(active, "a", 101, True)) == [(queued, "a")]
+    assert router.slots_inventory["a", 0].owner == queued.id

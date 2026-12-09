@@ -473,9 +473,9 @@ class StageRouter(Router):
             opts = self.options(request, now)
             if not opts:
                 continue
-            # An overdue request's finish is clamped to now + EPS. Without pinned slots, starting
-            # beside it lets llama-server queue the request; a pinned slot (split) must be free.
-            limit = now if self.pins_slots else now + EPS
+            # An overdue request's finish is clamped to now + EPS. Split and prefix policies
+            # need a free slot at dispatch, so predicted releases only inform holding decisions.
+            limit = now if self.pins_slots or self.reuse_prefix else now + EPS
             now_opts = [c for c in opts if c["start"] <= limit]
             if not now_opts:
                 continue                                   # every node is full: wait for a slot
