@@ -1,0 +1,71 @@
+2026-12-10 12:41:11 start: commit f04d57f, python /home/ubuntu/abhinav/aws-mm-router/.venv/bin/python
+2026-12-10 12:41:11 step 1: waiting for profiling (macro_profile.py) to finish
+2026-12-10 12:41:12 step 1: no profiling process left
+2026-12-10 12:41:12 step 2: checking the 3 profiles
+  c7a.2xlarge-macro run 20: 5 usable rows
+  c7a.2xlarge-macro run 21: 5 usable rows
+  c7a.2xlarge-macro run 22: 5 usable rows
+  c7a.2xlarge-macro run 23: 5 usable rows
+  c7a.2xlarge-macro run 24: 5 usable rows
+  c7a.2xlarge-macro run 05: 5 usable rows
+  c7a.2xlarge-macro run 06: 5 usable rows
+  c7i.2xlarge-macro run 20: 5 usable rows
+  c7i.2xlarge-macro run 21: 5 usable rows
+  c7i.2xlarge-macro run 22: 5 usable rows
+  c7i.2xlarge-macro run 23: 5 usable rows
+  c7i.2xlarge-macro run 24: 5 usable rows
+  c7i.2xlarge-macro run 05: 5 usable rows
+  c7i.2xlarge-macro run 06: 5 usable rows
+  m8g.xlarge-macro run 20: 5 usable rows
+  m8g.xlarge-macro run 21: 5 usable rows
+  m8g.xlarge-macro run 22: 5 usable rows
+  m8g.xlarge-macro run 23: 5 usable rows
+  m8g.xlarge-macro run 24: 5 usable rows
+  m8g.xlarge-macro run 05: 5 usable rows
+  m8g.xlarge-macro run 06: 5 usable rows
+2026-12-10 12:41:12 step 2: profile check done
+2026-12-10 12:41:12 step 3: checking the 3 servers through the tunnels
+2026-12-10 12:41:12 step 3: port 18080 ok (2 slots)
+2026-12-10 12:41:12 step 3: port 18081 ok (2 slots)
+2026-12-10 12:41:12 step 3: port 18082 ok (2 slots)
+2026-12-10 12:41:12 step 4: pilot run (all 3 nodes in parallel)
+  slot_control c7a.2xlarge: True
+  slot_control c7i.2xlarge: True
+  slot_control m8g.xlarge: True
+2026-12-10 14:30:19 step 5: traces
+2026-12-10 14:30:20 step 5: plan
+2026-12-10 14:30:20 step 5: dry run
+2026-12-10 14:30:20 step 5: dry run: 12 jobs to run (12 distinct), 0 skipped, 0 stop messages
+  load 1: 45 turns, 30 follow-ups
+    coqa: 5 contexts, 15 turns, 10 follow-ups
+    visdial: 5 contexts, 15 turns, 10 follow-ups
+    audio-dialogues: 5 contexts, 15 turns, 10 follow-ups
+  load 1.4: 45 turns, 30 follow-ups
+    coqa: 5 contexts, 15 turns, 10 follow-ups
+    visdial: 5 contexts, 15 turns, 10 follow-ups
+    audio-dialogues: 5 contexts, 15 turns, 10 follow-ups
+trace check ok (same contexts at both loads)
+2026-12-10 14:30:21 step 6: smoke into results/macro-mixed-smoke: first 29 requests with stage-prefix and stage-split
+2026-12-10 14:36:43 step 6: smoke stage-prefix finished
+2026-12-10 14:43:14 step 6: smoke stage-split finished
+  stage-prefix: 29 requests, statuses {'ok': 29}
+    visdial turn 0 on c7a.2xlarge: ok, encoding_ms=3613.78, cached=20
+    visdial turn 1 on c7a.2xlarge: ok, encoding_ms=0.0, cached=535
+    visdial turn 2 on c7i.2xlarge: ok, encoding_ms=7932.586, cached=14
+    audio-dialogues turn 0 on c7i.2xlarge: ok, encoding_ms=7414.227, cached=14
+    audio-dialogues turn 0 on c7i.2xlarge: ok, encoding_ms=7443.888, cached=0
+    audio-dialogues turn 1 on c7i.2xlarge: ok, encoding_ms=0.0, cached=792
+    audio-dialogues turn 2 on c7a.2xlarge: ok, encoding_ms=3810.064, cached=14
+  stage-split: 29 requests, statuses {'ok': 29}
+    visdial turn 0 on c7i.2xlarge: ok, encoding_ms=8120.487, cached=20
+    visdial turn 1 on c7a.2xlarge: ok, encoding_ms=3615.803, cached=14
+    visdial turn 2 on c7i.2xlarge: ok, encoding_ms=8064.965, cached=20
+    audio-dialogues turn 0 on m8g.xlarge: ok, encoding_ms=3998.354, cached=784
+    audio-dialogues turn 0 on c7i.2xlarge: ok, encoding_ms=7453.496, cached=0
+    audio-dialogues turn 1 on m8g.xlarge: ok, encoding_ms=3814.157, cached=832
+    audio-dialogues turn 2 on c7i.2xlarge: ok, encoding_ms=7429.887, cached=14
+  stage-split transfers: 15 attempted, 15 ok and restored
+smoke check ok
+2026-12-10 14:43:14 step 6: smoke passed
+2026-12-10 14:43:14 step 7: all checks passed; starting the queue (12 jobs, load 1.0 first). Progress: results/macro-team-mixed/queue.log
+2026-12-10 18:58:13 DONE: queue finished. Next: run the analysis command.

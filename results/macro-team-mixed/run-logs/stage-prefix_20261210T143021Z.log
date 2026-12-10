@@ -1,0 +1,281 @@
+2026-12-10 14:30:21,320 INFO    [main] RUN_LOG path=logs/stage-prefix_20261210T143021Z.log policy=stage-prefix run_id=20261210T143021Z
+2026-12-10 14:34:17,079 INFO    [router.router] Router initialized: policy=stage-prefix nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2}
+2026-12-10 14:34:17,080 INFO    [main] STAGE_START nodes=['c7a.2xlarge', 'c7i.2xlarge', 'm8g.xlarge'] slots={'c7a.2xlarge': 2, 'c7i.2xlarge': 2, 'm8g.xlarge': 2} decode_slowdown={'c7a.2xlarge': 1.0305948120843424, 'c7i.2xlarge': 1.224917331589604, 'm8g.xlarge': 1.8905360607871293} params={'reverse_weight': 1.0, 'hold': True, 'hold_margin_s': 1.0, 'max_hold_s': inf, 'learn': True, 'interference': True, 'split': False, 'split_pairs': None, 'move_fixed_s': 0.53, 'move_bytes_per_s': 247000000.0, 'kv_bytes_per_token': 36900.0, 'restore_s': 0.05, 'tpot_weight': 1.0, 'tpot_max_queue': 1} requests=29
+2026-12-10 14:34:18,601 INFO    [router.stage] DISPATCH req=1 run=21 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=7.492s finish=+7.585s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:34:18,601 INFO    [main] DISPATCH req=1 node=m8g.xlarge t=0.001
+2026-12-10 14:34:18,602 INFO    [main] HTTP_START req=1 node=m8g.xlarge t=0.002
+2026-12-10 14:34:26,621 INFO    [main] HTTP_DONE req=1 node=m8g.xlarge success=True actual=8.020s
+2026-12-10 14:34:26,621 INFO    [router.stage] COMPLETE req=1 node=m8g.xlarge success=True predicted=8.019s actual=8.020s
+2026-12-10 14:34:26,621 DEBUG   [router.router] OUTPUT_UPDATE run=21 old=2.0 actual=3.0 new=2.10
+2026-12-10 14:34:26,621 INFO    [main] ONLINE_FEEDBACK req=1 node=m8g.xlarge base=True interference=False output=True peers=0
+2026-12-10 14:34:26,621 INFO    [main] RESULT req=1 node=m8g.xlarge status=ok queue=0.000s e2e=8.020s
+2026-12-10 14:34:28,108 INFO    [router.stage] DISPATCH req=2 run=22 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=0.503s finish=+5.886s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:34:28,108 INFO    [main] DISPATCH req=2 node=m8g.xlarge t=9.507
+2026-12-10 14:34:28,108 INFO    [main] HTTP_START req=2 node=m8g.xlarge t=9.508
+2026-12-10 14:34:29,570 INFO    [router.stage] DISPATCH req=3 run=05 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+0.000s ttft=9.740s finish=+17.022s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:34:29,570 INFO    [main] DISPATCH req=3 node=c7a.2xlarge t=10.969
+2026-12-10 14:34:29,570 INFO    [main] HTTP_START req=3 node=c7a.2xlarge t=10.970
+2026-12-10 14:34:29,591 INFO    [router.stage] DISPATCH req=4 run=11 kind=single node=c7i.2xlarge wait=0.000s prompt_start=+0.000s ttft=13.633s finish=+15.159s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:34:29,592 INFO    [main] DISPATCH req=4 node=c7i.2xlarge t=10.991
+2026-12-10 14:34:29,592 INFO    [main] HTTP_START req=4 node=c7i.2xlarge t=10.992
+2026-12-10 14:34:30,982 INFO    [router.stage] DISPATCH req=5 run=22 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=0.503s finish=+7.675s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=4.334s queue=0
+2026-12-10 14:34:30,982 INFO    [main] DISPATCH req=5 node=m8g.xlarge t=12.381
+2026-12-10 14:34:30,983 INFO    [main] HTTP_START req=5 node=m8g.xlarge t=12.382
+2026-12-10 14:34:31,424 INFO    [router.stage] DISPATCH req=6 run=05 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+7.886s ttft=17.626s finish=+24.908s violations=0 tpot_violated=1 tpot_over=2.933s reverse_delay=7.429s queue=0
+2026-12-10 14:34:31,424 INFO    [main] DISPATCH req=6 node=c7a.2xlarge t=12.823
+2026-12-10 14:34:31,425 INFO    [main] HTTP_START req=6 node=c7a.2xlarge t=12.824
+2026-12-10 14:34:35,103 INFO    [main] HTTP_DONE req=5 node=m8g.xlarge success=True actual=4.121s
+2026-12-10 14:34:35,103 INFO    [router.stage] COMPLETE req=5 node=m8g.xlarge success=True predicted=7.588s actual=4.121s
+2026-12-10 14:34:35,103 DEBUG   [router.router] OUTPUT_UPDATE run=22 old=128.0 actual=48.0 new=120.00
+2026-12-10 14:34:35,103 INFO    [main] ONLINE_FEEDBACK req=5 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:34:35,104 INFO    [main] RESULT req=5 node=m8g.xlarge status=ok queue=0.000s e2e=4.121s
+2026-12-10 14:34:35,234 INFO    [main] HTTP_DONE req=2 node=m8g.xlarge success=True actual=7.127s
+2026-12-10 14:34:35,234 INFO    [router.stage] COMPLETE req=2 node=m8g.xlarge success=True predicted=11.510s actual=7.127s
+2026-12-10 14:34:35,234 DEBUG   [router.router] OUTPUT_UPDATE run=22 old=120.0 actual=78.0 new=115.80
+2026-12-10 14:34:35,234 INFO    [main] ONLINE_FEEDBACK req=2 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:34:35,235 INFO    [main] RESULT req=2 node=m8g.xlarge status=ok queue=0.000s e2e=7.127s
+2026-12-10 14:34:36,391 INFO    [router.stage] DISPATCH req=7 run=05 kind=single node=c7i.2xlarge wait=0.000s prompt_start=+6.834s ttft=22.589s finish=+29.153s violations=0 tpot_violated=1 tpot_over=0.467s reverse_delay=1.526s queue=0
+2026-12-10 14:34:36,391 INFO    [main] DISPATCH req=7 node=c7i.2xlarge t=17.790
+2026-12-10 14:34:36,391 INFO    [main] HTTP_START req=7 node=c7i.2xlarge t=17.791
+2026-12-10 14:34:38,452 INFO    [router.stage] DISPATCH req=8 run=25 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=6.164s finish=+7.244s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:34:38,452 INFO    [main] DISPATCH req=8 node=m8g.xlarge t=19.851
+2026-12-10 14:34:38,452 INFO    [main] HTTP_START req=8 node=m8g.xlarge t=19.852
+2026-12-10 14:34:42,612 INFO    [router.stage] DISPATCH req=9 run=22 kind=single node=m8g.xlarge wait=0.000s prompt_start=+2.004s ttft=2.507s finish=+7.649s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=1.465s queue=0
+2026-12-10 14:34:42,612 INFO    [main] DISPATCH req=9 node=m8g.xlarge t=24.011
+2026-12-10 14:34:42,613 INFO    [main] HTTP_START req=9 node=m8g.xlarge t=24.012
+2026-12-10 14:34:47,407 INFO    [main] HTTP_DONE req=8 node=m8g.xlarge success=True actual=8.956s
+2026-12-10 14:34:47,411 INFO    [router.stage] COMPLETE req=8 node=m8g.xlarge success=True predicted=9.053s actual=8.956s
+2026-12-10 14:34:47,411 DEBUG   [router.router] OUTPUT_UPDATE run=25 old=26 actual=26.0 new=26.00
+2026-12-10 14:34:47,411 INFO    [main] ONLINE_FEEDBACK req=8 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:34:47,411 INFO    [main] RESULT req=8 node=m8g.xlarge status=ok queue=0.000s e2e=8.956s
+2026-12-10 14:34:49,947 INFO    [router.stage] DISPATCH req=10 run=21 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=7.535s finish=+7.629s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.715s queue=0
+2026-12-10 14:34:49,947 INFO    [main] DISPATCH req=10 node=m8g.xlarge t=31.302
+2026-12-10 14:34:49,947 INFO    [main] HTTP_START req=10 node=m8g.xlarge t=31.347
+2026-12-10 14:34:58,372 INFO    [main] HTTP_DONE req=10 node=m8g.xlarge success=True actual=8.470s
+2026-12-10 14:34:58,372 INFO    [router.stage] COMPLETE req=10 node=m8g.xlarge success=True predicted=8.235s actual=8.470s
+2026-12-10 14:34:58,372 DEBUG   [router.stage] HOLD req=11 for=c7a.2xlarge start=39.774 gain=(1, 17.532234868437364)
+2026-12-10 14:34:58,373 DEBUG   [router.stage] HOLD req=12 for=c7a.2xlarge start=39.774 gain=(1, 17.532234868437364)
+2026-12-10 14:34:58,373 DEBUG   [router.router] OUTPUT_UPDATE run=21 old=2.1 actual=5.0 new=2.39
+2026-12-10 14:34:58,373 INFO    [main] ONLINE_FEEDBACK req=10 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:34:58,373 INFO    [main] RESULT req=10 node=m8g.xlarge status=ok queue=0.000s e2e=8.470s
+2026-12-10 14:34:59,734 INFO    [main] HTTP_DONE req=3 node=c7a.2xlarge success=True actual=30.165s
+2026-12-10 14:34:59,734 INFO    [router.stage] COMPLETE req=3 node=c7a.2xlarge success=True predicted=25.406s actual=30.165s
+2026-12-10 14:34:59,735 INFO    [router.stage] DISPATCH req=11 run=20 kind=single node=c7a.2xlarge wait=5.793s prompt_start=+0.000s ttft=11.508s finish=+5.888s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=1
+2026-12-10 14:34:59,735 DEBUG   [router.stage] HOLD req=12 for=c7a.2xlarge start=41.136 gain=(1, 11.646203868437354)
+2026-12-10 14:34:59,735 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=84.0 actual=99.0 new=85.50
+2026-12-10 14:34:59,735 INFO    [main] ONLINE_FEEDBACK req=3 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:34:59,736 INFO    [main] RESULT req=3 node=c7a.2xlarge status=ok queue=0.000s e2e=30.165s
+2026-12-10 14:34:59,736 INFO    [main] DISPATCH req=11 node=c7a.2xlarge t=41.134
+2026-12-10 14:34:59,736 INFO    [main] HTTP_START req=11 node=c7a.2xlarge t=41.136
+2026-12-10 14:35:00,023 INFO    [main] HTTP_DONE req=9 node=m8g.xlarge success=True actual=17.412s
+2026-12-10 14:35:00,024 INFO    [router.stage] COMPLETE req=9 node=m8g.xlarge success=True predicted=8.721s actual=17.412s
+2026-12-10 14:35:00,024 DEBUG   [router.stage] HOLD req=12 for=c7a.2xlarge start=41.425 gain=(1, 11.935591920436039)
+2026-12-10 14:35:00,024 DEBUG   [router.router] OUTPUT_UPDATE run=22 old=115.8 actual=128.0 new=117.02
+2026-12-10 14:35:00,024 INFO    [main] ONLINE_FEEDBACK req=9 node=m8g.xlarge base=False interference=False output=True peers=2
+2026-12-10 14:35:00,024 INFO    [main] RESULT req=9 node=m8g.xlarge status=ok queue=0.000s e2e=17.412s
+2026-12-10 14:35:03,203 INFO    [main] HTTP_DONE req=4 node=c7i.2xlarge success=True actual=33.612s
+2026-12-10 14:35:03,206 INFO    [router.stage] COMPLETE req=4 node=c7i.2xlarge success=True predicted=16.255s actual=33.612s
+2026-12-10 14:35:03,206 DEBUG   [router.stage] HOLD req=12 for=c7a.2xlarge start=44.605 gain=(0, 6.411253784694047)
+2026-12-10 14:35:03,206 DEBUG   [router.router] OUTPUT_UPDATE run=11 old=20.5 actual=16.0 new=20.05
+2026-12-10 14:35:03,206 INFO    [main] ONLINE_FEEDBACK req=4 node=c7i.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:03,207 INFO    [main] RESULT req=4 node=c7i.2xlarge status=ok queue=0.000s e2e=33.612s
+2026-12-10 14:35:05,131 INFO    [main] HTTP_DONE req=11 node=c7a.2xlarge success=True actual=5.397s
+2026-12-10 14:35:05,136 INFO    [router.stage] COMPLETE req=11 node=c7a.2xlarge success=True predicted=5.477s actual=5.397s
+2026-12-10 14:35:05,136 INFO    [router.stage] DISPATCH req=12 run=20 kind=single node=c7a.2xlarge wait=9.781s prompt_start=+0.000s ttft=15.497s finish=+5.888s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:05,136 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.0 actual=2.0 new=2.00
+2026-12-10 14:35:05,136 INFO    [main] ONLINE_FEEDBACK req=11 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:05,136 INFO    [main] RESULT req=11 node=c7a.2xlarge status=ok queue=5.793s e2e=11.190s
+2026-12-10 14:35:05,136 INFO    [main] DISPATCH req=12 node=c7a.2xlarge t=46.531
+2026-12-10 14:35:05,136 INFO    [main] HTTP_START req=12 node=c7a.2xlarge t=46.536
+2026-12-10 14:35:05,157 INFO    [router.stage] DISPATCH req=13 run=23 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=12.949s finish=+18.863s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:05,157 INFO    [main] DISPATCH req=13 node=m8g.xlarge t=46.553
+2026-12-10 14:35:05,157 INFO    [main] HTTP_START req=13 node=m8g.xlarge t=46.557
+2026-12-10 14:35:08,538 INFO    [main] HTTP_DONE req=7 node=c7i.2xlarge success=True actual=32.148s
+2026-12-10 14:35:08,541 INFO    [router.stage] COMPLETE req=7 node=c7i.2xlarge success=True predicted=32.155s actual=32.148s
+2026-12-10 14:35:08,541 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=85.50000000000001 actual=81.0 new=85.05
+2026-12-10 14:35:08,541 INFO    [main] ONLINE_FEEDBACK req=7 node=c7i.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:08,542 INFO    [main] RESULT req=7 node=c7i.2xlarge status=ok queue=0.000s e2e=32.148s
+2026-12-10 14:35:13,242 INFO    [main] HTTP_DONE req=6 node=c7a.2xlarge success=True actual=41.818s
+2026-12-10 14:35:13,244 INFO    [router.stage] COMPLETE req=6 node=c7a.2xlarge success=True predicted=26.733s actual=41.818s
+2026-12-10 14:35:13,244 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=85.05000000000001 actual=104.0 new=86.95
+2026-12-10 14:35:13,244 INFO    [main] ONLINE_FEEDBACK req=6 node=c7a.2xlarge base=False interference=False output=True peers=3
+2026-12-10 14:35:13,244 INFO    [main] RESULT req=6 node=c7a.2xlarge status=ok queue=0.000s e2e=41.818s
+2026-12-10 14:35:13,329 INFO    [main] HTTP_DONE req=12 node=c7a.2xlarge success=True actual=8.198s
+2026-12-10 14:35:13,332 INFO    [router.stage] COMPLETE req=12 node=c7a.2xlarge success=True predicted=8.283s actual=8.198s
+2026-12-10 14:35:13,332 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.0 actual=2.0 new=2.00
+2026-12-10 14:35:13,332 INFO    [main] ONLINE_FEEDBACK req=12 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:13,332 INFO    [main] RESULT req=12 node=c7a.2xlarge status=ok queue=9.781s e2e=17.979s
+2026-12-10 14:35:15,210 INFO    [router.stage] DISPATCH req=14 run=10 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+0.000s ttft=7.201s finish=+7.287s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:15,211 INFO    [main] DISPATCH req=14 node=c7a.2xlarge t=56.607
+2026-12-10 14:35:15,211 INFO    [main] HTTP_START req=14 node=c7a.2xlarge t=56.611
+2026-12-10 14:35:16,033 INFO    [main] HTTP_DONE req=13 node=m8g.xlarge success=True actual=10.879s
+2026-12-10 14:35:16,036 INFO    [router.stage] COMPLETE req=13 node=m8g.xlarge success=True predicted=11.077s actual=10.879s
+2026-12-10 14:35:16,036 DEBUG   [router.router] OUTPUT_UPDATE run=23 old=128.0 actual=128.0 new=128.00
+2026-12-10 14:35:16,036 INFO    [main] ONLINE_FEEDBACK req=13 node=m8g.xlarge base=True interference=False output=True peers=0
+2026-12-10 14:35:16,036 INFO    [main] RESULT req=13 node=m8g.xlarge status=ok queue=0.000s e2e=10.879s
+2026-12-10 14:35:17,056 INFO    [router.stage] DISPATCH req=15 run=11 kind=single node=c7i.2xlarge wait=0.000s prompt_start=+0.000s ttft=0.418s finish=+1.910s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:17,056 INFO    [main] DISPATCH req=15 node=c7i.2xlarge t=58.452
+2026-12-10 14:35:17,056 INFO    [main] HTTP_START req=15 node=c7i.2xlarge t=58.456
+2026-12-10 14:35:18,648 INFO    [main] HTTP_DONE req=15 node=c7i.2xlarge success=True actual=1.596s
+2026-12-10 14:35:18,652 INFO    [router.stage] COMPLETE req=15 node=c7i.2xlarge success=True predicted=2.068s actual=1.596s
+2026-12-10 14:35:18,652 DEBUG   [router.router] OUTPUT_UPDATE run=11 old=20.05 actual=14.0 new=19.45
+2026-12-10 14:35:18,652 INFO    [main] ONLINE_FEEDBACK req=15 node=c7i.2xlarge base=False interference=False output=True peers=0
+2026-12-10 14:35:18,652 INFO    [main] RESULT req=15 node=c7i.2xlarge status=ok queue=0.000s e2e=1.596s
+2026-12-10 14:35:23,132 INFO    [main] HTTP_DONE req=14 node=c7a.2xlarge success=True actual=7.925s
+2026-12-10 14:35:23,137 INFO    [router.stage] COMPLETE req=14 node=c7a.2xlarge success=True predicted=7.062s actual=7.925s
+2026-12-10 14:35:23,138 DEBUG   [router.router] OUTPUT_UPDATE run=10 old=2 actual=12.0 new=3.00
+2026-12-10 14:35:23,138 INFO    [main] ONLINE_FEEDBACK req=14 node=c7a.2xlarge base=False interference=False output=True peers=0
+2026-12-10 14:35:23,138 INFO    [main] RESULT req=14 node=c7a.2xlarge status=ok queue=0.000s e2e=7.925s
+2026-12-10 14:35:31,236 INFO    [router.stage] DISPATCH req=16 run=10 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+0.000s ttft=0.156s finish=+0.286s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:31,236 INFO    [main] DISPATCH req=16 node=c7a.2xlarge t=72.629
+2026-12-10 14:35:31,236 INFO    [main] HTTP_START req=16 node=c7a.2xlarge t=72.636
+2026-12-10 14:35:31,491 INFO    [main] HTTP_DONE req=16 node=c7a.2xlarge success=True actual=0.262s
+2026-12-10 14:35:31,496 INFO    [router.stage] COMPLETE req=16 node=c7a.2xlarge success=True predicted=0.306s actual=0.262s
+2026-12-10 14:35:31,496 DEBUG   [router.router] OUTPUT_UPDATE run=10 old=3.0 actual=2.0 new=2.90
+2026-12-10 14:35:31,496 INFO    [main] ONLINE_FEEDBACK req=16 node=c7a.2xlarge base=False interference=False output=True peers=0
+2026-12-10 14:35:31,496 INFO    [main] RESULT req=16 node=c7a.2xlarge status=ok queue=0.000s e2e=0.262s
+2026-12-10 14:35:31,693 INFO    [router.stage] DISPATCH req=17 run=21 kind=single node=c7i.2xlarge wait=0.000s prompt_start=+0.000s ttft=3.377s finish=+3.560s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:31,694 INFO    [main] DISPATCH req=17 node=c7i.2xlarge t=73.088
+2026-12-10 14:35:31,694 INFO    [main] HTTP_START req=17 node=c7i.2xlarge t=73.093
+2026-12-10 14:35:32,194 INFO    [router.stage] DISPATCH req=18 run=06 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+0.000s ttft=20.989s finish=+28.210s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:32,194 INFO    [main] DISPATCH req=18 node=c7a.2xlarge t=73.590
+2026-12-10 14:35:32,195 INFO    [main] HTTP_START req=18 node=c7a.2xlarge t=73.594
+2026-12-10 14:35:32,291 INFO    [router.stage] DISPATCH req=19 run=06 kind=single node=c7i.2xlarge wait=0.000s prompt_start=+2.775s ttft=38.991s finish=+45.603s violations=0 tpot_violated=1 tpot_over=0.173s reverse_delay=0.184s queue=0
+2026-12-10 14:35:32,291 INFO    [main] DISPATCH req=19 node=c7i.2xlarge t=73.690
+2026-12-10 14:35:32,291 INFO    [main] HTTP_START req=19 node=c7i.2xlarge t=73.691
+2026-12-10 14:35:33,291 INFO    [router.stage] DISPATCH req=20 run=20 kind=single node=m8g.xlarge wait=0.000s prompt_start=+0.000s ttft=21.930s finish=+22.017s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.000s queue=0
+2026-12-10 14:35:33,291 INFO    [main] DISPATCH req=20 node=m8g.xlarge t=74.690
+2026-12-10 14:35:33,292 INFO    [main] HTTP_START req=20 node=m8g.xlarge t=74.691
+2026-12-10 14:35:34,782 INFO    [router.stage] DISPATCH req=21 run=21 kind=single node=m8g.xlarge wait=0.000s prompt_start=+20.439s ttft=27.521s finish=+27.628s violations=2 tpot_violated=1 tpot_over=0.038s reverse_delay=0.087s queue=0
+2026-12-10 14:35:34,782 INFO    [main] DISPATCH req=21 node=m8g.xlarge t=76.181
+2026-12-10 14:35:34,782 INFO    [main] HTTP_START req=21 node=m8g.xlarge t=76.182
+2026-12-10 14:35:34,783 INFO    [router.stage] DISPATCH req=22 run=22 kind=single node=c7a.2xlarge wait=0.000s prompt_start=+18.396s ttft=18.725s finish=+28.798s violations=2 tpot_violated=0 tpot_over=0.000s reverse_delay=0.550s queue=0
+2026-12-10 14:35:34,784 INFO    [main] DISPATCH req=22 node=c7a.2xlarge t=76.183
+2026-12-10 14:35:34,784 INFO    [main] HTTP_START req=22 node=c7a.2xlarge t=76.183
+2026-12-10 14:35:36,135 INFO    [main] HTTP_DONE req=17 node=c7i.2xlarge success=True actual=4.447s
+2026-12-10 14:35:36,135 INFO    [router.stage] COMPLETE req=17 node=c7i.2xlarge success=True predicted=4.575s actual=4.447s
+2026-12-10 14:35:36,135 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=102.351 gain=(1, 19.584958190432303)
+2026-12-10 14:35:36,135 DEBUG   [router.router] OUTPUT_UPDATE run=21 old=2.39 actual=2.0 new=2.35
+2026-12-10 14:35:36,136 INFO    [main] ONLINE_FEEDBACK req=17 node=c7i.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:36,136 INFO    [main] RESULT req=17 node=c7i.2xlarge status=ok queue=0.000s e2e=4.447s
+2026-12-10 14:35:40,526 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=102.351 gain=(1, 22.21517074666795)
+2026-12-10 14:35:40,526 DEBUG   [router.stage] HOLD req=24 for=c7a.2xlarge start=89.931 gain=(2, 22.475215848073574)
+2026-12-10 14:35:44,230 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=102.351 gain=(1, 22.21517074666795)
+2026-12-10 14:35:44,230 DEBUG   [router.stage] HOLD req=24 for=c7a.2xlarge start=89.931 gain=(2, 22.475215848073574)
+2026-12-10 14:35:44,230 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=102.351 gain=(1, 21.28110612333343)
+2026-12-10 14:35:47,938 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=102.351 gain=(1, 22.21517074666795)
+2026-12-10 14:35:47,938 DEBUG   [router.stage] HOLD req=24 for=c7a.2xlarge start=89.931 gain=(2, 22.475215848073574)
+2026-12-10 14:35:47,938 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=102.351 gain=(1, 21.28110612333343)
+2026-12-10 14:35:47,938 DEBUG   [router.stage] HOLD req=26 for=c7a.2xlarge start=89.931 gain=(2, 22.475215848073574)
+2026-12-10 14:35:49,376 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=102.351 gain=(1, 22.21517074666795)
+2026-12-10 14:35:49,376 DEBUG   [router.stage] HOLD req=24 for=c7a.2xlarge start=90.777 gain=(2, 22.475215848073574)
+2026-12-10 14:35:49,376 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=102.351 gain=(1, 21.28110612333343)
+2026-12-10 14:35:49,376 DEBUG   [router.stage] HOLD req=26 for=c7a.2xlarge start=90.777 gain=(2, 22.475215848073574)
+2026-12-10 14:35:49,376 DEBUG   [router.stage] HOLD req=27 for=c7a.2xlarge start=90.777 gain=(2, 22.475215848073574)
+2026-12-10 14:35:50,331 INFO    [main] HTTP_DONE req=22 node=c7a.2xlarge success=True actual=15.548s
+2026-12-10 14:35:50,331 INFO    [router.stage] COMPLETE req=22 node=c7a.2xlarge success=True predicted=13.748s actual=15.548s
+2026-12-10 14:35:50,332 INFO    [router.stage] DISPATCH req=24 run=20 kind=single node=c7a.2xlarge wait=9.806s prompt_start=+0.000s ttft=15.521s finish=+5.893s violations=1 tpot_violated=1 tpot_over=1.189s reverse_delay=5.721s queue=4
+2026-12-10 14:35:50,332 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=104.492 gain=(1, 20.073589716590476)
+2026-12-10 14:35:50,332 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=104.492 gain=(1, 19.139525093255955)
+2026-12-10 14:35:50,332 DEBUG   [router.stage] HOLD req=26 for=c7a.2xlarge start=97.624 gain=(2, 19.430511030553845)
+2026-12-10 14:35:50,332 DEBUG   [router.stage] HOLD req=27 for=c7a.2xlarge start=97.624 gain=(2, 19.430511030553845)
+2026-12-10 14:35:50,333 DEBUG   [router.router] OUTPUT_UPDATE run=22 old=117.02 actual=11.0 new=106.42
+2026-12-10 14:35:50,333 INFO    [main] ONLINE_FEEDBACK req=22 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:50,333 INFO    [main] RESULT req=22 node=c7a.2xlarge status=ok queue=0.000s e2e=15.548s
+2026-12-10 14:35:50,333 INFO    [main] DISPATCH req=24 node=c7a.2xlarge t=91.731
+2026-12-10 14:35:50,333 INFO    [main] HTTP_START req=24 node=c7a.2xlarge t=91.733
+2026-12-10 14:35:54,359 INFO    [main] HTTP_DONE req=24 node=c7a.2xlarge success=True actual=4.028s
+2026-12-10 14:35:54,359 INFO    [router.stage] COMPLETE req=24 node=c7a.2xlarge success=True predicted=3.928s actual=4.028s
+2026-12-10 14:35:54,360 INFO    [router.stage] DISPATCH req=26 run=20 kind=single node=c7a.2xlarge wait=6.422s prompt_start=+0.000s ttft=12.137s finish=+5.893s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=5.721s queue=3
+2026-12-10 14:35:54,360 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=101.652 gain=(1, 14.126515984404165)
+2026-12-10 14:35:54,360 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=110.213 gain=(1, 13.418324525178988)
+2026-12-10 14:35:54,360 DEBUG   [router.stage] HOLD req=27 for=c7a.2xlarge start=101.652 gain=(2, 15.40250951955366)
+2026-12-10 14:35:54,360 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.0 actual=4.0 new=2.20
+2026-12-10 14:35:54,360 INFO    [main] ONLINE_FEEDBACK req=24 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:54,361 INFO    [main] RESULT req=24 node=c7a.2xlarge status=ok queue=9.806s e2e=13.834s
+2026-12-10 14:35:54,361 INFO    [main] DISPATCH req=26 node=c7a.2xlarge t=95.759
+2026-12-10 14:35:54,361 INFO    [main] HTTP_START req=26 node=c7a.2xlarge t=95.761
+2026-12-10 14:35:59,788 INFO    [main] HTTP_DONE req=26 node=c7a.2xlarge success=True actual=5.429s
+2026-12-10 14:35:59,788 INFO    [router.stage] COMPLETE req=26 node=c7a.2xlarge success=True predicted=5.513s actual=5.429s
+2026-12-10 14:35:59,788 INFO    [router.stage] DISPATCH req=27 run=20 kind=single node=c7a.2xlarge wait=10.413s prompt_start=+0.000s ttft=16.128s finish=+5.911s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=5.722s queue=2
+2026-12-10 14:35:59,789 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=115.935 gain=(0, 8.630645423628835)
+2026-12-10 14:35:59,789 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=107.099 gain=(1, 7.6474082009542315)
+2026-12-10 14:35:59,789 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.2 actual=2.0 new=2.18
+2026-12-10 14:35:59,789 INFO    [main] ONLINE_FEEDBACK req=26 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:35:59,789 INFO    [main] RESULT req=26 node=c7a.2xlarge status=ok queue=6.422s e2e=11.851s
+2026-12-10 14:35:59,789 INFO    [main] DISPATCH req=27 node=c7a.2xlarge t=101.188
+2026-12-10 14:35:59,789 INFO    [main] HTTP_START req=27 node=c7a.2xlarge t=101.189
+2026-12-10 14:35:59,963 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=115.935 gain=(0, 8.630645423628835)
+2026-12-10 14:35:59,963 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=107.099 gain=(1, 7.6474082009542315)
+2026-12-10 14:35:59,963 DEBUG   [router.stage] HOLD req=28 for=c7a.2xlarge start=115.935 gain=(0, 7.6965808002943135)
+2026-12-10 14:36:01,696 INFO    [main] HTTP_DONE req=20 node=m8g.xlarge success=True actual=28.406s
+2026-12-10 14:36:01,696 INFO    [router.stage] COMPLETE req=20 node=m8g.xlarge success=True predicted=19.969s actual=28.406s
+2026-12-10 14:36:01,696 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=115.935 gain=(0, 8.630645423628835)
+2026-12-10 14:36:01,697 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=107.099 gain=(1, 7.6474082009542315)
+2026-12-10 14:36:01,697 DEBUG   [router.stage] HOLD req=28 for=c7a.2xlarge start=115.935 gain=(0, 7.6965808002943135)
+2026-12-10 14:36:01,697 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.18 actual=3.0 new=2.26
+2026-12-10 14:36:01,697 INFO    [main] ONLINE_FEEDBACK req=20 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:01,697 INFO    [main] RESULT req=20 node=m8g.xlarge status=ok queue=0.000s e2e=28.406s
+2026-12-10 14:36:01,790 INFO    [main] HTTP_DONE req=21 node=m8g.xlarge success=True actual=27.009s
+2026-12-10 14:36:01,790 INFO    [router.stage] COMPLETE req=21 node=m8g.xlarge success=True predicted=26.936s actual=27.009s
+2026-12-10 14:36:01,791 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=115.935 gain=(0, 8.630645423628835)
+2026-12-10 14:36:01,791 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=107.099 gain=(1, 7.6474082009542315)
+2026-12-10 14:36:01,791 DEBUG   [router.stage] HOLD req=28 for=c7a.2xlarge start=115.935 gain=(0, 7.6965808002943135)
+2026-12-10 14:36:01,791 DEBUG   [router.router] OUTPUT_UPDATE run=21 old=2.3510000000000004 actual=4.0 new=2.52
+2026-12-10 14:36:01,791 INFO    [main] ONLINE_FEEDBACK req=21 node=m8g.xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:01,791 INFO    [main] RESULT req=21 node=m8g.xlarge status=ok queue=0.000s e2e=27.009s
+2026-12-10 14:36:01,848 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=115.935 gain=(0, 8.630645423628835)
+2026-12-10 14:36:01,848 DEBUG   [router.stage] HOLD req=25 for=c7a.2xlarge start=107.099 gain=(1, 7.6474082009542315)
+2026-12-10 14:36:01,848 DEBUG   [router.stage] HOLD req=28 for=c7a.2xlarge start=115.935 gain=(0, 7.6965808002943135)
+2026-12-10 14:36:01,848 DEBUG   [router.stage] HOLD req=29 for=c7a.2xlarge start=107.099 gain=(0, 8.943064083377067)
+2026-12-10 14:36:01,848 INFO    [main] ALL_ARRIVED total=29
+2026-12-10 14:36:05,856 INFO    [main] HTTP_DONE req=27 node=c7a.2xlarge success=True actual=6.068s
+2026-12-10 14:36:05,856 INFO    [router.stage] COMPLETE req=27 node=c7a.2xlarge success=True predicted=6.170s actual=6.068s
+2026-12-10 14:36:05,857 INFO    [router.stage] DISPATCH req=25 run=11 kind=single node=c7a.2xlarge wait=21.627s prompt_start=+0.000s ttft=30.761s finish=+10.742s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=8.729s queue=3
+2026-12-10 14:36:05,857 INFO    [router.stage] DISPATCH req=29 run=10 kind=single node=c7i.2xlarge wait=4.009s prompt_start=+5.426s ttft=21.692s finish=+17.797s violations=0 tpot_violated=1 tpot_over=0.945s reverse_delay=6.637s queue=2
+2026-12-10 14:36:05,857 DEBUG   [router.stage] HOLD req=23 for=c7a.2xlarge start=124.664 gain=(1, 8.405883143777515)
+2026-12-10 14:36:05,857 DEBUG   [router.stage] HOLD req=28 for=c7a.2xlarge start=124.664 gain=(2, 18.348202948527074)
+2026-12-10 14:36:05,857 DEBUG   [router.router] OUTPUT_UPDATE run=20 old=2.2620000000000005 actual=2.0 new=2.24
+2026-12-10 14:36:05,857 INFO    [main] ONLINE_FEEDBACK req=27 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:05,858 INFO    [main] RESULT req=27 node=c7a.2xlarge status=ok queue=10.413s e2e=16.481s
+2026-12-10 14:36:05,858 INFO    [main] DISPATCH req=25 node=c7a.2xlarge t=107.256
+2026-12-10 14:36:05,858 INFO    [main] DISPATCH req=29 node=c7i.2xlarge t=107.256
+2026-12-10 14:36:05,858 INFO    [main] HTTP_START req=25 node=c7a.2xlarge t=107.257
+2026-12-10 14:36:05,861 INFO    [main] HTTP_START req=29 node=c7i.2xlarge t=107.260
+2026-12-10 14:36:17,909 INFO    [main] HTTP_DONE req=25 node=c7a.2xlarge success=True actual=12.053s
+2026-12-10 14:36:17,916 INFO    [router.stage] COMPLETE req=25 node=c7a.2xlarge success=True predicted=11.503s actual=12.053s
+2026-12-10 14:36:17,917 INFO    [router.stage] DISPATCH req=23 run=05 kind=single node=c7a.2xlarge wait=43.089s prompt_start=+0.000s ttft=52.829s finish=+17.277s violations=1 tpot_violated=0 tpot_over=0.000s reverse_delay=5.384s queue=1
+2026-12-10 14:36:17,917 DEBUG   [router.stage] HOLD req=28 for=c7i.2xlarge start=125.052 gain=(1, 25.674548130116108)
+2026-12-10 14:36:17,917 DEBUG   [router.router] OUTPUT_UPDATE run=11 old=19.445 actual=24.0 new=19.90
+2026-12-10 14:36:17,917 INFO    [main] ONLINE_FEEDBACK req=25 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:17,918 INFO    [main] RESULT req=25 node=c7a.2xlarge status=ok queue=21.627s e2e=33.680s
+2026-12-10 14:36:17,918 INFO    [main] DISPATCH req=23 node=c7a.2xlarge t=119.309
+2026-12-10 14:36:17,918 INFO    [main] HTTP_START req=23 node=c7a.2xlarge t=119.317
+2026-12-10 14:36:22,072 INFO    [main] HTTP_DONE req=29 node=c7i.2xlarge success=True actual=16.216s
+2026-12-10 14:36:22,076 INFO    [router.stage] COMPLETE req=29 node=c7i.2xlarge success=True predicted=16.222s actual=16.216s
+2026-12-10 14:36:22,076 INFO    [router.stage] DISPATCH req=28 run=11 kind=single node=c7i.2xlarge wait=22.109s prompt_start=+0.000s ttft=35.742s finish=+15.114s violations=0 tpot_violated=0 tpot_over=0.000s reverse_delay=0.964s queue=0
+2026-12-10 14:36:22,076 DEBUG   [router.router] OUTPUT_UPDATE run=10 old=2.9000000000000004 actual=2.0 new=2.81
+2026-12-10 14:36:22,076 INFO    [main] ONLINE_FEEDBACK req=29 node=c7i.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:22,077 INFO    [main] RESULT req=29 node=c7i.2xlarge status=ok queue=4.009s e2e=20.224s
+2026-12-10 14:36:22,077 INFO    [main] DISPATCH req=28 node=c7i.2xlarge t=123.472
+2026-12-10 14:36:22,077 INFO    [main] HTTP_START req=28 node=c7i.2xlarge t=123.477
+2026-12-10 14:36:33,574 INFO    [main] HTTP_DONE req=18 node=c7a.2xlarge success=True actual=61.383s
+2026-12-10 14:36:33,574 INFO    [router.stage] COMPLETE req=18 node=c7a.2xlarge success=True predicted=56.458s actual=61.383s
+2026-12-10 14:36:33,574 DEBUG   [router.router] OUTPUT_UPDATE run=06 old=81.0 actual=128.0 new=85.70
+2026-12-10 14:36:33,574 INFO    [main] ONLINE_FEEDBACK req=18 node=c7a.2xlarge base=False interference=False output=True peers=6
+2026-12-10 14:36:33,575 INFO    [main] RESULT req=18 node=c7a.2xlarge status=ok queue=0.000s e2e=61.383s
+2026-12-10 14:36:34,007 INFO    [main] HTTP_DONE req=23 node=c7a.2xlarge success=True actual=16.098s
+2026-12-10 14:36:34,007 INFO    [router.stage] COMPLETE req=23 node=c7a.2xlarge success=True predicted=16.197s actual=16.098s
+2026-12-10 14:36:34,007 DEBUG   [router.router] OUTPUT_UPDATE run=05 old=86.94500000000002 actual=81.0 new=86.35
+2026-12-10 14:36:34,007 INFO    [main] ONLINE_FEEDBACK req=23 node=c7a.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:34,008 INFO    [main] RESULT req=23 node=c7a.2xlarge status=ok queue=43.089s e2e=59.187s
+2026-12-10 14:36:37,360 INFO    [main] HTTP_DONE req=28 node=c7i.2xlarge success=True actual=15.289s
+2026-12-10 14:36:37,365 INFO    [router.stage] COMPLETE req=28 node=c7i.2xlarge success=True predicted=14.750s actual=15.289s
+2026-12-10 14:36:37,365 DEBUG   [router.router] OUTPUT_UPDATE run=11 old=19.9005 actual=20.0 new=19.91
+2026-12-10 14:36:37,365 INFO    [main] ONLINE_FEEDBACK req=28 node=c7i.2xlarge base=False interference=False output=True peers=1
+2026-12-10 14:36:37,365 INFO    [main] RESULT req=28 node=c7i.2xlarge status=ok queue=22.109s e2e=37.398s
+2026-12-10 14:36:43,707 INFO    [main] HTTP_DONE req=19 node=c7i.2xlarge success=True actual=71.417s
+2026-12-10 14:36:43,710 INFO    [router.stage] COMPLETE req=19 node=c7i.2xlarge success=True predicted=51.709s actual=71.417s
+2026-12-10 14:36:43,710 DEBUG   [router.router] OUTPUT_UPDATE run=06 old=85.7 actual=104.0 new=87.53
+2026-12-10 14:36:43,710 INFO    [main] ONLINE_FEEDBACK req=19 node=c7i.2xlarge base=False interference=False output=True peers=3
+2026-12-10 14:36:43,710 INFO    [main] RESULT req=19 node=c7i.2xlarge status=ok queue=0.000s e2e=71.417s

@@ -1,0 +1,6 @@
+traces/macro/team-mixed-azure-load1-s1.csv: 194 requests over 900.0 s, mean 0.2156 req/s, interarrival CV 0.95, peak 60 s load 1.62x mean, 0 in bursts; chat 0, text 15, image 41, audio 15, vqa 59, coqa 18, sharegpt 46
+  per run 21 18, 22 17, 05 19, 11 15, 25 15, 20 59, 23 21, 10 15, 06 7, 24 8; per family text 79, image 100, audio 15
+  conversations: 45 turns, 30 follow-ups
+traces/macro/team-mixed-azure-load1.4-s1.csv: 272 requests over 900.0 s, mean 0.3022 req/s, interarrival CV 0.93, peak 60 s load 1.43x mean, 0 in bursts; chat 0, text 15, image 55, audio 15, vqa 90, coqa 38, sharegpt 59
+  per run 21 38, 22 25, 05 26, 25 15, 20 90, 23 23, 11 15, 10 15, 06 14, 24 11; per family text 112, image 145, audio 15
+  conversations: 45 turns, 30 follow-ups

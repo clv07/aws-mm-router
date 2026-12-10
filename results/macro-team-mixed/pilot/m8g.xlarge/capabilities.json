@@ -1,0 +1,16 @@
+{
+  "m8g.xlarge": {
+    "signature": [
+      "Qwen2.5-Omni-3B-Q8_0",
+      "b11960-8642541b2",
+      2,
+      4096
+    ],
+    "slot_control": true,
+    "modalities": [
+      "audio",
+      "image",
+      "text"
+    ]
+  }
+}

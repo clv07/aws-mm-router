@@ -1,0 +1,322 @@
+{
+  "params": {
+    "cmd": "make",
+    "arrivals": "azure",
+    "rate": null,
+    "load": 1.0,
+    "capacity": null,
+    "nodes": "results/macro/nodes-amx.json",
+    "duration": 900.0,
+    "seed": 1,
+    "mix": "macro",
+    "slo": "macro",
+    "ttft_slo": "macro",
+    "tpot_slo": 3.0,
+    "no_tpot": "",
+    "allow_reuse": false,
+    "burst_factor": 3.0,
+    "burst_fraction": 0.2,
+    "burst_length": 60.0,
+    "step_at": 300.0,
+    "step_length": 120.0,
+    "step_factor": 3.0,
+    "ramp_from": 0.3,
+    "ramp_to": 1.2,
+    "azure_file": "dataset/azure/azure2023-conv-seconds.csv",
+    "azure_offset": 200,
+    "fixed_sessions": true,
+    "reuse_ratio": 0.0,
+    "reuse_profile": "results/macro-team-mixed/pilot/pilot.csv",
+    "manifest_dir": "dataset/reuse-macro-mixed",
+    "output": "natural",
+    "out": "traces/macro/team-mixed-azure-load1-s1.csv"
+  },
+  "mix": "05=8.3333,06=8.3333,20=33.3333,21=25.0000,22=11.1875,23=7.8200,24=5.9925",
+  "rate_req_s": 0.21549634398840256,
+  "capacity_req_s": 0.21549634398840256,
+  "segments": null,
+  "stats": {
+    "requests": 194,
+    "span_s": 900.0,
+    "mean_req_s": 0.2156,
+    "interarrival_cv": 0.95,
+    "peak_60s_vs_mean": 1.62,
+    "requests_in_bursts": 0,
+    "per_modality": {
+      "chat": 0,
+      "text": 15,
+      "image": 41,
+      "audio": 15,
+      "vqa": 59,
+      "coqa": 18,
+      "sharegpt": 46
+    },
+    "per_run": {
+      "21": 18,
+      "22": 17,
+      "05": 19,
+      "11": 15,
+      "25": 15,
+      "20": 59,
+      "23": 21,
+      "10": 15,
+      "06": 7,
+      "24": 8
+    },
+    "per_family": {
+      "text": 79,
+      "image": 100,
+      "audio": 15
+    },
+    "dialogue_requests": 45,
+    "followups": 30
+  },
+  "macro": {
+    "catalog_sha256": "9562005389c6ff80c40716a27066c0518555d3ab30957661f37589613ccee24b",
+    "trace_sha256": "e19585e10da8e2272c02c3027186621b844f2c2f4d189232b57b462d9f02edd7",
+    "allow_reuse": false,
+    "output_cap": 128,
+    "selected_contexts": {
+      "coqa": [
+        "train-1478",
+        "train-2297",
+        "train-2354",
+        "train-3638",
+        "train-5276"
+      ],
+      "visdial": [
+        "coco.287140",
+        "coco.332243",
+        "coco.378461",
+        "coco.378466",
+        "coco.575029"
+      ],
+      "audio-dialogues": [
+        "Y2oSP0SN3d2g",
+        "Y4T2KBwRxi_g",
+        "Y63rqIYPHvlc",
+        "Y7HwN12KfQ0U",
+        "YC3Jhu77uffQ"
+      ]
+    },
+    "per_dataset": {
+      "coqa": {
+        "sessions": 5,
+        "turns": 15,
+        "followups": 10
+      },
+      "visdial": {
+        "sessions": 5,
+        "turns": 15,
+        "followups": 10
+      },
+      "audio-dialogues": {
+        "sessions": 5,
+        "turns": 15,
+        "followups": 10
+      }
+    },
+    "dialogue_requests": 45,
+    "dialogue_sessions": 15,
+    "followups": 30,
+    "dialogue_share": 0.23195876288659795,
+    "nodes_sha256": "537617419e2d1967f97fa8985eb2cc25ee018a4be49f354238f408175ba3e4f5",
+    "profile_inputs": {
+      "results/interference/c7a.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/matrix.csv": "e6b67721826efdbde57776b20d3b8a60eb04e0b19bd30cb810ee9fa17dcf1549",
+      "results/interference/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/matrix.csv": "c290b3fb2b4c3500e72ed79f3213712334043c2ca8d83240f96fa59cf7734229",
+      "results/interference/m8g.xlarge-p2__Qwen2.5-Omni-3B-Q8_0/matrix.csv": "c4598257ef9773171081f98a5bb0331fc2d3ef9decc2278b2b436d112bc8f138",
+      "results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "3dc8c41f993a0ee478795aeaf00f4522cab6c96285f4c75cffaba1ddf3300318",
+      "results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "528a6600925aef8d33b22612b957ac8ffc52f6327b935684a348cb05d47ae694",
+      "results/phase1/c7a.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/c7a.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "f1237eca9ab8d7234631af2ed30b6030c7e1a5ff3599542b73ee819d5b9e3adf",
+      "results/phase1/c7a.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/c7a.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "ce36c0deb09f9bdfdbd754e3f13a054e03b6e13a0765a7feeb8fdb4196f85b31",
+      "results/phase1/c7i.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/c7i.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "4d5b5403c7e5beda8936b9fec7a6906258521e713b4b7d646ad037641767fe5a",
+      "results/phase1/c7i.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/c7i.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "3c51f9e0850ae596f4f9970d882f6f446f507e02c35d6ff0bd7d12a12fc33735",
+      "results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "7f72312ce5ab09f4b38a89ca6f456a7a0e5955ff664eacd68562c3e996b188b4",
+      "results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/c7i.2xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "1acbf4eb06d452158a7fa8c35beda238f65769fbad83104a2a459f7fffdd0966",
+      "results/phase1/m8g.xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/m8g.xlarge-macro__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "c762a8210bac9507ddd5eefede6b418be97844362d66a7899764638e958469f0",
+      "results/phase1/m8g.xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/m8g.xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "5d280511d460e6f68010538d910d252069672ce58ebb49c1f145e70bbd604a39",
+      "results/phase1/m8g.xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests.csv": null,
+      "results/phase1/m8g.xlarge-p2__Qwen2.5-Omni-3B-Q8_0/requests_v2.csv": "38a61198ca60288fd69c41b3a2d953ea856b751351eae77663450e8ade49ab0c",
+      "results/phase1/m8g.xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary.csv": null,
+      "results/phase1/m8g.xlarge-p2__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv": "1c591d894589785ec63651e3857c59c79030618f84c621eb93dd9a51ab7e3b01"
+    },
+    "cold_encoding_ms": {
+      "14": {
+        "c7a.2xlarge": 3617.959,
+        "c7i.2xlarge": 8050.062,
+        "m8g.xlarge": 20330.957
+      },
+      "16": {
+        "c7a.2xlarge": 3616.37,
+        "c7i.2xlarge": 8050.703,
+        "m8g.xlarge": 20324.522
+      },
+      "29": {
+        "c7a.2xlarge": 3614.951,
+        "c7i.2xlarge": 8068.267,
+        "m8g.xlarge": 20339.533
+      },
+      "49": {
+        "c7a.2xlarge": 2996.887,
+        "c7i.2xlarge": 6868.463,
+        "m8g.xlarge": 17217.232
+      },
+      "72": {
+        "c7a.2xlarge": 2996.447,
+        "c7i.2xlarge": 6856.836,
+        "m8g.xlarge": 17259.973
+      },
+      "74": {
+        "c7a.2xlarge": 2998.108,
+        "c7i.2xlarge": 6886.305,
+        "m8g.xlarge": 17235.504
+      },
+      "81": {
+        "c7a.2xlarge": 2460.704,
+        "c7i.2xlarge": 5602.889,
+        "m8g.xlarge": 14023.997
+      },
+      "106": {
+        "c7a.2xlarge": 2461.678,
+        "c7i.2xlarge": 5577.358,
+        "m8g.xlarge": 14003.747
+      },
+      "107": {
+        "c7a.2xlarge": 2462.232,
+        "c7i.2xlarge": 5603.636,
+        "m8g.xlarge": 13993.896
+      },
+      "111": {
+        "c7a.2xlarge": 2461.212,
+        "c7i.2xlarge": 5575.475,
+        "m8g.xlarge": 13964.26
+      },
+      "123": {
+        "c7a.2xlarge": 2459.943,
+        "c7i.2xlarge": 5539.803,
+        "m8g.xlarge": 13966.66
+      },
+      "143": {
+        "c7a.2xlarge": 2460.124,
+        "c7i.2xlarge": 5594.92,
+        "m8g.xlarge": 13990.731
+      },
+      "147": {
+        "c7a.2xlarge": 2453.733,
+        "c7i.2xlarge": 5588.568,
+        "m8g.xlarge": 13903.827
+      },
+      "179": {
+        "c7a.2xlarge": 2453.421,
+        "c7i.2xlarge": 5569.549,
+        "m8g.xlarge": 13904.329
+      },
+      "191": {
+        "c7a.2xlarge": 2454.039,
+        "c7i.2xlarge": 5623.093,
+        "m8g.xlarge": 13989.87
+      },
+      "4": {
+        "c7a.2xlarge": 3814.786,
+        "c7i.2xlarge": 7541.017,
+        "m8g.xlarge": 32785.049
+      },
+      "15": {
+        "c7a.2xlarge": 3805.621,
+        "c7i.2xlarge": 7567.559,
+        "m8g.xlarge": 32750.568
+      },
+      "25": {
+        "c7a.2xlarge": 3822.654,
+        "c7i.2xlarge": 7575.243,
+        "m8g.xlarge": 32802.132
+      },
+      "28": {
+        "c7a.2xlarge": 3804.488,
+        "c7i.2xlarge": 7506.153,
+        "m8g.xlarge": 32743.184
+      },
+      "41": {
+        "c7a.2xlarge": 3804.493,
+        "c7i.2xlarge": 7500.197,
+        "m8g.xlarge": 32745.938
+      },
+      "53": {
+        "c7a.2xlarge": 3804.137,
+        "c7i.2xlarge": 7548.383,
+        "m8g.xlarge": 32757.997
+      },
+      "56": {
+        "c7a.2xlarge": 3803.297,
+        "c7i.2xlarge": 7529.173,
+        "m8g.xlarge": 32748.887
+      },
+      "59": {
+        "c7a.2xlarge": 3803.428,
+        "c7i.2xlarge": 7524.782,
+        "m8g.xlarge": 32763.859
+      },
+      "63": {
+        "c7a.2xlarge": 3803.985,
+        "c7i.2xlarge": 7559.311,
+        "m8g.xlarge": 32743.053
+      },
+      "65": {
+        "c7a.2xlarge": 3805.699,
+        "c7i.2xlarge": 7534.19,
+        "m8g.xlarge": 32765.149
+      },
+      "114": {
+        "c7a.2xlarge": 3805.61,
+        "c7i.2xlarge": 7545.047,
+        "m8g.xlarge": 32805.111
+      },
+      "115": {
+        "c7a.2xlarge": 3804.628,
+        "c7i.2xlarge": 7565.725,
+        "m8g.xlarge": 32799.146
+      },
+      "154": {
+        "c7a.2xlarge": 3804.723,
+        "c7i.2xlarge": 7537.854,
+        "m8g.xlarge": 32762.217
+      },
+      "177": {
+        "c7a.2xlarge": 3803.687,
+        "c7i.2xlarge": 7556.006,
+        "m8g.xlarge": 32764.584
+      },
+      "185": {
+        "c7a.2xlarge": 3803.406,
+        "c7i.2xlarge": 7539.249,
+        "m8g.xlarge": 32794.75
+      }
+    },
+    "manifest_dir": "dataset/reuse-macro-mixed",
+    "manifest_sha256": "dd358bc9e72ee7553b48232f6a22d78914272620baced628a7a8660d48aef6fb",
+    "reuse_profile": "results/macro-team-mixed/pilot/pilot.csv",
+    "pilot_sha256": "06c67dff730941c764f5c2a92d61acf29b6dd4ddacfbe3bf5930957f95ca943c",
+    "capabilities_sha256": "0433435798f134e247cbb6a52deaa572106098537a23549b1cba346532ad5893"
+  },
+  "azure": {
+    "stream": "2023 Conversation",
+    "source_sha256": "2f1e5b666d4e3055fdbba98598ce2ec307767b9064e03e2fa46676dbcc7d0bf8",
+    "seconds_file": "dataset/azure/azure2023-conv-seconds.csv",
+    "seconds_sha256": "25aaeb0538828b3ed350e8c60e002133a0179c20aff8090b0cc44a55cfef1edd",
+    "offset": 200,
+    "requests": 194,
+    "window_span_azure_s": 44.538085,
+    "time_scale": 20.207424724255656,
+    "interarrival_cv": 0.9379904008228709
+  }
+}

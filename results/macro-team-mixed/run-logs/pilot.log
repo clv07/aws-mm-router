@@ -1,0 +1,5 @@
+start: /home/ubuntu/abhinav/aws-mm-router/.venv/bin/python /home/ubuntu/abhinav/aws-mm-router/src/macro_pilot.py node --node c7a.2xlarge --nodes results/macro/nodes-amx.json --manifest dataset/reuse-macro-mixed/manifest.jsonl --out-dir results/macro-team-mixed/pilot --output natural
+start: /home/ubuntu/abhinav/aws-mm-router/.venv/bin/python /home/ubuntu/abhinav/aws-mm-router/src/macro_pilot.py node --node c7i.2xlarge --nodes results/macro/nodes-amx.json --manifest dataset/reuse-macro-mixed/manifest.jsonl --out-dir results/macro-team-mixed/pilot --output natural
+start: /home/ubuntu/abhinav/aws-mm-router/.venv/bin/python /home/ubuntu/abhinav/aws-mm-router/src/macro_pilot.py node --node m8g.xlarge --nodes results/macro/nodes-amx.json --manifest dataset/reuse-macro-mixed/manifest.jsonl --out-dir results/macro-team-mixed/pilot --output natural
+pilot done on 3 nodes: now `macro_pilot.py merge --out-dir results/macro-team-mixed/pilot`
+wrote results/macro-team-mixed/pilot/pilot.csv (810 rows) and capabilities.json; slot_control: c7a.2xlarge=True, c7i.2xlarge=True, m8g.xlarge=True
