@@ -1,0 +1,123 @@
+LOCAL SMOKE TEST WITH A STUB llama-server: NOT real latency, NOT a result. Checks plumbing only.
+Re-run 2026-12-06 after the review fixes (docs/routing-tpot-prefix-mvp.md §4); the first run's output is superseded.
+
+Stub: stdlib threaded HTTP server per node (3 nodes x 2 slots, n_ctx 4096) serving /v1/models, /props,
+/slots/{k}?action=erase and streaming /v1/chat/completions with usage + timings. Per-slot prompt cache emulated:
+cache_n = common token prefix with the slot's previous prompt + output when cache_prompt is true (word tokens),
+prompt 0.5 ms/token, decode 40 ms/token, 16 output tokens. Stubs restarted (empty caches) before every run.
+Inputs (scratch, not in the repo): fixture manifest of 2 text dialogues x 3 turns (~620-700 prompt tokens),
+pilot.csv made by running src/profile_reuse.py against the stubs, Phase 1 profiles of nodes.aws.json, and the
+same traces as the first smoke run (made before the review with the old tracegen flags, --mix chat=50,text=50 /
+light: chat=30,text=70, --reuse-ratio 1.0, leftover CNN text rows removed): only chat (run 00) and dialogue
+turns (run 09). Commands: main.py run --policy <p> --cluster smoke-stub --seed 1 --output natural
+--manifest-dir data/reuse --reuse-profile results/tpot-prefix/pilot.csv. Output went to the scratch folder's
+results/routing/, not the repo's.
+
+Trace "trace": 21 requests (15 chat, 6 turns: 2 sessions x 3 turns); overlay meta: reuse_workload_ratio 0.43
+  (6 of 14 non-chat rows; 8 unfilled because the pool held only 2 dialogues), realized_followup_ratio 0.67.
+Trace "light": 10 requests (4 chat, 6 turns); reuse_workload_ratio 0.375 (6 of 16), realized_followup_ratio 0.67.
+"observed cached" = timings.cache_n; "hit ratio" = sum(usage - prompt_n) / sum(usage).
+
+=== trace trace
+stage (run_id 20261206T100222Z): 21 ok / 0 failed of 21
+  sent (stub log; stage policies include 3 warmup requests): 24 requests, 0 with id_slot, 0 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node c7i.2xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+    quac-0001 turn 1: node m8g.xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0001 turn 2: node c7a.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 0/4; warm dispatches: 0, predicted cached 0 vs observed cached (cache_n) 0 on those requests
+  all requests: observed cached 0, hit ratio sum(saved)/sum(full) 0.000, telemetry coverage 21/21
+stage-tpot (run_id 20261206T100245Z): 21 ok / 0 failed of 21
+  sent (stub log; stage policies include 3 warmup requests): 24 requests, 0 with id_slot, 0 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node c7i.2xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+    quac-0001 turn 1: node m8g.xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0001 turn 2: node c7a.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 0/4; warm dispatches: 0, predicted cached 0 vs observed cached (cache_n) 0 on those requests
+  all requests: observed cached 0, hit ratio sum(saved)/sum(full) 0.000, telemetry coverage 21/21
+stage-prefix (run_id 20261206T100309Z): 21 ok / 0 failed of 21
+  sent (stub log; stage policies include 3 warmup requests): 21 requests, 21 with id_slot, 6 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 624, usage 661 processed 37 cached 624
+    quac-0000 turn 2: node c7i.2xlarge slot 1 (parent m8g.xlarge slot 0), predicted_cached 0, usage 698 processed 693 cached 5
+    quac-0001 turn 1: node m8g.xlarge slot 1 (parent c7i.2xlarge slot 0), predicted_cached 0, usage 661 processed 656 cached 5
+    quac-0001 turn 2: node c7a.2xlarge slot 1 (parent m8g.xlarge slot 1), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 1/4; warm dispatches: 1, predicted cached 624 vs observed cached (cache_n) 624 on those requests
+  all requests: observed cached 634, hit ratio sum(saved)/sum(full) 0.148, telemetry coverage 21/21
+stage-both (run_id 20261206T100332Z): 21 ok / 0 failed of 21
+  sent (stub log; stage policies include 3 warmup requests): 21 requests, 21 with id_slot, 6 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 624, usage 661 processed 37 cached 624
+    quac-0000 turn 2: node c7i.2xlarge slot 1 (parent m8g.xlarge slot 0), predicted_cached 0, usage 698 processed 693 cached 5
+    quac-0001 turn 1: node m8g.xlarge slot 1 (parent c7i.2xlarge slot 0), predicted_cached 0, usage 661 processed 656 cached 5
+    quac-0001 turn 2: node c7a.2xlarge slot 1 (parent m8g.xlarge slot 1), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 1/4; warm dispatches: 1, predicted cached 624 vs observed cached (cache_n) 624 on those requests
+  all requests: observed cached 634, hit ratio sum(saved)/sum(full) 0.148, telemetry coverage 21/21
+=== trace light
+stage (run_id 20261206T100356Z): 10 ok / 0 failed of 10
+  sent (stub log; stage policies include 3 warmup requests): 13 requests, 0 with id_slot, 0 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node m8g.xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+    quac-0001 turn 1: node m8g.xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0001 turn 2: node m8g.xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 0/4; warm dispatches: 0, predicted cached 0 vs observed cached (cache_n) 0 on those requests
+  all requests: observed cached 0, hit ratio sum(saved)/sum(full) 0.000, telemetry coverage 10/10
+stage-tpot (run_id 20261206T100430Z): 10 ok / 0 failed of 10
+  sent (stub log; stage policies include 3 warmup requests): 13 requests, 0 with id_slot, 0 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node m8g.xlarge slot - (parent c7i.2xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+    quac-0001 turn 1: node m8g.xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0001 turn 2: node m8g.xlarge slot - (parent m8g.xlarge slot -), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 0/4; warm dispatches: 0, predicted cached 0 vs observed cached (cache_n) 0 on those requests
+  all requests: observed cached 0, hit ratio sum(saved)/sum(full) 0.000, telemetry coverage 10/10
+stage-prefix (run_id 20261206T100504Z): 10 ok / 0 failed of 10
+  sent (stub log; stage policies include 3 warmup requests): 10 requests, 10 with id_slot, 6 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot 0 (parent m8g.xlarge slot 1), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node c7i.2xlarge slot 0 (parent c7i.2xlarge slot 0), predicted_cached 661, usage 698 processed 37 cached 661
+    quac-0001 turn 1: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 624, usage 661 processed 37 cached 624
+    quac-0001 turn 2: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 661, usage 698 processed 37 cached 661
+  follow-ups on parent's node+slot: 3/4; warm dispatches: 3, predicted cached 1946 vs observed cached (cache_n) 1946 on those requests
+  all requests: observed cached 1946, hit ratio sum(saved)/sum(full) 0.480, telemetry coverage 10/10
+stage-both (run_id 20261206T100539Z): 10 ok / 0 failed of 10
+  sent (stub log; stage policies include 3 warmup requests): 10 requests, 10 with id_slot, 6 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node c7i.2xlarge slot 0 (parent m8g.xlarge slot 1), predicted_cached 0, usage 661 processed 661 cached 0
+    quac-0000 turn 2: node c7i.2xlarge slot 0 (parent c7i.2xlarge slot 0), predicted_cached 661, usage 698 processed 37 cached 661
+    quac-0001 turn 1: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 624, usage 661 processed 37 cached 624
+    quac-0001 turn 2: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 661, usage 698 processed 37 cached 661
+  follow-ups on parent's node+slot: 3/4; warm dispatches: 3, predicted cached 1946 vs observed cached (cache_n) 1946 on those requests
+  all requests: observed cached 1946, hit ratio sum(saved)/sum(full) 0.480, telemetry coverage 10/10
+
+=== failure injection: stage-prefix on 'fail' (a copy of trace.csv), stub returns HTTP 500 on every 4th completion per node
+stage-prefix (run_id 20261206T100613Z): 17 ok / 4 failed of 21
+  sent (stub log; stage policies include 3 warmup requests): 17 requests, 17 with id_slot, 4 with cache_prompt=true; stub double-booked slot requests: 0
+  router slot overlaps (same node+slot in flight together): 0
+    quac-0000 turn 1: node m8g.xlarge slot 0 (parent m8g.xlarge slot 0), predicted_cached 0, usage 661 processed 656 cached 5
+    quac-0000 turn 2: node c7i.2xlarge slot 1 (parent m8g.xlarge slot 0), predicted_cached 0, usage  processed  cached 
+    quac-0001 turn 1: node m8g.xlarge slot 1 (parent c7i.2xlarge slot 0), predicted_cached 0, usage  processed  cached 
+    quac-0001 turn 2: node c7a.2xlarge slot 1 (parent m8g.xlarge slot 1), predicted_cached 0, usage 698 processed 698 cached 0
+  follow-ups on parent's node+slot: 1/4; warm dispatches: 0, predicted cached 0 vs observed cached (cache_n) 0 on those requests
+  all requests: observed cached 5, hit ratio sum(saved)/sum(full) 0.002, telemetry coverage 17/21
+
+Reading:
+- stage / stage-tpot send neither id_slot nor cache_prompt=true. stage-prefix / stage-both send id_slot on every
+  replayed request and cache_prompt=true only on the 6 dialogue turns (4 in the failure run, where 4 requests
+  failed); ordinary chat requests stay cache_prompt=false (review fix 3). Warmup requests precede the
+  post-warmup slot erase and are not counted for the prefix policies.
+- No slot double-booking: the stub never received a request for a busy slot and no (node, slot) had two requests
+  in flight on the router side.
+- Every warm dispatch landed on its parent's node and slot, and the predicted cached positions equalled the
+  observed cache_n (624 / 661 per turn). The only unpredicted cache_n is 5 tokens on each cold follow-up sent with
+  cache_prompt=true (the stub shares chat-template tokens between unrelated prompts): 634 observed vs 624
+  predicted on "trace". Before fix 3, ordinary chat requests added such hits too (721 observed).
+- Follow-ups that went cold did so for router reasons visible in the logs: the parent's slot had been taken by a
+  chat (ordinary requests may overwrite a retained prefix), a failure invalidated the node, or a cold idle node
+  scored better than a warm slot next to a running chat.
+- Cold dialogue turns that ran alone now update the online prompt/decode correction (ONLINE_FEEDBACK base=True
+  for run 09 requests in the stage logs; review fix 5).
+- Failed requests keep empty telemetry in requests_reuse.csv (coverage 17/21), nothing fabricated.

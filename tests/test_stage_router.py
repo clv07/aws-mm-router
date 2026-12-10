@@ -145,6 +145,101 @@ def test_sim_node_freezes_decode_during_prompt():
     assert stagesim.pair_slowdown(t, 1.0, "03", "00", horizon=2000) < 1.05
 
 
+def test_overdue_request_still_holds_its_slot():
+    router = make_router(slots={"a": 1})
+    start(router, req(1, "02"), "a", 0.0)
+    router.mark_first_token(req(1, "02"), "a", 7.0)     # predicted to finish at 17 s
+    now = 60.0
+    assert all(t > now + 1e-3 for t in router.start_times("a", now, router.view("a", now)))
+
+
+def tpot_case(target, protect=True):
+    """A decoding chat (0.1 s/token, 100 tokens) beside a new 7 s text prompt, with its TPOT target."""
+    router = make_router()
+    router.protect_tpot = protect
+    start(router, req(1, "00"), "a", 0.0)
+    router.mark_first_token(req(1, "00"), "a", 0.2)
+    if target is not None:
+        router.request_slos[1] = {"tpot_s": target}
+    return router.evaluate(req(2, "02", arrival=1.0), "a", 1.0, 1.0)
+
+
+def test_tpot_overshoot_adds_time_not_a_violation():
+    c, free = tpot_case(0.150), tpot_case(None)
+    assert c["delays"][1] == pytest.approx(7.0)
+    assert c["tpot_violated"] == 1 and c["key"][0] == free["key"][0]
+    # decode 10 s + 7 s delay over a budget of 0.150 x 99 tokens
+    assert c["tpot_over_s"] == pytest.approx(10.0 + 7.0 - 0.150 * 99)
+    assert c["key"][1] == pytest.approx(free["key"][1] + c["tpot_over_s"])
+
+
+def test_tpot_already_violating_or_no_target_adds_nothing():
+    for target in (0.09, None):
+        c = tpot_case(target)
+        assert c["tpot_violated"] == 0 and c["tpot_over_s"] == 0.0
+
+
+def test_tpot_not_protected_while_others_wait():
+    router = make_router()
+    router.protect_tpot = True
+    start(router, req(1, "00"), "a", 0.0)
+    router.mark_first_token(req(1, "00"), "a", 0.2)
+    router.request_slos[1] = {"tpot_s": 0.150}
+    r = req(2, "02", arrival=1.0)
+    router.queue.extend([r, req(3, "00", arrival=1.0)])
+    c = router.evaluate(r, "a", 1.0, 1.0)
+    assert c["tpot_over_s"] > 0                              # computed for the log, not in the score
+    assert c["key"][1] == pytest.approx(c["completion_s"] + c["added_delay_s"])
+
+
+def test_tpot_flag_off_keeps_key():
+    c = tpot_case(0.150, protect=False)
+    assert c["tpot_violated"] == 1
+    assert c["key"] == tpot_case(None, protect=False)["key"]
+
+
+def test_no_hold_past_own_ttft_target():
+    router = make_router()
+    r = req(5, "00", arrival=0.0)
+    router.request_slos[5] = {"ttft_s": 1.0}
+    now = {"start": 0.0, "ttft_s": 0.5, "completion_s": 20.0, "key": (1, 20.0, 20.0)}
+    later = {"start": 10.0, "ttft_s": 10.5, "completion_s": 15.0, "key": (0, 15.0, 15.0)}
+    router.options = lambda request, t: [later, now]
+    router.queue.append(r)
+    assert router.pick_adaptive(0.0) == (r, now)          # holding would miss its TTFT, starting now does not
+
+
+def test_stream_telemetry_preserves_missing_timings():
+    from benchmark import request_once
+
+    class Stream:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def raise_for_status(self):
+            pass
+
+        def iter_lines(self):
+            yield b'data: {"choices":[{"delta":{"content":"hi"}}]}'
+            yield b'data: {"usage":{"prompt_tokens":23,"completion_tokens":1}}'
+            yield b'data: [DONE]'
+
+    class Session:
+        def post(self, *args, **kwargs):
+            return Stream()
+
+    row = request_once(Session(), "http://test", {})
+    assert row["usage_prompt_tokens"] == 23
+    assert row["processed_prompt_tokens"] is None
+    assert row["max_content_gap_ms"] is None
+    assert row["content_event_count"] == 1
+    assert row["server_prompt_ms"] is None
+    assert row["encoding_ms"] is None
+
+
 def test_no_interference_predicts_each_request_alone():
     router = make_router(s2={"a": 2.0, "b": 2.0}, interference=False)
     start(router, req(1, "03"), "a", 0.0)              # 22 s prompt, then 10 s decode

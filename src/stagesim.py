@@ -42,7 +42,7 @@ from router.stage import (INTERFERENCE_DIR, StageRouter, add_stage_args, load_de
 
 OUT_DIR = Path("results/stagesim")
 SLOTS = {"c7i.xlarge": 1}
-QUEUE_ROUTERS = ("adaptive", "stage", "stage-split")
+QUEUE_ROUTERS = ("adaptive", "stage", "stage-tpot", "stage-split")
 
 
 ### node physics ###
@@ -243,7 +243,7 @@ def make_router(policy, nodes, table, s2, args):
                               interference_predictor=InterferencePredictor())
         r.output_estimates = {run: median(table[n][run]["out"] for n in nodes) for run in RUNS}
         return r
-    if policy in ("stage", "stage-split"):
+    if policy in ("stage", "stage-tpot", "stage-split"):
         return StageRouter(nodes, table, s2, args.seed, stage_params(args, policy), policy)
     raise SystemExit(f"unknown policy {policy!r}")
 

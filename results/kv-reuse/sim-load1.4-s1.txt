@@ -1,0 +1,5 @@
+253 requests of traces/phase2/poisson-load1.4-s1.csv; nodes c7a.2xlarge (2 slots, decode slowdown 1.03), c7i.2xlarge (2 slots, decode slowdown 1.24), m8g.xlarge (2 slots, decode slowdown 1.89)
+policy                   slo        ttft_slo        tpot_slo    deadline_slo        chat_slo    median_e2e_s       p95_e2e_s      p95_ttft_s chat_p95_ttft_s    mean_queue_s      makespan_s
+ect                    0.079           0.178           0.644           0.265           0.059          61.657         181.085         160.741          80.375          49.102        1072.902
+stage                  0.194           0.439           0.360           0.356           0.200          52.101         163.045         101.883          59.099          22.944         983.574
+stage-tpot             0.134           0.292           0.352           0.261           0.104          72.696         229.566         143.864          73.050          38.294        1032.873

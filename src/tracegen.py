@@ -36,6 +36,7 @@ import random
 import statistics
 
 from benchmark import RUNS
+from loaders.multiturn import DATASETS, TRACE_FIELDS as DIALOGUE_FIELDS, load_manifest
 from router.router import load_nodes, node_model, profile_rows
 
 TRACES_DIR = Path("traces")
@@ -199,6 +200,60 @@ def parse_slo(text):
     return slo
 
 
+def overlay_dialogues(rows, dialogues, cold, ratio, rng):
+    """Replace existing arrivals with complete three-turn sessions of the same modality."""
+    if not 0 <= ratio <= 1:
+        raise ValueError("reuse ratio must be between zero and one")
+    rows = [row.copy() for row in rows]
+    for dataset, (run, modality) in DATASETS.items():
+        eligible = [i for i, row in enumerate(rows) if row["modality"] == modality]
+        session_count = int(len(eligible) * ratio) // 3
+        contexts = [key for key in dialogues if key[0] == dataset
+                    and all((*key, turn) in cold for turn in range(3))][:session_count]
+        chosen = sorted(rng.sample(eligible, len(contexts) * 3))
+        for i, (source, context) in enumerate(contexts):
+            for turn, position in enumerate(chosen[i * 3:i * 3 + 3]):
+                slos = cold[source, context, turn]
+                size = slos["prompt_tokens"] if modality == "text" else dialogues[source, context]["media_size"]
+                rows[position].update(
+                    {key: slos[key] for key in ("deadline_s", "ttft_deadline_s", "tpot_slo_ms")},
+                    run=run, size=size, input=turn, dataset=source, context_id=context,
+                    session_id=f"{source}:{context}", turn_id=turn, is_followup=int(turn > 0),
+                )
+    return rows
+
+
+def measured_dialogue_slos(path, output, nodes, slo, ttft_slo, tpot_slo):
+    measured = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            if (row["kind"] != "cold" or row["status"] != "ok" or row["output_mode"] != output
+                    or row["node"] not in nodes or row["truncated"] == "True"
+                    or row["server_cached_tokens"] not in ("", "0")
+                    or not row["usage_prompt_tokens"]):
+                continue
+            try:
+                values = tuple(float(row[key]) for key in ("e2e_s", "ttft_s", "server_predicted_ms",
+                                                            "output_tokens", "usage_prompt_tokens"))
+            except (TypeError, ValueError):
+                continue
+            if not all(math.isfinite(v) and v > 0 for v in values) or values[3] < 2:
+                continue
+            key = row["dataset"], row["context_id"], int(row["turn_id"])
+            measured.setdefault(key, {})[row["node"]] = values
+    out = {}
+    for key, samples in measured.items():
+        if samples.keys() != nodes.keys():
+            continue
+        modality = DATASETS[key[0]][1]
+        e2e, ttft, decode, output_tokens, full = zip(*samples.values())
+        out[key] = dict(deadline_s=min(e2e) * slo[modality],
+                        ttft_deadline_s=min(ttft) * ttft_slo[modality],
+                        tpot_slo_ms=min(d / n for d, n in zip(decode, output_tokens)) * tpot_slo,
+                        prompt_tokens=int(max(full)))
+    return out
+
+
 def make(args):
     mix_spec = MIXES.get(args.mix, args.mix)
     mix = parse_mix(mix_spec)
@@ -240,11 +295,23 @@ def make(args):
                      'tpot_slo_ms': f'{args.tpot_slo * best_tpot[run]:.1f}' if run in best_tpot else '',
                      'burst': int(burst)})
 
+    if args.requests is not None:
+        rows = rows[:args.requests]
+    fields = FIELDS
+    if args.reuse_ratio:
+        if not args.nodes or not args.reuse_profile:
+            raise SystemExit("--reuse-ratio needs --nodes and --reuse-profile")
+        dialogues = load_manifest(Path(args.manifest_dir) / "manifest.jsonl")
+        cold = measured_dialogue_slos(args.reuse_profile, args.output, load_nodes(args.nodes),
+                                     slo, ttft_slo, args.tpot_slo)
+        rows = overlay_dialogues(rows, dialogues, cold, args.reuse_ratio,
+                                 random.Random(f"{args.seed}:dialogues"))
+        fields = [*FIELDS, *DIALOGUE_FIELDS]
     name = args.out or TRACES_DIR / 'phase2' / default_name(args, rate)
     out = Path(name)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open('w', newline='', encoding='utf-8') as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
     params = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items() if k != 'func'}
@@ -254,6 +321,11 @@ def make(args):
             'segments': [[round(s, 3), round(e, 3), round(r, 5), b] for s, e, r, b in segments]
             if segments and len(segments) <= 2000 else None,
             'stats': stats(rows, args.duration)}
+    if args.reuse_ratio:
+        meta["stats"].update(
+            dialogue_requests=sum(bool(row.get("dataset")) for row in rows),
+            followups=sum(row.get("is_followup", 0) for row in rows),
+        )
     out.with_suffix('.json').write_text(json.dumps(meta, indent=2))
     print_stats(out, meta['stats'])
 
@@ -413,6 +485,11 @@ def main():
     g.add_argument('--replay-column', default='timestamp')
     g.add_argument('--replay-unit', choices=['s', 'ms', 'us'], default='s')
     g.add_argument('--replay-offset', type=int, default=0, help='first arrival to use (pick another window)')
+    p.add_argument('--requests', type=int, help='keep the first N arrivals before overlaying dialogues')
+    p.add_argument('--manifest-dir', default='data/reuse')
+    p.add_argument('--reuse-profile', help='pilot.csv with measured cold dialogue SLO inputs')
+    p.add_argument('--reuse-ratio', type=float, default=0.0, help='target dialogue fraction per non-chat modality')
+    p.add_argument('--output', choices=('natural', 'fixed'), default='natural', help='pilot output mode')
     p.add_argument('--out', help='trace file (default traces/phase2/<arrivals>-<mix>-<load>-<dur>-<seed>.csv)')
     p.set_defaults(func=make)
     p = sub.add_parser('phase1', help='steady Poisson trace exactly as the routing benchmarks made them')
