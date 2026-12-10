@@ -1,0 +1,39 @@
+{
+ "catalog_sha256": "9562005389c6ff80c40716a27066c0518555d3ab30957661f37589613ccee24b",
+ "downloads": {
+  "dataset/coqa/train.parquet": {
+   "bytes": 11394343,
+   "sha256": "4272ee344ef27112c50237a1ae3b1c90e65e11a101d6874b2f57e4c08d147135"
+  },
+  "dataset/coqa/validation.parquet": {
+   "bytes": 793144,
+   "sha256": "d66f4811dd137818923a3db7a629ce3cf9e73977b5e2541471311c1566bf349f"
+  },
+  "dataset/sharegpt/ShareGPT_V3_unfiltered_cleaned_split.json": {
+   "bytes": 672837942,
+   "sha256": "35f0e213ce091ed9b9af2a1f0755e9d39f9ccec34ab281cd4ca60d70f6479ba4"
+  },
+  "dataset/tokenizer/Qwen2.5-Omni-3B/preprocessor_config.json": {
+   "bytes": 667,
+   "sha256": "b47055ce61463ce143e9aab741d55c0aa520801a0a5d63be73c5b17cecb6bc69"
+  },
+  "dataset/tokenizer/Qwen2.5-Omni-3B/tokenizer.json": {
+   "bytes": 11421870,
+   "sha256": "8441917e39ae0244e06d704b95b3124795cec478e297f9afac39ba670d7e9d99"
+  },
+  "dataset/vqav2/v2_OpenEnded_mscoco_val2014_questions.json": {
+   "bytes": 20247670,
+   "sha256": "f34d9c9909dea76700d361baddd63dd47b4494945097459b542d9fe840244811"
+  },
+  "dataset/vqav2/v2_mscoco_val2014_annotations.json": {
+   "bytes": 171762489,
+   "sha256": "0564650e712b34c246e4ad142894692bf2e45dee8e9cc6ebb2cedbe85731c4bf"
+  }
+ },
+ "rows": 7750,
+ "sharegpt_shares": {
+  "11": 0.4475,
+  "12": 0.3128,
+  "13": 0.2397
+ }
+}
