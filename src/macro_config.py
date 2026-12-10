@@ -2,7 +2,7 @@
 
 Scripts import these constants; their command-line flags override them. Change a value here,
 not in the scripts. Changing a catalog value (sources, templates, filters, boundaries, pools, seed)
-means rebuilding the catalog and reprofiling; see MACROGUIDE.MD.
+means rebuilding the catalog and reprofiling; see docs/macrobenchmark-plan.md.
 """
 from __future__ import annotations
 
@@ -150,13 +150,13 @@ NODES_AMX = MACRO_OUT / "nodes-amx.json"
 # plan_jobs lists every load-1.0 job before any load-1.4 job.
 TEAM_TRACES = [("s1", "azure", 1.0, 1), ("s1", "azure", 1.4, 1)]
 # Run order = priority; stage-split goes last because it saves and restores slots.
-TEAM_POLICIES_LIVE = ("least", "ect", "stage", "stage-tpot", "stage-prefix", "stage-both", "stage-split")
+TEAM_POLICIES_LIVE = ("ect", "stage", "stage-tpot", "stage-prefix", "stage-both", "stage-split")
 TEAM_EXTRA_ARGS = {p: ["--runner", "team"] + (["--split-transport", "direct"] if p == "stage-split" else [])
                    for p in TEAM_POLICIES_LIVE}
 TEAM_MAX_DRAIN_S = 1200           # main.py run --max-drain-s (the team default), passed on conversation traces
 # main.py enforces --max-drain-s only in replay_adaptive (the stage policies); least/ect wait for every request.
 TEAM_DRAIN_POLICIES = ("stage", "stage-tpot", "stage-prefix", "stage-both", "stage-split")
-TEAM_OUT = Path("results/macro-team")
+TEAM_OUT = Path("results/macro-team-mixed")
 REF_RUNS = {
     "ect": ("20261204T012603Z",),
     "stage": ("20261205T023842Z", "20261205T230146Z"),
@@ -173,9 +173,11 @@ DIALOGUE_SEED = CATALOG_SEED
 DIALOGUE_MAX_PROMPT_TOKENS = 1500 # turn-3 prompt (story + 3 questions + 2 gold answers)
 DIALOGUE_MANIFEST_SHA256 = "895e2ffc77013e5e2b85bd198c92332083fa19310a3dc2434111a2bc12597d28"  # macro_dialogues.py build (deterministic; dataset/ is not in git)
 PILOT_OUT = TEAM_OUT / "pilot"    # macro_pilot.py: <node>/ per node, merged pilot.csv + capabilities.json
-TEAM_REUSE_RATIO = 0.8           # macro_trace --reuse-ratio of the team traces (~20% of requests)
+TEAM_SESSIONS = 5
+TEAM_DATASETS = ("coqa", "visdial", "audio-dialogues")
+TEAM_TRACE_PREFIX = "team-mixed-azure"
 TEAM_REUSE_PROFILE = PILOT_OUT / "pilot.csv"
-TEAM_MANIFEST_DIR = DIALOGUE_DIR
+TEAM_MANIFEST_DIR = DATA_ROOT / "reuse-macro-mixed"
 
 # ---------------------------------------------------------------- Azure arrivals (FINAL_CHANGES.md 8)
 AZURE_DIR = DATA_ROOT / "azure"
@@ -184,4 +186,5 @@ AZURE_2023 = {"file": "AzureLLMInferenceTrace_conv.csv",   # 2023 Conversation s
                      "AzureLLMInferenceTrace_conv.csv",
               "sha256": "2f1e5b666d4e3055fdbba98598ce2ec307767b9064e03e2fa46676dbcc7d0bf8"}
 AZURE_SECONDS = AZURE_DIR / "azure2023-conv-seconds.csv"   # macro_azure.py convert
+AZURE_SECONDS_SHA256 = "25aaeb0538828b3ed350e8c60e002133a0179c20aff8090b0cc44a55cfef1edd"
 AZURE_OFFSET = 200                # Preble's offset into the trace

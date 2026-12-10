@@ -180,7 +180,12 @@ def make(args):
         row['input'], row['cid'], row['prompt_tokens_est'] = inputs.take(run)
         rows.append(row)
     dialogue = None
-    if args.reuse_ratio:
+    if args.fixed_sessions:
+        from macro_mixed import overlay
+        donors = {"image": "20", "text": COQA_RUN, "audio": COQA_RUN}
+        rows, dialogue = overlay(args, rows, {m: slo_for(slo, r) for m, r in donors.items()},
+                                {m: slo_for(ttft_slo, r) for m, r in donors.items()})
+    elif args.reuse_ratio:
         rows, dialogue = overlay_conversations(args, rows, slo, ttft_slo)
     require_tpot(rows, no_tpot)
     out = Path(args.out)
@@ -283,7 +288,7 @@ def stats(rows, duration=None):
         for m in core.MODALITIES:
             if m not in out['per_modality'] and any(r['modality'] == m for r in rows):
                 out['per_modality'][m] = sum(r['modality'] == m for r in rows)
-        out['per_run'] = {run: n for run in [*core.RUNS, core.DIALOGUE_DATASET[1][0]]
+        out['per_run'] = {run: n for run in dict.fromkeys(r['run'] for r in rows)
                           if (n := sum(r['run'] == run for r in rows))}
         out['per_family'] = {f: sum(core.FAMILY[r['modality']] == f for r in rows)
                              for f in dict.fromkeys(core.FAMILY.values())}
@@ -450,7 +455,9 @@ def main(argv=None):
     g.add_argument('--azure-file', default=str(C.AZURE_SECONDS), help='seconds file of `macro_azure.py convert`')
     g.add_argument('--azure-offset', type=int, default=C.AZURE_OFFSET, help="first arrival used (Preble's 200)")
     g = p.add_argument_group('conversations (CoQA, run 25)')
-    g.add_argument('--reuse-ratio', type=float, default=0.0,
+    mode = g.add_mutually_exclusive_group()
+    mode.add_argument('--fixed-sessions', action='store_true', help='five complete sessions per team dataset')
+    mode.add_argument('--reuse-ratio', type=float, default=0.0,
                    help='share of the CoQA rows (run 21) that become 3-turn conversation turns (default 0 = off)')
     g.add_argument('--reuse-profile', help='merged pilot.csv (macro_pilot.py merge); needed when --reuse-ratio > 0')
     g.add_argument('--manifest-dir', help='folder of manifest.jsonl (e.g. dataset/reuse-coqa)')

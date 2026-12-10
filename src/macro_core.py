@@ -200,6 +200,19 @@ def profiles_of(cfg):
     return list(cfg['profiles']) if cfg.get('profiles') else [cfg['profile']]
 
 
+def profile_input_hashes(nodes_path):
+    """Pin the files used to construct each node's profile view, including optional absent inputs."""
+    nodes = json.loads(Path(nodes_path).read_text())
+    root = Path(os.environ.get('PHASE1_RESULTS_DIR') or benchmark.RESULTS_DIR)
+    paths = {root / folder / filename for cfg in nodes.values() for folder in profiles_of(cfg)
+             for group in PROFILE_FILES for filename in group}
+    for name, cfg in nodes.items():
+        if not cfg.get('decode_slowdown'):
+            profile = cfg.get('interference_profile', f'view-{Path(nodes_path).stem}-{name}')
+            paths.add(STAGE.INTERFERENCE_DIR / profile / 'matrix.csv')
+    return {str(p): file_sha256(p) if p.is_file() else None for p in sorted(paths)}
+
+
 def merge_folders(folders, dest):
     """One folder with the given folders' profile CSVs; a run measured in an earlier folder hides
     that run's rows in later folders (per file group), so every run comes from exactly one folder."""
@@ -252,7 +265,7 @@ def load_nodes(nodes_path):
 def missing_profiles(nodes, runs):
     """(node, run) pairs without a concurrency-1 profile (macro runs are never estimated). The CoQA
     conversation run has no profile by design (its costs come from the pilot) and is skipped."""
-    runs = [r for r in runs if r != DIALOGUE_DATASET[1][0]]
+    runs = [r for r in runs if r not in multiturn.DIALOGUE_RUNS and r != DIALOGUE_DATASET[1][0]]
     have = {n: R.profile_costs(cfg['profile']) for n, cfg in nodes.items()}
     return [(n, r) for n in nodes for r in dict.fromkeys(runs) if r not in have[n]]
 
@@ -364,6 +377,8 @@ def macro_append_rows(path, fields, rows):
             r['predicted_s'] = MacroRouter.chosen[str(r['id'])]
         if Path(path).name in ('summary.csv', 'summary_dialogue.csv') and 'requests' in r:
             r['scheduled'] = r['requests']
+    if 'trace_sidecar_sha256' in RUN_META and 'trace_sha256' in fields:
+        fields = [*fields, 'trace_sidecar_sha256']
     return benchmark.append_rows(path, fields, rows)
 
 

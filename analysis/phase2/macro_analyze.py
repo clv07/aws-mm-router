@@ -17,6 +17,7 @@ What differs from `analyze.py --batches ... --nodes ...`:
 from __future__ import annotations
 
 import argparse
+import json
 from collections import defaultdict
 from pathlib import Path
 import sys
@@ -48,7 +49,7 @@ def batch_runs(batches):
     """Run ids in the batches' request files (costs are needed for these only). The CoQA conversation
     run has no profile cost (its rows carry trace deadlines) and is left out."""
     runs = {r['run'] for b in batches for name in ('requests.csv', 'sim_requests.csv')
-            for r in union_read(Path(b) / name) if r['run'] != core.DIALOGUE_DATASET[1][0]}
+            for r in union_read(Path(b) / name) if not r.get('dataset') and r['run'] != core.DIALOGUE_DATASET[1][0]}
     if not runs:
         raise SystemExit(f'no requests.csv or sim_requests.csv rows in {", ".join(map(str, batches))}')
     return sorted(runs, key=list(core.RUNS).index)
@@ -58,14 +59,20 @@ class TraceRows:
     """Trace rows by (trace stem, id), found under --traces as analyze.normalize finds them."""
     def __init__(self, roots):
         self.roots, self.cache = roots, {}
+        self.hashes, self.sidecar_hashes, self.metadata = {}, {}, {}
 
     def get(self, trace, rid):
         if trace not in self.cache:
             paths = {p.resolve() for root in self.roots for p in Path(root).rglob(trace + '.csv')}
             if len(paths) != 1:
                 raise ValueError(f'ambiguous/missing trace {trace}: {paths}')
-            self.cache[trace] = {q['id']: q for q in analyze.read(paths.pop())}
-        return self.cache[trace][rid]
+            path = paths.pop()
+            self.cache[trace] = analyze.unique(analyze.read(path), ('id',))
+            self.hashes[trace] = core.file_sha256(path)
+            sidecar = path.with_suffix('.json')
+            self.sidecar_hashes[trace] = core.file_sha256(sidecar) if sidecar.exists() else None
+            self.metadata[trace] = json.loads(sidecar.read_text()).get('macro', {}) if sidecar.exists() else {}
+        return self.cache[trace][(rid,)]
 
 
 def score_ttft_tpot(r, q):
@@ -115,7 +122,18 @@ def collecting_normalize(collected, traces):
         rows = original(batch, roots, costs, link)
         for r in rows:
             runner_timing(r)
-            score_ttft_tpot(r, traces.get(r['trace'], r['id']))
+            trace = r['trace']
+            q = traces.get(trace, r['id'])
+            if r['source'] == 'aws' and trace.startswith(C.TEAM_TRACE_PREFIX + '-'):
+                meta = traces.metadata[trace]
+                digest = traces.hashes[trace]
+                if (r.get('trace_sha256') != digest or meta.get('trace_sha256') != digest
+                        or not r.get('trace_sidecar_sha256') or r['trace_sidecar_sha256'] != traces.sidecar_hashes[trace]):
+                    raise ValueError(f'{trace}: result/sidecar hash differs from the CSV used to score deadlines')
+                if q.get('dataset') and any(q[k] != r.get(k) for k in ('dataset', 'context_id', 'turn_id', 'session_id')):
+                    raise ValueError(f'{trace} request {r["id"]}: replayed dialogue differs from trace')
+                r['_cold_encoding'] = meta.get('cold_encoding_ms', {}).get(r['id'], {})
+            score_ttft_tpot(r, q)
             factor = analyze.number(traces.get(r['trace'], r['id']), 'slo_factor')
             r['_baseline'] = r['deadline'] / factor if r['deadline'] is not None and factor and factor > 0 else None
         collected.extend(rows)

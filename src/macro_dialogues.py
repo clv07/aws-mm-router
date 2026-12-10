@@ -17,6 +17,8 @@ import hashlib
 import json
 from pathlib import Path
 import random
+import shutil
+import tempfile
 
 import macro_config as C
 
@@ -110,6 +112,61 @@ def verify(args):
     print(f"{path}: sha256 matches the pinned manifest")
 
 
+def mixed_entries():
+    """The deterministic manifest bytes derived from the pinned stories and tracked media."""
+    if hashlib.sha256(C.DIALOGUE_MANIFEST.read_bytes()).hexdigest() != C.DIALOGUE_MANIFEST_SHA256:
+        raise ValueError(f"{C.DIALOGUE_MANIFEST}: unexpected CoQA manifest hash")
+    stories = [json.loads(line) for line in C.DIALOGUE_MANIFEST.read_text().splitlines()]
+    source = Path("data/reuse/manifest.jsonl")
+    media = [json.loads(line) for line in source.read_text().splitlines()]
+    entries = stories + [d for d in media if d["dataset"] in ("visdial", "audio-dialogues")]
+    for name, count in zip(C.TEAM_DATASETS, (C.DIALOGUE_STORIES, C.TEAM_SESSIONS, C.TEAM_SESSIONS)):
+        contexts = [d for d in entries if d["dataset"] == name]
+        if len(contexts) != count or any(len(d["turns"]) != TURNS for d in contexts):
+            raise ValueError(f"{source}: expected {count} complete three-turn {name} contexts")
+    return entries
+
+
+def verify_mixed(directory):
+    from loaders.multiturn import load_manifest
+    import macro_core as core
+    manifest = Path(directory) / "manifest.jsonl"
+    data = manifest.read_bytes()
+    if data != render(mixed_entries()):
+        raise ValueError(f"{manifest}: differs from mixed source manifests")
+    with core.active():
+        load_manifest(manifest)  # validates keys, turns and the byte hash of every media file
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_mixed(directory):
+    directory = Path(directory)
+    if directory.exists():
+        return verify_mixed(directory)
+    directory.parent.mkdir(parents=True, exist_ok=True)
+    source = Path("data/reuse").resolve()
+    with tempfile.TemporaryDirectory(dir=directory.parent) as scratch:
+        bundle = Path(scratch) / "bundle"
+        bundle.mkdir()
+        entries = mixed_entries()
+        for entry in entries:
+            for asset in entry.get("media", []):
+                original = (source / asset["path"]).resolve()
+                relative = original.relative_to(source)
+                dest = bundle / relative
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(original, dest)
+        (bundle / "manifest.jsonl").write_bytes(render(entries))
+        digest = verify_mixed(bundle)
+        try:
+            bundle.rename(directory)
+        except OSError:
+            if not directory.is_dir():
+                raise
+            return verify_mixed(directory)
+    return digest
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -119,7 +176,14 @@ def main(argv=None):
     s = sub.add_parser("verify", help="check a manifest against the pinned sha256")
     s.add_argument("--manifest", default=str(C.DIALOGUE_MANIFEST))
     s.set_defaults(func=verify)
+    for command in ("build-mixed", "verify-mixed"):
+        s = sub.add_parser(command)
+        s.add_argument("--dir", type=Path, default=C.TEAM_MANIFEST_DIR)
     args = p.parse_args(argv)
+    if args.cmd in ("build-mixed", "verify-mixed"):
+        action = build_mixed if args.cmd == "build-mixed" else verify_mixed
+        print(f"{args.dir}: sha256 {action(args.dir)}")
+        return
     args.func(args)
 
 

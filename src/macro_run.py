@@ -28,6 +28,7 @@ import random
 import sys
 
 import benchmark
+import macro_config as C
 import macro_core as core
 import main as runner
 
@@ -81,9 +82,12 @@ def run_labels(args):
     """What a macro run depends on: node file, catalog, trace, answer cap, trace length."""
     meta_path = Path(args.trace).with_suffix('.json')
     meta = json.loads(meta_path.read_text()).get('macro', {}) if meta_path.exists() else {}
-    return {'nodes_file': Path(args.nodes).name, 'catalog_sha256': meta.get('catalog_sha256', ''),
+    labels = {'nodes_file': Path(args.nodes).name, 'catalog_sha256': meta.get('catalog_sha256', ''),
             'trace_sha256': core.file_sha256(args.trace), 'output_cap': benchmark.OUTPUT_TOKENS,
             'trace_requests': len(read_csv(args.trace))}
+    if meta.get('selected_contexts'):
+        labels['trace_sidecar_sha256'] = core.file_sha256(meta_path)
+    return labels
 
 
 def unique_run_id(out_dir):
@@ -110,6 +114,8 @@ def check_run_allowed(args, nodes, server_slots, extra):
         for r in read_summaries(args.out_dir):
             if (complete(r) and r.get('policy') == args.policy
                     and r.get('trace_sha256') == extra['trace_sha256'] and r.get('nodes_file') == extra['nodes_file']):
+                if extra.get('trace_sidecar_sha256') != (r.get('trace_sidecar_sha256') or None):
+                    raise SystemExit(f'{summary}: prior run used different pilot metadata; use a fresh output directory')
                 raise SystemExit(f'{summary} already has a completed {args.policy} run of this trace with '
                                  f'{extra["nodes_file"]} (run_id {r["run_id"]}); pass --force to run it again')
 
@@ -161,9 +167,37 @@ def build_bodies(args, trace, nodes):
     return bodies
 
 
+def verify_mixed_replay(args, extra_argv):
+    """Check the actual replay inputs before contacting any server, including for a short smoke."""
+    path = Path(args.trace)
+    sidecar = path.with_suffix('.json')
+    meta = json.loads(sidecar.read_text()).get('macro', {}) if sidecar.is_file() else {}
+    if not (meta.get('selected_contexts') or path.stem.startswith(C.TEAM_TRACE_PREFIX + '-')):
+        return
+    from macro_dialogues import verify_mixed
+    from macro_mixed import checked_capabilities
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument('--reuse-profile', required=True, type=Path)
+    options.add_argument('--manifest-dir', required=True, type=Path)
+    actual, _ = options.parse_known_args(extra_argv)
+    if args.output != 'natural':
+        raise ValueError(f'{path}: mixed replay requires natural output')
+    for file, field in ((path, 'trace_sha256'), (Path(args.nodes), 'nodes_sha256'),
+                        (C.CATALOG_FILE, 'catalog_sha256'), (actual.reuse_profile, 'pilot_sha256'),
+                        (actual.reuse_profile.with_name('capabilities.json'), 'capabilities_sha256')):
+        if not file.is_file() or core.file_sha256(file) != meta.get(field):
+            raise ValueError(f'{file}: missing or differs from {sidecar} ({field}); restore the pinned input')
+    if meta.get('profile_inputs') != core.profile_input_hashes(args.nodes):
+        raise ValueError(f'{path}: profile inputs changed since trace generation; rebuild both traces')
+    checked_capabilities(actual.reuse_profile, json.loads(Path(args.nodes).read_text()))
+    if verify_mixed(actual.manifest_dir) != meta.get('manifest_sha256'):
+        raise ValueError(f'{actual.manifest_dir}: manifest differs from {sidecar}')
+
+
 def team_run(args, extra_argv):
     """The team's live runner (main.main) on this trace, inside macro mode: stage*, adaptive, and
     least/ect with --runner team."""
+    verify_mixed_replay(args, extra_argv)
     nodes = core.load_nodes(args.nodes)
     trace = runner.read_trace(args.trace, args.requests)
     runs = trace_runs(trace)

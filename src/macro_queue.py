@@ -8,7 +8,7 @@
 
 Tiers: pilot (ect at 4 loads, 10 min), smoke (10 requests per scenario), tier1 (S1 Poisson x loads x
 rr/least/ect, plus ect-token at TOKEN_LOAD), tier1b (bridge), tier2 (S1 on/off, S2, overload),
-team (the team's 7 policies on the Azure-arrival traces at loads 1.0 and 1.4, main.py run).
+team (the team's six selected policies on the Azure-arrival traces at loads 1.0 and 1.4, main.py run).
 `run` skips jobs already complete in <out-dir> (summary.csv or summary_dialogue.csv: same trace
 hash, policy, node file, whole trace), refuses to start if the catalog, a trace, or the pilot or manifest a
 conversation trace was built from changed since planning, logs every job to <out-dir>/queue.log, and
@@ -17,6 +17,7 @@ calls --shutdown-cmd when the queue ends or fails (also on Ctrl-C), so nodes nev
 from __future__ import annotations
 
 import argparse
+import csv
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -51,7 +52,7 @@ def team_traces(loads=None):
 
 
 def team_trace_path(arrivals, load, seed):
-    return C.MACRO_TRACES / f"team-{arrivals}-load{load:g}-s{seed}.csv"
+    return C.MACRO_TRACES / f"team-mixed-{arrivals}-load{load:g}-s{seed}.csv"
 
 
 def trace_specs(tier, knee=None, loads=None, duration=None):
@@ -68,7 +69,7 @@ def trace_specs(tier, knee=None, loads=None, duration=None):
                  ["--slo", "macro", "--ttft-slo", "macro", "--nodes", str(C.NODES_AMX),
                   "--duration", str(duration), "--mix", "macro", "--arrivals", arrivals,
                   "--load", str(load), "--seed", str(seed), "--no-tpot", "",
-                  "--reuse-ratio", str(C.TEAM_REUSE_RATIO), "--reuse-profile", str(C.TEAM_REUSE_PROFILE),
+                  "--fixed-sessions", "--reuse-profile", str(C.TEAM_REUSE_PROFILE),
                   "--manifest-dir", str(C.TEAM_MANIFEST_DIR)])
                 for arrivals, load, seed in team_traces(team_loads)]
     specs = []
@@ -150,9 +151,24 @@ def plan_jobs(tier, loads=None, requests=None):
 
     smoke = ["--requests", str(requests)] if requests else []
     if tier == "team":
+        selected = None
         for arrivals, load, seed in team_traces(loads):
             trace = team_trace_path(arrivals, load, seed)
+            contexts = validate_team_trace(trace, load, seed)
+            if selected is not None and selected != contexts:
+                raise ValueError("team loads have different dialogue contexts; rebuild both traces")
+            selected = contexts
             inputs = dialogue_inputs(trace)
+            sidecar = trace.with_suffix(".json")
+            inputs[str(sidecar)] = sha(sidecar)
+            macro = dialogue_meta(trace)
+            manifest = Path(macro["manifest_dir"]) / "manifest.jsonl"
+            for line in manifest.read_text().splitlines():
+                for asset in json.loads(line).get("media", []):
+                    inputs[str(manifest.parent / asset["path"])] = asset["sha256"]
+            inputs.update(macro["profile_inputs"])
+            inputs[str(C.NODES_AMX)] = macro["nodes_sha256"]
+            inputs[str(C.CATALOG_FILE)] = macro["catalog_sha256"]
             for p in C.TEAM_POLICIES_LIVE:
                 job = {"trace": str(trace), "policy": p, "nodes": str(C.NODES_AMX),
                        "args": [*smoke, *C.TEAM_EXTRA_ARGS.get(p, []), *dialogue_args(trace, p)], "seed": seed}
@@ -185,6 +201,49 @@ def plan_jobs(tier, loads=None, requests=None):
     if tier == "smoke":
         jobs = smoke_jobs(jobs, loads or C.LIVE_LOADS)
     return jobs
+
+
+def validate_team_trace(trace, load, seed):
+    import macro_core as core
+    from macro_mixed import checked_capabilities, cohort, cohort_summary
+    from macro_dialogues import verify_mixed
+    sidecar = trace.with_suffix(".json")
+    if not trace.is_file() or not sidecar.is_file():
+        raise ValueError(f"{trace}: build the fixed-session team trace and sidecar before planning")
+    meta = json.loads(sidecar.read_text())
+    params = meta["params"]
+    macro = meta["macro"]
+    azure = meta.get("azure", {})
+    if (azure.get("seconds_sha256") != C.AZURE_SECONDS_SHA256 or azure.get("source_sha256") != C.AZURE_2023["sha256"]
+            or azure.get("offset") != C.AZURE_OFFSET):
+        raise ValueError(f"{trace}: expected the pinned Azure Conversation window")
+    if (not params.get("fixed_sessions") or params["arrivals"] != "azure" or params["load"] != load
+            or params["seed"] != seed or sha(trace) != macro["trace_sha256"]
+            or macro["catalog_sha256"] != sha(C.CATALOG_FILE)
+            or not macro.get("capabilities_sha256")):
+        raise ValueError(f"{trace}: stale or incompatible fixed-session trace; rebuild it")
+    if macro.get("nodes_sha256") != sha(C.NODES_AMX):
+        raise ValueError(f"{trace}: node configuration changed since trace generation; rebuild both traces")
+    if macro.get("profile_inputs") != core.profile_input_hashes(C.NODES_AMX):
+        raise ValueError(f"{trace}: profile inputs changed since trace generation; rebuild both traces")
+    if (params.get("duration") != C.DURATION_S or params.get("mix") != "macro"
+            or params.get("slo") != "macro" or params.get("ttft_slo") != "macro"
+            or params.get("no_tpot") != "" or params.get("tpot_slo") != 3
+            or params.get("capacity") is not None or params.get("rate") is not None):
+        raise ValueError(f"{trace}: team queue requires the configured window, measured capacity and team SLOs")
+    with trace.open(newline="") as f, core.active():
+        rows = list(csv.DictReader(f))
+        core.runner.validate_live_trace(rows, trace)
+        contexts = cohort(rows)
+    expected = cohort_summary(contexts, len(rows))
+    if any(macro.get(k) != v for k, v in expected.items()):
+        raise ValueError(f"{trace}: dialogue counts or selected contexts differ from trace rows")
+    if meta["stats"]["requests"] != len(rows) or azure.get("requests") != len(rows):
+        raise ValueError(f"{trace}: request counts differ from the Azure window")
+    if verify_mixed(macro["manifest_dir"]) != macro["manifest_sha256"]:
+        raise ValueError(f"{trace}: unexpected contexts or changed manifest")
+    checked_capabilities(Path(macro["reuse_profile"]), json.loads(C.NODES_AMX.read_text()))
+    return contexts
 
 
 def dialogue_meta(trace):
@@ -261,7 +320,7 @@ def done_keys(out_dir):
     """(trace_sha256, policy, nodes file) of runs that replayed their whole trace in out_dir
     (smoke runs with --requests N and interrupted runs do not count)."""
     from macro_run import complete, read_summaries
-    return {(r.get("trace_sha256"), r["policy"], r.get("nodes_file")) for r in read_summaries(out_dir)
+    return {(r.get("trace_sha256"), r["policy"], r.get("nodes_file"), r.get("trace_sidecar_sha256") or "") for r in read_summaries(out_dir)
             if complete(r)}
 
 
@@ -278,12 +337,12 @@ def check_hashes(spec):
     for j in spec["jobs"]:
         if j["catalog_sha256"] != catalog:
             raise SystemExit(f"catalog changed since planning ({j['catalog_sha256'][:12]} -> {catalog[:12]}): re-plan")
-        if not Path(j["trace"]).exists() or sha(j["trace"]) != j["trace_sha256"]:
-            raise SystemExit(f"{j['trace']} changed or missing since planning: re-plan")
         check_job_inputs(j)
 
 
 def check_job_inputs(job):
+    if not Path(job["trace"]).is_file() or sha(job["trace"]) != job["trace_sha256"]:
+        raise SystemExit(f"{job['trace']} changed or missing since planning: re-plan")
     inputs = job.get("inputs", {})
     args = job["args"]
     if "--reuse-profile" in args:
@@ -292,7 +351,8 @@ def check_job_inputs(job):
         if any(str(path) not in inputs for path in (pilot, pilot.with_name("capabilities.json"), manifest)):
             raise SystemExit("conversation job lacks pinned replay inputs: re-plan before running")
     for path, digest in inputs.items():
-        if not Path(path).is_file() or sha(path) != digest:
+        actual = sha(path) if Path(path).is_file() else None
+        if actual != digest:
             raise SystemExit(f"{path} changed or missing since planning: rebuild the trace and re-plan")
 
 
@@ -316,7 +376,8 @@ def run_queue(args):
         check_hashes(spec)
         done = done_keys(out_dir)
         for k, job in enumerate(spec["jobs"], 1):
-            key = (job["trace_sha256"], job["policy"], Path(job["nodes"]).name)
+            sidecar_hash = job.get("inputs", {}).get(str(Path(job["trace"]).with_suffix(".json")), "")
+            key = (job["trace_sha256"], job["policy"], Path(job["nodes"]).name, sidecar_hash)
             cmd = command(spec, job, args.python)
             if key in done and "--requests" not in job["args"]:
                 log(out_dir, f"[{k}/{len(spec['jobs'])}] skip (done): {job['policy']} {job['trace']}")
@@ -334,7 +395,7 @@ def run_queue(args):
         failed = exc
         log(out_dir, f"queue stopped: {exc}")
     finally:
-        if args.shutdown_cmd:
+        if args.shutdown_cmd and not args.dry_run:
             log(out_dir, f"shutdown: {args.shutdown_cmd}")
             subprocess.run(args.shutdown_cmd, shell=True)
     if failed:

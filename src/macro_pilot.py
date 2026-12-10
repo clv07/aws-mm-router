@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The team's conversation pilot (profile_reuse.py) on the CoQA manifest, one node per process.
+"""The team's conversation pilot (profile_reuse.py) on the mixed team manifest, one node per process.
 
-  python src/macro_pilot.py run     # 3 nodes in parallel -> results/macro-team/pilot/<node>/
-  python src/macro_pilot.py merge   # -> results/macro-team/pilot/pilot.csv + capabilities.json
+  python src/macro_pilot.py run     # 3 nodes in parallel -> results/macro-team-mixed/pilot/<node>/
+  python src/macro_pilot.py merge   # -> results/macro-team-mixed/pilot/pilot.csv + capabilities.json
 
 profile_reuse probes nodes one after another (over an hour for 20 stories); here each node gets its
 own process, node file (one node of core.view_file(--nodes)) and output folder. Each process runs
@@ -105,7 +105,7 @@ def main(argv=None):
         s.add_argument("--nodes", default=str(C.NODES_AMX))
         s.add_argument("--out-dir", default=str(C.PILOT_OUT))
         if name != "merge":
-            s.add_argument("--manifest", default=str(C.DIALOGUE_MANIFEST))
+            s.add_argument("--manifest", default=str(C.TEAM_MANIFEST_DIR / "manifest.jsonl"))
             s.add_argument("--output", choices=("natural", "fixed"), default="natural")
         if name == "node":
             s.add_argument("--node", required=True)

@@ -34,7 +34,8 @@ from macro_core import FAMILY, RUNS
 POOL_FIELDS = ('catalog_sha256', 'nodes_file', 'output_cap')
 DIALOGUE_RUN = core.DIALOGUE_DATASET[1][0]
 # Run id -> (label, size) for tables: the macro/Phase 1 runs plus the CoQA conversation turn.
-RUN_INFO = {**RUNS, DIALOGUE_RUN: ('coqa-conv', 'turn')}
+RUN_INFO = {**RUNS, DIALOGUE_RUN: ('coqa-conv', 'turn'), '10': ('visdial', 'turn'),
+            '11': ('audio-dialogues', 'turn')}
 SCENARIOS = ('s1', 's2', 'overload', 'bridge', 'pilot')
 BASELINE_POLICY = 'stage'   # paired differences are other - stage
 
@@ -199,11 +200,22 @@ def paired(runs_by_config, lo, hi):
             pairs_by_seed = []
             for t in traces:
                 left, right = policies[a][t], policies[b][t]
+                if t.startswith(C.TEAM_TRACE_PREFIX + '-') and left[0]['source'] == 'aws':
+                    if not against_stage:
+                        continue
+                    hashes = {r.get('trace_sha256') for r in left + right}
+                    ids = {r['id'] for r in left}
+                    if (len(hashes) != 1 or not all(hashes) or ids != {r['id'] for r in right}
+                            or len(ids) != len(left) or len(ids) != len(right)
+                            or len(ids) != left[0]['trace_count'] or len(ids) != right[0]['trace_count']):
+                        raise ValueError(f'{t}: paired overall SLO requires identical complete trace hashes and IDs')
                 if not against_stage:
                     left = in_window(left, lo, hi_of(left, hi))
                     right = in_window(right, lo, hi_of(right, hi))
                 ra, rb = {r['id']: r for r in left}, {r['id']: r for r in right}
                 pairs_by_seed.append([(ra[k], rb[k]) for k in sorted(ra.keys() & rb.keys(), key=int)])
+            if not pairs_by_seed:
+                continue
             for group in groups_present([p[0] for s in pairs_by_seed for p in s]):
                 seeds = [[p for p in s if group_members([p[0]], group)] for s in pairs_by_seed]
                 out.append(paired_row(base, a, b, group, seeds, 0 if against_stage else lo))
@@ -214,8 +226,15 @@ def both_ok(pairs):
     return [(x, y) for x, y in pairs if x['status'] == 'ok' and y['status'] == 'ok']
 
 
+def overall_diff(pairs):
+    if not pairs or any("overall_slo_met" not in row for pair in pairs for row in pair):
+        return None
+    return sum((x["overall_slo_met"] == "True") - (y["overall_slo_met"] == "True")
+               for x, y in pairs) / len(pairs)
+
+
 def att_tt_diff(pairs):
-    """Difference in the headline TTFT+TPOT attainment (met_ttft_tpot; pairs scored for both)."""
+    """Difference in secondary TTFT+TPOT attainment (met_ttft_tpot; pairs scored for both)."""
     xs = [x['met_ttft_tpot'] - y['met_ttft_tpot'] for x, y in pairs
           if x.get('met_ttft_tpot') is not None and y.get('met_ttft_tpot') is not None]
     return sum(xs) / len(xs) if xs else None
@@ -243,8 +262,8 @@ def med_diff(pairs):
 
 
 # Paired statistics of (policy a, policy b) request pairs; latency ones use pairs where both succeeded.
-# attainment_ttft_tpot_diff is the headline metric; attainment_diff is completion-deadline attainment.
-PAIR_METRICS = {'attainment_ttft_tpot_diff': att_tt_diff, 'attainment_diff': att_diff,
+# Overall is primary for team runs; attainment_diff retains its completion-deadline meaning.
+PAIR_METRICS = {'overall_slo_attainment_diff': overall_diff, 'attainment_ttft_tpot_diff': att_tt_diff, 'attainment_diff': att_diff,
                 'failure_rate_diff': fail_diff, 'latency_p95_diff': p95_diff,
                 'latency_median_paired_diff': med_diff}
 
@@ -533,8 +552,7 @@ def pct(values, q):
 
 
 def headline(rows):
-    """Table 1, per trace (load) and policy: TTFT+TPOT attainment (the headline: VQA and CoQA answers
-    are too short for TPOT), the team's overall attainment, p50/p95 e2e and TTFT (from arrival)."""
+    """Full-trace overall attainment, secondary TTFT+TPOT, and successful arrival-relative latencies."""
     live = [r for r in rows if r.get('source', 'aws') == 'aws']
     out = []
     for (trace, policy), members in sorted(group_by(live, ('trace', 'policy')).items()):
@@ -542,8 +560,8 @@ def headline(rows):
         e2e = [r['latency'] for r in ok if r.get('latency') is not None]
         ttft = [r['ttft'] for r in ok if r.get('ttft') is not None]
         out.append({'trace': trace, 'policy': policy, 'n': len(members), 'failed': len(members) - len(ok),
-                    'attainment_ttft_tpot': attainment_tt(members),
                     'overall_slo_attainment': sum(r.get('overall_slo_met') == 'True' for r in members) / len(members),
+                    'attainment_ttft_tpot': attainment_tt(members),
                     'e2e_p50_s': pct(e2e, 50), 'e2e_p95_s': pct(e2e, 95),
                     'ttft_p50_s': pct(ttft, 50), 'ttft_p95_s': pct(ttft, 95)})
     return out
@@ -579,6 +597,67 @@ def conversations(rows, summaries=()):
             row[f'{name}_observed_hit_ratio_mean'] = sum(hits) / len(hits) if hits else None
             cached = [float(r['server_cached_tokens']) for r in ok if r.get('server_cached_tokens') not in (None, '')]
             row[f'{name}_server_cached_tokens_p50'] = pct(cached, 50)
+        out.append(row)
+    return out
+
+
+def nonnegative(value):
+    try:
+        number = float(value)
+    except (ValueError, TypeError):
+        return None
+    return number if math.isfinite(number) and number >= 0 else None
+
+
+def encoder_time(row):
+    ms = nonnegative(row.get('encoding_ms'))
+    prompt = nonnegative(row.get('server_prompt_ms'))
+    return ms if ms is not None and prompt is not None and ms <= prompt else None
+
+
+def modality_conversations(rows, batches):
+    """Observed per-dataset mechanism counts. Split destination cache can reflect transferred KV."""
+    splits = {(str(batch), s['run_id'], s['id']): s for batch in batches
+              if (Path(batch) / 'splits.csv').exists()
+              for s in core.R.read_csv(Path(batch) / 'splits.csv') if s.get('src')}
+    live = [r for r in rows if r.get('dataset') and r.get('source') == 'aws']
+    out = []
+    for (trace, policy, dataset), members in sorted(group_by(live, ('trace', 'policy', 'dataset')).items()):
+        row, = conversations(members)
+        row.update(dataset=dataset, modality=members[0]['modality'], load=members[0].get('load'))
+        for key, flag in (('first', '0'), ('followup', '1')):
+            ok = [r for r in members if str(r['is_followup']) == flag and r['status'] == 'ok']
+            observations = [v for r in ok if (v := nonnegative(r.get('observed_cached_positions'))) is not None]
+            hits = sum(v > 0 for v in observations)
+            row.update({key + '_successful': len(ok), key + '_cache_observations': len(observations),
+                        key + '_cache_hits': hits})
+            if key == 'followup':
+                row['cache_hit_ratio'] = hits / len(observations) if observations else None
+            if row['modality'] not in ('image', 'audio'):
+                continue
+            times = [v for r in ok if (v := encoder_time(r)) is not None]
+            row.update({key + '_encoding_ms_p50': pct(times, 50), key + '_encoding_zero': times.count(0),
+                        key + '_encoding_positive': sum(v > 0 for v in times),
+                        key + '_encoding_unknown': len(ok) - len(times)})
+            if key == 'followup':
+                avoided = attempted = transferred = observed_reuse = 0
+                for r in ok:
+                    split = splits.get((r['batch'], r['run_id'], r['id']))
+                    if split:
+                        attempted += 1
+                        if split.get('restored') != 'True':
+                            continue
+                        transferred += 1
+                    node = split['src'] if split else r['node']
+                    cold = nonnegative(r.get('_cold_encoding', {}).get(node))
+                    if cold and encoder_time(r) == 0:
+                        avoided += 1
+                        if not split and (nonnegative(r.get('observed_cached_positions')) or 0) > 0:
+                            observed_reuse += 1
+                row['followup_zero_with_positive_cold'] = avoided
+                row['followup_zero_with_positive_cold_and_cache_hit_unsplit'] = observed_reuse
+                row['followup_split_attempts'] = attempted
+                row['followup_transfers'] = transferred
         out.append(row)
     return out
 
@@ -728,6 +807,7 @@ def write_all(all_rows, args, tables, lo, hi):
     tables['macro_team_slo'] = team_slo(kept)
     if any(r.get('dataset') for r in kept):
         from macro_run import read_summaries
+        tables['macro_conversations_by_dataset'] = modality_conversations(kept, getattr(args, 'batches', []))
         tables['macro_conversations'] = conversations(
             kept, [s for b in getattr(args, 'batches', []) for s in read_summaries(b)])
     err_rows = router_error(kept, dataset='macro')
