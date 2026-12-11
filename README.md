@@ -2,11 +2,21 @@
 
 ## Overview
 
-We study multimodal LLM inference on heterogeneous CPU-based edge clusters using Qwen2.5-Omni-3B and llama.cpp. Our goal is to improve SLO attainment and inference efficiency through workload- and stage-aware routing.
+This project studies multimodal LLM inference on heterogeneous CPU-based edge clusters using Qwen2.5-Omni-3B and llama.cpp. The goal is to improve SLO attainment and inference efficiency through workload- and stage-aware routing.
 
-- **Phase 1:** Profile hardware, modality, input size, quantization, and concurrency to identify performance bottlenecks and hardware preferences.
-- **Phase 2:** Characterize cross-request interference, KV migration, and resident prefix reuse; build a stage-aware router with EP+D disaggregation, TPOT protection, and slot-aware KV reuse.
-- **Evaluation:** Compare seven routing policies at three load levels. At 140% nominal load, Stage-Prefix improves overall SLO attainment from 30.04% (Stage) to 42.69%.
+We develop **STRIDE** (*STage-aware Routing and Interference-aware Disaggregation at the Edge*), a router that makes both placement and timing decisions for inference requests. It uses offline performance profiles and runtime feedback to account for stage-specific performance, cross-request interference, node state, and available execution slots.
+
+## Summary
+
+Our results show that heterogeneous hardware and cross-request interference make simple load-based routing insufficient. The main algorithmic findings are:
+
+- **Stage-aware routing** improves placement by matching inference stages and workloads to the machines that serve them best.
+- **Request holding** is a particularly important mechanism: delaying dispatch can produce a better execution opportunity than immediately assigning a request to an available node.
+- **Selective disaggregation** separates prefill and decode when beneficial, using live KV-cache migration to improve decode-side performance.
+- **TPOT protection and prefix-aware routing** provide additional mechanisms for specific workload and interference patterns, but their benefits depend on the evaluated regime.
+- No single policy dominates every latency objective; routing involves trade-offs between TTFT, TPOT, end-to-end latency, SLO attainment, and migration overhead.
+
+The detailed experiments are documented in the [hardware profiling](docs/baseline-benchmark.md), [interference](docs/phase2-interference.md), [KV migration](docs/phase2-split.md), and [routing extensions](docs/routing-tpot-prefix-mvp.md) guides. The final evaluation is in [`results/7-policies/`](results/7-policies/), with summary metrics in [`summary_dialogue.csv`](results/7-policies/routing/summary_dialogue.csv) and an interactive report in [`router_report.html`](results/7-policies/report/router_report.html).
 
 ## Architecture
 
