@@ -5,3 +5,9 @@ datasets==5.1.0
 transformers==5.22.1
 soundfile==0.14.0
 numpy==2.5.4
+# Macrobenchmark (catalog.py, macro_tokens.py, macro_tables.py) and its tests.
+langdetect==1.0.9
+pillow==13.0.0
+pyarrow==26.0.0
+matplotlib==3.11.2
+pytest==9.2.0

@@ -1,0 +1,58 @@
+run_id=20261210T115936Z node=c7a.2xlarge-macro model=Qwen2.5-Omni-3B-Q8_0 build=b11960-8642541b2 slots=2 ctx_per_slot=4096 runs=['20', '21', '22', '23', '24', '05', '06'] -> results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0
+[c7a.2xlarge-macro] 20 vqa=q x5, 1 at a time, output=natural
+  warmup: ok 5.86s
+  1: ok 5.95s
+  2: ok 5.83s
+  3: ok 3.68s
+  4: ok 7.12s
+  5: ok 5.76s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:00:11+00:00', 'output_mode': 'natural', 'run': '20', 'modality': 'vqa', 'size': 'q', 'size_unit': 'question', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 5.833099456000127, 'p95_s': 6.886331765000068, 'ttft_s': 5.746887849999439, 'prefill_tok_s': 76.80506332568723, 'decode_tok_s': 11.61022163913109, 'tpot_ms': 86.131, 'queue_s': 0.021785264000536486, 'prompt_tokens': 439, 'output_tokens': 2, 'req_s': 0.17639728568329524, 'out_tok_s': 0.42335348563990854, 'peak_ram_gb': 5.580394744873047, 'cpu_pct': 99.85130493141708}
+[c7a.2xlarge-macro] 21 coqa=turn x5, 1 at a time, output=natural
+  warmup: ok 3.00s
+  1: ok 2.57s
+  2: ok 4.10s
+  3: ok 3.46s
+  4: ok 2.62s
+  5: ok 4.81s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:00:32+00:00', 'output_mode': 'natural', 'run': '21', 'modality': 'coqa', 'size': 'turn', 'size_unit': 'turn', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 3.46226445999946, 'p95_s': 4.6657292667998265, 'ttft_s': 3.2900635599999077, 'prefill_tok_s': 155.03535963634616, 'decode_tok_s': 11.633114824659877, 'tpot_ms': 85.9615, 'queue_s': 0.007219459999459943, 'prompt_tokens': 509, 'output_tokens': 2, 'req_s': 0.2846846600021641, 'out_tok_s': 0.7401801160056266, 'peak_ram_gb': 5.584636688232422, 'cpu_pct': 99.85884353291392}
+[c7a.2xlarge-macro] 22 sharegpt=s x5, 1 at a time, output=natural
+  warmup: ok 11.01s
+  1: ok 11.49s
+  2: ok 10.91s
+  3: ok 10.93s
+  4: ok 5.48s
+  5: ok 11.10s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:01:34+00:00', 'output_mode': 'natural', 'run': '22', 'modality': 'sharegpt', 'size': 's', 'size_unit': 'class', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 10.934358850000535, 'p95_s': 11.408762385399678, 'ttft_s': 0.3342302880000716, 'prefill_tok_s': 143.92861140874126, 'decode_tok_s': 11.85883393486568, 'tpot_ms': 84.32532283464568, 'queue_s': 0.004157778999591244, 'prompt_tokens': 47, 'output_tokens': 128, 'req_s': 0.10017534861516492, 'out_tok_s': 11.500130021020933, 'peak_ram_gb': 5.584636688232422, 'cpu_pct': 99.80347099686585}
+[c7a.2xlarge-macro] 23 sharegpt=m x5, 1 at a time, output=natural
+  warmup: ok 13.80s
+  1: ok 13.84s
+  2: ok 14.44s
+  3: ok 16.79s
+  4: ok 17.44s
+  5: ok 15.82s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:03:06+00:00', 'output_mode': 'natural', 'run': '23', 'modality': 'sharegpt', 'size': 'm', 'size_unit': 'class', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 15.815269718999843, 'p95_s': 17.312865051200607, 'ttft_s': 4.780135400999825, 'prefill_tok_s': 154.17344943713772, 'decode_tok_s': 11.508790677118341, 'tpot_ms': 86.89010236220471, 'queue_s': 0.006258314999772807, 'prompt_tokens': 735, 'output_tokens': 128, 'req_s': 0.0638273622375382, 'out_tok_s': 8.169902366404889, 'peak_ram_gb': 5.5850982666015625, 'cpu_pct': 99.85322674032432}
+[c7a.2xlarge-macro] 24 sharegpt=l x5, 1 at a time, output=natural
+  warmup: ok 24.96s
+  1: ok 14.22s
+  2: ok 21.95s
+  3: ok 18.71s
+  4: ok 18.18s
+  5: ok 23.87s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:05:09+00:00', 'output_mode': 'natural', 'run': '24', 'modality': 'sharegpt', 'size': 'l', 'size_unit': 'class', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 18.708253151999997, 'p95_s': 23.487216693200388, 'ttft_s': 8.14700426699983, 'prefill_tok_s': 150.43246351118117, 'decode_tok_s': 11.365781486426785, 'tpot_ms': 87.98339130434783, 'queue_s': 0.007936533999270523, 'prompt_tokens': 1226, 'output_tokens': 128, 'req_s': 0.05158371066449553, 'out_tok_s': 6.00434392134728, 'peak_ram_gb': 5.585868835449219, 'cpu_pct': 99.85956599452251}
+[c7a.2xlarge-macro] 05 image=2 x5, 1 at a time, output=natural
+  warmup: ok 18.88s
+  1: ok 22.04s
+  2: ok 17.58s
+  3: ok 14.84s
+  4: ok 15.78s
+  5: ok 16.96s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:06:55+00:00', 'output_mode': 'natural', 'run': '05', 'modality': 'image', 'size': 2, 'size_unit': 'images', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 16.96436462499969, 'p95_s': 21.148093519999748, 'ttft_s': 9.765362754000307, 'prefill_tok_s': 76.17990037475992, 'decode_tok_s': 11.536127305344571, 'tpot_ms': 86.68420289855072, 'queue_s': 0.030142048000314503, 'prompt_tokens': 742, 'output_tokens': 84, 'req_s': 0.05733824565248669, 'out_tok_s': 5.091636213940818, 'peak_ram_gb': 5.657718658447266, 'cpu_pct': 99.85737969586468}
+[c7a.2xlarge-macro] 06 image=4 x5, 1 at a time, output=natural
+  warmup: ok 29.38s
+  1: ok 27.47s
+  2: ok 30.05s
+  3: ok 24.57s
+  4: ok 24.75s
+  5: ok 31.12s
+  result: {'run_id': '20261210T115936Z', 'model': 'Qwen2.5-Omni-3B-Q8_0', 'llama_build': 'b11960-8642541b2', 'node': 'c7a.2xlarge-macro', 'slots': 2, 'ctx_per_slot': 4096, 'timestamp_utc': '2026-12-10T12:09:43+00:00', 'output_mode': 'natural', 'run': '06', 'modality': 'image', 'size': 4, 'size_unit': 'images', 'concurrency': 1, 'requests': 5, 'success': 5, 'failed': 0, 'median_e2e_s': 27.474115886000618, 'p95_s': 30.90948573080059, 'ttft_s': 21.054925436000303, 'prefill_tok_s': 72.84691856105181, 'decode_tok_s': 11.216964287522575, 'tpot_ms': 89.15068055555557, 'queue_s': 0.06355196400053131, 'prompt_tokens': 1529, 'output_tokens': 73, 'req_s': 0.03623908657196317, 'out_tok_s': 2.884631291128268, 'peak_ram_gb': 5.771476745605469, 'cpu_pct': 99.8574871389693}
+Appended results to results/phase1/c7a.2xlarge-macro__Qwen2.5-Omni-3B-Q8_0/summary_v2.csv and requests_v2.csv (run_id=20261210T115936Z)
